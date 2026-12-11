@@ -1,0 +1,111 @@
+// Mod başına kısa kural metinleri. İki yerde aynen kullanılır: mod ilk açılışındaki "Nasıl oynanır" ekranı
+// (ui/kuralekrani.ts) ve menüdeki "Nasıl oynanır?" sayfası (ui/setupviews.ts rulesView).
+// Kural: mod başına en çok 5 madde, "sen" dili, ünlem ve emoji yok. `**...**` kalın yazılır (common.ts boldLine).
+
+                                                                                                          
+
+                             
+                 
+                     
+                                                              
+                   
+ 
+
+export const KURAL_MAX_MADDE = 5;
+
+/** Menüdeki sıra (rulesView) ve geçerli mod anahtarları. */
+export const KURAL_SIRASI             = ['team', 'solo', 'tone', 'meme', 'emoji', 'ses', 'acil', 'tiyatro', 'quick'];
+
+export const KURALLAR                               = {
+  team: {
+    baslik: 'Takımlı',
+    maddeler: [
+      'Sıradaki oyuncu sahneye çıkar; takım arkadaşı kartı sesli okur.',
+      'Çark sana bir **rol** verir. İstersen gizlice bir arkadaşını **taklit** edersin.',
+      'Sahneyi oyna. Zor kartlarda süre yarılanınca **Dönüş** gelir.',
+      'Telefon rakiplere gider: her biri 1-10 gizli puan verir ve taklit edilenin kim olduğunu tahmin eder.',
+      'En çok puanı toplayan takım kazanır.',
+    ],
+  },
+  solo: {
+    baslik: 'Tek Tek',
+    maddeler: [
+      'Takım yok, herkes kendi adına oynar.',
+      'Çark sana bir **rol** verir; istersen gizlice bir arkadaşını **taklit** edersin.',
+      'Sahnedeki dışında herkes 1-10 gizli puan verir.',
+      'Skorlar kurulumdaki ayara göre turlar arasında ya da oyun sonunda açılır.',
+      'En çok puanı toplayan oyuncu kazanır.',
+    ],
+  },
+  quick: {
+    baslik: 'Hızlı Rol',
+    maddeler: [
+      'İki kişi oynarsınız. Kart olayı ve ikinize birer rol verir.',
+      'İkiniz aynı anda, karşılıklı oynarsınız.',
+      'Herkes rolünü karşısındakinin tarzıyla oynar.',
+      'Sahneden sonra taklit edilen, taklit edeni 1-10 puanlar.',
+      'Toplamı yüksek olan kazanır; eşitlikte Altın Sahne oynanır.',
+    ],
+  },
+  tone: {
+    baslik: 'Tek Cümle',
+    maddeler: [
+      'Her tur bir **cümle** ve 5 ya da 10 **ton** gelir.',
+      'Cümleyi tonları sırayla değiştirerek söylersin; sıradaki ton ekranda büyük görünür.',
+      'Cümleyi ya da tonları yeniden çekebilir, istersen kendin yazabilirsin.',
+      'Diğerleri 1-10 gizli puan verir; tur puanı ortalamadır.',
+      'En çok puan toplayan kazanır.',
+    ],
+  },
+  meme: {
+    baslik: 'Viral Videolar',
+    maddeler: [
+      'Kartta dizi, film ya da reklamdan bilinen bir **replik** ya da sahne çıkar.',
+      'Sırası gelen taklit eder, bitince Bitti düğmesine basar; süre yok.',
+      'Bazı kartlarda video vardır. Açılmazsa kartla oynarsın.',
+      'Diğerleri 1-10 gizli puan verir.',
+      'En çok puan toplayan kazanır.',
+    ],
+  },
+  emoji: {
+    baslik: 'Emoji',
+    maddeler: [
+      'Ekrana bir **emoji** çıkar; sırası gelen onu yüzü, bedeni ya da sesiyle taklit eder.',
+      'Hakem, oturma sırasında senden sonraki oyuncudur; grubun kararına göre Yaptı ya da Yapamadı düğmesine basar.',
+      'Her dokunuş yeni bir emoji getirir. Süre 30 ya da 60 saniyedir.',
+      'Hakem yanlış basarsa o emojiye dokunup sonucu çevirebilir.',
+      'En çok Yaptı toplayan kazanır.',
+    ],
+  },
+  ses: {
+    baslik: 'Ses Doğruluğu',
+    maddeler: [
+      'Sırası gelene rastgele bir **ses** çıkar (kedi, kapı zili gibi); aynı oyunda ses tekrar etmez.',
+      'Önce orijinali dinlersin; 3-2-1 sonra sesi taklit edersin.',
+      'Telefon kaydını orijinalle karşılaştırır ve benzerliği **yüzde** olarak puanlar. Oylama yoktur.',
+      'Açık skorda turda bir kez tekrar kaydedebilirsin. Sessiz ya da çok kısa kayıt hak yemez.',
+      'En çok puan toplayan kazanır.',
+    ],
+  },
+  acil: {
+    baslik: 'Acil Durum',
+    maddeler: [
+      'Telefon sana bir rol verir. **SEN** satırı kim olduğundur.',
+      '**KARŞINDA** satırı kime konuştuğundur. “Hepiniz” yazıyorsa gruba bakıp konuş; bir ad yazıyorsa o oyuncuya.',
+      '**İLK CÜMLEN**’i aynen söyle, sonrasını sen uydur.',
+      '**AMACIN** için 30 saniye uğraş (İkilem’de A ya da B’yi seçip 60 saniye savun).',
+      'Diğerleri 1-10 puan verir, en çok puan toplayan kazanır.',
+    ],
+    ornek: ['SEN: Robot süpürgesin.', 'KARŞINDA: Ev sahibin, hepiniz o.', 'İLK CÜMLEN: “Bir şey söylemem lazım, ama çay benim fikrim değildi.”'],
+  },
+  tiyatro: {
+    baslik: 'Tiyatro',
+    maddeler: [
+      'Her sahnede roller oyunculara dağıtılır.',
+      'Telefon elden ele geçer; herkes kendi dörtlüğünü okuyup abartarak canlandırır.',
+      'Sahnede rolü olmayanlar, sahnedeki her oyuncuyu 1-10 puanlar.',
+      'İzleyen yoksa sahnedekiler birbirini puanlar; kimse kendine puan vermez.',
+      'Ortalama puanı en yüksek olan kazanır.',
+    ],
+  },
+};

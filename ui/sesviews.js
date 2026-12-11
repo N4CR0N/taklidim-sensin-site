@@ -1,0 +1,300 @@
+// "Ses doğruluğu" (Deneme) ekranları: HTML üreten saf fonksiyonlar. Akış ve cihaz işleri sesctl.ts'de.
+import { SES_KARTLARI } from '../data/ses.js?v=ea45c196';
+                                            
+import { avatar, boundsLine, esc, finalHero, PERSON_COLORS, primary, scoreBars, scoresField, screen, secondary, seg, upper } from './common.js?v=ea45c196';
+import { SES_MAX_OYUNCU, SES_MIN_OYUNCU, SES_TUR_MAX, temizAdlar } from '../ses/oyun.js?v=ea45c196';
+                                     
+import { kacinciTur, siradaki, siralama, tekrarHakki, turSayisi } from '../ses/oyun.js?v=ea45c196';
+                                              
+
+                                                                                                     
+
+                           
+                
+                      
+                                                               
+                 
+                      
+                                       
+                        
+                                     
+                      
+                      
+                                       
+                       
+                    
+                                                          
+                       
+                                     
+                 
+ 
+
+export const yeniSes = ()           => ({
+  evre: 'kart',
+  kart: null,
+  hazir: false,
+  yukleniyor: false,
+  caliyor: false,
+  kendiCaliyor: false,
+  sayac: 3,
+  sonuc: null,
+  hata: null,
+  tani: '',
+  izinGoruldu: false,
+  kayitVar: false,
+  oyun: null,
+  cikis: false,
+});
+
+export const KAYIT_SN = 4;
+export const GERI_SAYIM_SN = 3;
+
+const taniSatiri = (s          )         => (s.tani ? `<p class="hint ses-tani">${esc(s.tani)}</p>` : '');
+
+function sonucMetni(r       )         {
+  if (r.uyari === 'sessiz') return 'Sizi duyamadık. Mikrofona biraz yaklaşıp ses çıkarın.';
+  if (r.uyari === 'kisa') return 'Ses çok kısa kaldı. Biraz daha uzun taklit edin.';
+  if (r.puan >= 75) return 'Çok yakın bir taklit.';
+  if (r.puan >= 50) return 'Fena değil, biraz daha yaklaşabilirsiniz.';
+  if (r.puan > 35) return 'Orijinalden biraz uzak kaldı.';
+  return 'Orijinalden epey uzak kaldı.';
+}
+
+const altSatir = (ad        , v               )         =>
+  v === null
+    ? `<div class="ses-alt"><span>${ad}</span><div class="ses-cubuk off"></div><b>Yok</b></div>`
+    : `<div class="ses-alt"><span>${ad}</span><div class="ses-cubuk"><i style="width:${v}%"></i></div><b>${v}</b></div>`;
+
+/** Tomato: basit satır içi görsel (ses yok). */
+const domates = `<svg class="ses-domates" viewBox="0 0 120 80" role="img" aria-label="Domates"><circle cx="60" cy="42" r="26" fill="#D63A3F"/><path d="M48 20c6 6 18 6 24 0-2 8-8 10-12 10s-10-2-12-10z" fill="#0E7A6D"/><g fill="#D63A3F"><circle cx="22" cy="60" r="6"/><circle cx="100" cy="58" r="7"/><circle cx="30" cy="30" r="4"/><circle cx="92" cy="28" r="5"/></g></svg>`;
+
+export const SES_ADI = 'Ses Doğruluğu';
+
+/** Çok oyunculu kurulum: oyuncular, oyuncu başına tur, skor gösterimi (öteki modlarla aynı bileşenler). */
+export function sesSetupView(ui    )         {
+  const m = ui.sesKur;
+  const names = m.names
+    .map(
+      (name, i) => `<div class="pl"><input data-in="sesname" data-i="${i}" value="${esc(name)}" placeholder="${i + 1}. oyuncu" maxlength="16" autocomplete="off" enterkeyhint="next">
+        ${m.names.length > SES_MIN_OYUNCU ? `<button class="x" data-act="delSesName" data-i="${i}" aria-label="Sil">×</button>` : ''}</div>`,
+    )
+    .join('');
+  const players = temizAdlar(m).length;
+  const turns = players * m.rounds;
+  return screen({
+    kind: 'KURULUM',
+    title: SES_ADI,
+    back: 'go" data-v="format',
+    help: 'Sırası gelen oyuncuya rastgele bir ses çıkar (kedi, kapı zili gibi). Orijinali dinler, geri sayımdan sonra taklit eder. Sistem ne kadar yakın olduğunu yüzde olarak ölçer ve bu yüzde oyuncunun puanına otomatik eklenir; oylama yoktur. Açık skorda turda bir kez tekrar kaydedebilirsiniz; gizli skorda tekrar kaydı yoktur. Kayıt yalnız cihazın belleğinde kalır, hiçbir yere gönderilmez.',
+    body: `<div class="card"><b>Nasıl?</b><p class="hint">Dinleyin, taklit edin, sistem puanlasın. En çok toplam puan kazanır. Mikrofon izni ilk kayıttan önce bir kez istenir. Sessiz ortam daha doğru puan verir.</p></div>
+      <div class="field"><label>Oyuncular</label>${names}
+        ${m.names.length < SES_MAX_OYUNCU ? `<button class="add" data-act="addSesName">+ Oyuncu ekle</button>` : ''}</div>
+      <div class="field"><label>Oyuncu başına tur</label>${seg('rounds', Array.from({ length: SES_TUR_MAX }, (_, i) => [String(i + 1), String(i + 1)]                    ), String(m.rounds), 'sset')}
+        <p class="hint">Her turda yeni bir ses; aynı oyunda ses tekrar etmez. ${m.scores === 'open' ? 'Açık skorda turda bir kez tekrar kaydedebilirsiniz.' : 'Gizli skorda tekrar kaydı yoktur.'}</p></div>
+      ${scoresField(m.scores, 'sset')}
+      <div class="card summary"><h3>Özet</h3>
+        <div class="sum-big"><b>${turns}</b> tur <span>· ${players} oyuncu × ${m.rounds}</span></div></div>
+      ${boundsLine()}`,
+    footer: primary('Oyunu başlat', 'startSes'),
+  });
+}
+
+/** Oyun modunda her evrenin sonuna çıkış onayı katmanı eklenir. */
+export function sesView(s          , destek         , kartlar = SES_KARTLARI)         {
+  const html = sesEvreView(s, destek, kartlar);
+  if (!s.oyun || !s.cikis) return html;
+  return html + `<div class="overlay" data-act="sesCikisVazgec"><div class="sheet" data-stop><h2>Oyundan çıkılsın mı?</h2>
+    <p>Oyun kaydedilmez; puanlar silinir. Kayıtlarınız zaten yalnız bellekte tutulur ve çıkınca silinir.</p>
+    <button class="btn danger" data-act="sesCikisTamam">Oyundan çık</button>${secondary('Vazgeç', 'sesCikisVazgec')}</div></div>`;
+}
+
+function oyunBasligi(o         )                                                 {
+  return { kind: 'MASA', title: 'Ses doğruluğu', right: `${Math.min(o.turlar.length + 1, turSayisi(o))}/${turSayisi(o)}` };
+}
+
+const renkOf = (i        )         => PERSON_COLORS[i % PERSON_COLORS.length] ;
+
+/** Orijinal ve oyuncunun kaydı: iki dalga alt alta, aynı genişlikte (kayıt yoksa boş döner). */
+function karsilastirma(s          , kim        )         {
+  if (!s.kayitVar) return '';
+  return `<div class="ses-karsi"><div class="ses-sat"><span class="ses-etiket">Orijinal</span><div class="ses-dalga"><canvas data-dalga aria-label="Orijinal sesin dalga formu"></canvas></div></div>
+      <div class="ses-sat"><span class="ses-etiket kendi">${esc(kim)}</span><div class="ses-dalga kendi"><canvas data-dalga-kendi aria-label="${esc(kim)} taklidinin dalga formu"></canvas></div></div></div>`;
+}
+
+const sesAdiSatiri = (id               )         => {
+  const k = SES_KARTLARI.find((x) => x.id === id);
+  return k ? `<p class="center ses-adi"><span aria-hidden="true">${esc(k.emoji)}</span> ${esc(k.ad)}</p>` : '';
+};
+
+/** Orijinal ses paneli (kart + dalga + dinle): serbest denemeyle aynı. */
+function kartPaneli(s          , kart                               )         {
+  return `<div class="card ses-panel"><b>${esc(kart.emoji)} ${esc(kart.ad)}</b>
+        <div class="ses-dalga"><canvas data-dalga aria-label="Orijinal sesin dalga formu"></canvas><div class="ses-imlec" id="ses-imlec"></div>${s.yukleniyor ? '<span class="ses-yukleniyor hint">Ses hazırlanıyor…</span>' : ''}</div>
+        <button class="btn outline" data-act="sesDinle" ${s.hazir ? '' : 'disabled'}>${s.caliyor ? 'Durdur' : 'Orijinali dinle'}</button></div>`;
+}
+
+function oyunSonucView(s          , o         , r       )         {
+  const acik = o.scores === 'open';
+  const sira = o.names[siradaki(o)] ?? '';
+  const sonTur = o.turlar.length + 1 >= turSayisi(o);
+  const alt = r.alt;
+  const hak = tekrarHakki(o, r);
+  const ileri = sonTur ? 'Sonuçları gör' : `Sıradaki oyuncuya geç`;
+  const uyariOnly = r.uyari === 'sessiz' || r.uyari === 'kisa';
+  // Gizli: bu turun yüzdesi ve sıralama oyun sonuna kadar gösterilmez (yalnız puanlanamayan kayıt uyarısı).
+  const ust = !acik && !uyariOnly
+    ? `<div class="card ses-gizli"><b>${esc(sira)} turu kaydedildi</b><p class="hint">Puan oyun sonunda açılır.</p></div>`
+    : `<div class="ses-puan-kutu"><div class="ses-puan-ust">%</div><div class="ses-puan" id="ses-puan" data-hedef="${r.puan}">${r.puan}</div></div>
+        ${sesAdiSatiri(s.kart)}<p class="center ses-metin ses-metin-alt">benzerlik · ${esc(sonucMetni(r))}</p>`;
+  const efekt = acik && r.puan >= 75 ? `<div class="ses-efekt alkis" aria-hidden="true">${'<i></i>'.repeat(14)}</div>` : acik && r.puan <= 35 && !uyariOnly ? `<div class="ses-efekt domates">${domates}</div>` : '';
+  // Puan zaten toplama eklenir; sıralama, bu turun yüzdesi eklenmiş hâliyle gösterilir (açık modda).
+  let tablo = '';
+  if (acik && !uyariOnly) {
+    const gecici = { ...o, turlar: [...o.turlar, { oyuncu: siradaki(o), kart: s.kart ?? '', puan: r.puan, alt: r.alt, uyari: r.uyari, deneme: Math.max(1, o.deneme) }] };
+    tablo = scoreBars('Toplam puan', siralama(gecici).map((x) => ({ name: x.ad, color: renkOf(x.oyuncu), badge: upper(x.ad.charAt(0) || '?'), value: x.toplam, shown: String(x.toplam) })));
+  }
+  return screen({
+    ...oyunBasligi(o),
+    back: 'sesGeri',
+    body: `${efekt}${ust}
+      ${acik && r.uyari === 'kirpma' ? '<p class="note">Ses çok yüksek geldi, mikrofondan biraz uzaklaşın; puan düştü.</p>' : ''}
+      ${acik && (alt || s.kayitVar) ? `<details class="fold ses-detay" open><summary>Ayrıntı</summary>${alt ? `<div class="card ses-altlar">${altSatir('Ritim', alt.ritim)}${altSatir('Ton', alt.ton)}${altSatir('Tını', alt.tini)}${altSatir('Süre', alt.sure)}</div>` : ''}${karsilastirma(s, sira)}</details>` : ''}
+      ${!acik && !uyariOnly && s.kayitVar ? `<div class="card ses-altlar">${karsilastirma(s, sira)}</div>` : ''}
+      ${tablo ? `<div class="ses-tablo">${tablo}</div>` : ''}
+      ${hak && !uyariOnly ? '<p class="hint center">Tekrar kaydederseniz son kayıt sayılır.</p>' : ''}${!acik && !uyariOnly ? '<p class="hint center">Gizli skorda tekrar kaydı yoktur.</p>' : ''}${taniSatiri(s)}`,
+    footer: `${uyariOnly ? '' : primary(ileri, 'sesSonraki')}
+      ${hak ? `<button class="btn ${uyariOnly ? 'primary' : 'outline'}" data-act="sesTekrar">Tekrar kaydet</button>` : ''}
+      ${uyariOnly ? `<button class="btn outline" data-act="sesSonraki">${sonTur ? 'Puansız geç ve sonuçları gör' : 'Puansız geç'}</button>` : ''}
+      ${s.kayitVar ? `<button class="btn outline" data-act="sesKendi">${s.kendiCaliyor ? 'Durdur' : 'Kendi taklidini dinle'}</button>` : ''}`,
+  });
+}
+
+function oyunKartView(s          , o         , destek         , kartlar                     )         {
+  const kart = kartlar.find((k) => k.id === s.kart) ?? null;
+  const ad = o.names[siradaki(o)] ?? '';
+  return screen({
+    ...oyunBasligi(o),
+    back: 'sesGeri',
+    body: `<div class="card ses-sira"><div class="ses-sira-ad">${avatar(ad, renkOf(siradaki(o)), 'sm')}<span><b>${esc(ad)}</b><span class="hint">${kacinciTur(o)}. tur · sıra sizde</span></span></div></div>
+      ${destek ? '' : '<div class="note" role="alert">Bu cihazda ses kaydı desteklenmiyor. Orijinal sesleri dinleyebilirsiniz.</div>'}
+      ${kart ? kartPaneli(s, kart) : '<p class="hint">Kart hazırlanıyor.</p>'}
+      <p class="hint">Önce orijinali dinleyin, sonra aynısını taklit edin. Sistem ne kadar yakın olduğunuzu yüzde olarak puanlar.</p>${taniSatiri(s)}`,
+    footer: `<button class="btn primary" data-act="sesTaklit" ${kart && s.hazir && destek ? '' : 'disabled'}>Taklit et</button>`,
+  });
+}
+
+function oyunFinalView(o         )         {
+  const rows = siralama(o);
+  const kazananlar = rows.filter((r) => r.rank === 1);
+  const hero = finalHero({
+    winners: kazananlar.map((w) => w.ad),
+    rows: rows.map((r) => ({ name: r.ad, color: renkOf(r.oyuncu), badge: avatar(r.ad, renkOf(r.oyuncu), 'sm'), value: r.toplam, shown: `${r.toplam} puan`, rank: r.rank })),
+    titles: rows.length && rows[0] .toplam > 0 ? [`En yakın taklit: ${esc(kazananlar.map((w) => w.ad).join(', '))}`] : [],
+  });
+  const tablo = rows
+    .map((r) => `<tr class="${r.rank === 1 && r.toplam > 0 ? 'hl' : ''}"><td class="rank">${r.rank}</td><td><span class="tname">${avatar(r.ad, renkOf(r.oyuncu), 'xs')}${esc(r.ad)}</span></td>
+        <td class="num">${r.toplam}</td><td class="num">${r.tur ? Math.round(r.toplam / r.tur) : 0}%</td></tr>`)
+    .join('');
+  const log = o.turlar
+    .map((t, n) => {
+      const k = SES_KARTLARI.find((x) => x.id === t.kart);
+      return `<li><span class="rl-n">${n + 1}. tur</span><span class="rl-who">${avatar(o.names[t.oyuncu] ?? '', renkOf(t.oyuncu), 'xs')}<b>${esc(o.names[t.oyuncu] ?? '')}</b></span>
+      <span class="rl-what">${k ? esc(k.emoji + ' ' + k.ad) : ''}${t.alt ? `<small>Ritim ${t.alt.ritim} · Tını ${t.alt.tini} · Süre ${t.alt.sure}</small>` : ''}</span><b class="rl-sc">%${t.puan}</b></li>`;
+    })
+    .join('');
+  return screen({
+    kind: 'MASA',
+    title: 'Sonuç',
+    cls: 'is-dark final',
+    body: `${hero}
+      <div class="card flush"><p class="tcap">Toplam puan: her turda sistemin ölçtüğü benzerlik yüzdesi, oyuncunun puanına eklenir.</p>
+        <table class="table"><tr><th>#</th><th>Oyuncu</th><th class="num">Puan</th><th class="num">Ort.</th></tr>${tablo}</table></div>
+      ${log ? `<div class="card round-log"><h3>Tur tur</h3><ol>${log}</ol></div>` : ''}`,
+    footer: `${primary('Yeniden oyna', 'sesYeniden')}${secondary('Ana menü', 'sesMenu')}`,
+  });
+}
+
+function sesEvreView(s          , destek         , kartlar                     )         {
+  const o = s.oyun;
+  if (o && s.evre === 'final') return oyunFinalView(o);
+  if (o && s.evre === 'kart') return oyunKartView(s, o, destek, kartlar);
+  if (o && s.evre === 'sonuc' && s.sonuc) return oyunSonucView(s, o, s.sonuc);
+  const kart = kartlar.find((k) => k.id === s.kart) ?? null;
+  const geri = (act        )                                                   => ({ kind: 'KURULUM', title: 'Ses doğruluğu', back: act });
+
+  if (s.evre === 'aciklama') {
+    return screen({
+      ...geri('sesGeri'),
+      body: `<div class="note"><b>Mikrofon izni</b><p style="margin-top:6px">Kaydınız yalnız bu cihazın belleğinde kalır; sonuç ekranından çıkınca, başka karta geçince ya da bu ekrandan ayrılınca silinir. Hiçbir yere gönderilmez.</p>
+        <p style="margin-top:6px">Cihaz şimdi mikrofon izni soracak. İzin verirseniz mikrofon geri sayım ve ${KAYIT_SN} saniyelik kayıt boyunca, yani yaklaşık ${GERI_SAYIM_SN + KAYIT_SN} saniye açık kalır; sonra kapanır.</p></div>`,
+      footer: `${primary('İzin ver ve başla', 'sesIzin')}<button class="btn ghost" data-act="sesGeri">Vazgeç</button>`,
+    });
+  }
+
+  if (s.evre === 'geri') {
+    return screen({
+      ...geri('sesVazgec'),
+      cls: 'ses-tam',
+      body: `<div class="ses-orta"><div class="ses-sayi" id="ses-sayi" aria-live="polite">${s.sayac}</div>
+        <p class="center">Hazırlanın, sesi taklit etmeye geri sayım bitince başlayın.</p>${taniSatiri(s)}</div>`,
+      footer: `<button class="btn ghost" data-act="sesVazgec">Vazgeç</button>`,
+    });
+  }
+
+  if (s.evre === 'kayit') {
+    return screen({
+      ...geri('sesVazgec'),
+      cls: 'ses-tam',
+      body: `<div class="ses-orta"><h2 class="center">Şimdi taklit edin</h2>
+        <div class="ses-seviye" role="img" aria-label="Ses seviyesi"><i id="ses-seviye"></i></div>
+        <div class="ses-kalan" id="ses-kalan">${KAYIT_SN.toFixed(1).replace('.', ',')} sn</div>${taniSatiri(s)}</div>`,
+      footer: `<button class="btn ghost" data-act="sesVazgec">Vazgeç</button>`,
+    });
+  }
+
+  if (s.evre === 'analiz') {
+    return screen({ ...geri('sesVazgec'), cls: 'ses-tam', body: `<div class="ses-orta"><p class="center" role="status">Puanlanıyor…</p></div>` });
+  }
+
+  if (s.evre === 'hata') {
+    return screen({
+      ...geri('sesGeri'),
+      body: `<div class="note" role="alert"><b>Kayıt yapılamadı</b><p style="margin-top:6px">${esc(s.hata ?? 'Bilinmeyen hata.')}</p></div>${taniSatiri(s)}`,
+      footer: primary('Tamam', 'sesGeri'),
+    });
+  }
+
+  if (s.evre === 'sonuc' && s.sonuc) {
+    const r = s.sonuc;
+    const alt = r.alt;
+    const efekt = r.puan >= 75 ? `<div class="ses-efekt alkis" aria-hidden="true">${'<i></i>'.repeat(14)}</div>` : r.puan <= 35 && r.uyari !== 'sessiz' && r.uyari !== 'kisa' ? `<div class="ses-efekt domates">${domates}</div>` : '';
+    return screen({
+      ...geri('sesGeri'),
+      body: `${efekt}<div class="ses-puan-kutu"><div class="ses-puan" id="ses-puan" data-hedef="${r.puan}">${r.puan}</div><div class="ses-puan-ust">/ 100</div></div>
+        ${sesAdiSatiri(s.kart)}<p class="center ses-metin ses-metin-alt">${esc(sonucMetni(r))}</p>
+        ${r.uyari === 'kirpma' ? '<p class="note">Ses çok yüksek geldi, mikrofondan biraz uzaklaşın; puan düştü.</p>' : ''}
+        ${alt ? `<div class="card ses-altlar">${altSatir('Ritim', alt.ritim)}${altSatir('Ton', alt.ton)}${altSatir('Tını', alt.tini)}${altSatir('Süre', alt.sure)}</div>` : ''}
+        ${s.kayitVar ? `<div class="card ses-altlar">${karsilastirma(s, 'Siz')}</div>` : ''}
+        ${taniSatiri(s)}`,
+      footer: `${s.kayitVar ? `<button class="btn outline" data-act="sesKendi">${s.kendiCaliyor ? 'Durdur' : 'Kendi taklidini dinle'}</button>` : ''}
+        ${primary('Tekrar dene', 'sesTekrar')}<button class="btn outline" data-act="sesBaska">Başka kart</button>`,
+    });
+  }
+
+  // kart seçimi
+  const grid = kartlar
+    .map((k) => `<button class="ses-kart${k.id === s.kart ? ' on' : ''}" data-act="sesKart" data-id="${esc(k.id)}" aria-pressed="${k.id === s.kart}"><span class="ses-emoji" aria-hidden="true">${esc(k.emoji)}</span><span>${esc(k.ad)}</span></button>`)
+    .join('');
+  const panel = kart
+    ? `<div class="card ses-panel"><b>${esc(kart.emoji)} ${esc(kart.ad)}</b>
+        <div class="ses-dalga"><canvas data-dalga aria-label="Orijinal sesin dalga formu"></canvas><div class="ses-imlec" id="ses-imlec"></div>${s.yukleniyor ? '<span class="ses-yukleniyor hint">Ses hazırlanıyor…</span>' : ''}</div>
+        <button class="btn outline" data-act="sesDinle" ${s.hazir ? '' : 'disabled'}>${s.caliyor ? 'Durdur' : 'Orijinali dinle'}</button></div>`
+    : `<p class="hint">Bir kart seçin, orijinal sesi dinleyin, sonra taklit edin.</p>`;
+  return screen({
+    ...geri('sesGeri'),
+    body: `<div class="note"><b>Deneme</b> Bu ekran mikrofonu, ses ayarlarını ve puan dağılımını denemek içindir.</div>
+      ${destek ? '' : '<div class="note" role="alert">Bu cihazda ses kaydı desteklenmiyor. Orijinal sesleri dinleyebilirsiniz.</div>'}
+      ${panel}<div class="ses-grid">${grid}</div>${taniSatiri(s)}`,
+    footer: `<button class="btn primary" data-act="sesTaklit" ${kart && s.hazir && destek ? '' : 'disabled'}>Taklit et</button>`,
+  });
+}
