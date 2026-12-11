@@ -1,0 +1,515 @@
+// "Ses doğruluğu" (Deneme) akışı: kart seç -> orijinali dinle -> 3-2-1 -> kayıt -> puan -> kendi kaydını dinle.
+// Cihaz işleri (mikrofon, çalma) burada; HTML sesviews.ts'de; ölçüm src/ses/'de. Kayıtlar yalnız bellekte.
+import { SES_EFEKT, SES_KARTLARI } from '../data/ses.js?v=ea45c196';
+import { cal, tepeler, yukle } from '../ses/cal.js?v=ea45c196';
+                                                  
+import { ayarOzeti, izinIste, Kaydedici, kayitDestekli, sesBaglaminiAskiyaAl } from '../ses/kayit.js?v=ea45c196';
+import { analiz, gurultuTabani } from '../ses/oznitelik.js?v=ea45c196';
+                                              
+import { karsilastir } from '../ses/puan.js?v=ea45c196';
+import { GERI_SAYIM_SN, KAYIT_SN, yeniSes } from './sesviews.js?v=ea45c196';
+import { bitti, kayitHakki, kayitSayildi, siradakiKart, sesKurulumHata, tekrarHakki, turuBitir, yeniSesOyun } from '../ses/oyun.js?v=ea45c196';
+                                                 
+import { atisSayaci, sayiGoster } from './geri.js?v=ea45c196';
+                                              
+
+                              
+                 
+                    
+               
+ 
+
+export const ses           = yeniSes();
+
+/** Çok oyunculu oyun için bekleyen kurulum (main.ts doğrular, sonra `sesOyunBasla` işleyicisi başlatır). */
+let bekleyen                    = null;
+export function sesKurulumAyarla(k            )       {
+  bekleyen = { names: [...k.names], rounds: k.rounds, scores: k.scores };
+}
+
+                               
+         
+                            
+                    
+ 
+const onbellek = new Map               ();
+let calan               = null;
+let rec                   = null;
+let kendi                                           = null;
+let zamanlar           = [];
+let belirteç = 0; // her akışa yeni değer; eski akışın geri çağrıları etkisiz kalır
+let animId = 0;
+let atis = atisSayaci(); // geri sayımda her sayı için tek atış: aynı sayı yeniden çizilince ikinci atış olmaz
+
+const temizZaman = ()       => {
+  zamanlar.forEach((t) => window.clearTimeout(t));
+  zamanlar = [];
+};
+
+const ARKA_PLAN = 'Uygulama arka plana geçtiği için kayıt durdu. Yeniden deneyin.';
+
+/** Kullanıcının kaydını (PCM), puanını ve "kaydın var" durumunu bellekten bırakır. */
+function kaydiBirak()       {
+  kendi = null;
+  kendiTepe.tepe = null;
+  kendiTepe.kolon = 0;
+  ses.kayitVar = false;
+  ses.sonuc = null;
+}
+
+function durdurCalan()       {
+  calan?.durdur();
+  calan = null;
+  ses.caliyor = false;
+  ses.kendiCaliyor = false;
+  cancelAnimationFrame(animId);
+}
+
+/** Ekrandan çıkınca: çalma durur, mikrofon bırakılır, kayıt belleği atılır. */
+export function sesBirak()       {
+  belirteç++;
+  temizZaman();
+  durdurCalan();
+  rec?.iptal();
+  rec = null;
+  kaydiBirak();
+  onbellek.clear(); // çözülmüş orijinal sesler (kart başına en çok ~1 MB)
+  sesBaglaminiAskiyaAl(); // her girişte yeni bağlam açılmaz; çıkınca askıya alınır
+  Object.assign(ses, yeniSes(), { izinGoruldu: ses.izinGoruldu });
+}
+
+const hataMetni = (e         )         => {
+  const ad = (e                     )?.name ?? '';
+  if (ad === 'NotAllowedError' || ad === 'SecurityError') return 'Mikrofon izni verilmedi. Cihazın uygulama ayarlarından izin verip yeniden deneyebilirsiniz.';
+  if (ad === 'NotFoundError' || ad === 'OverconstrainedError') return 'Bu cihazda mikrofon bulunamadı.';
+  if (ad === 'NotReadableError') return 'Mikrofon başka bir uygulama tarafından kullanılıyor olabilir. Diğer uygulamayı kapatıp yeniden deneyin.';
+  if ((e         )?.message === 'desteklenmiyor') return 'Bu cihazda ses kaydı desteklenmiyor.';
+  if ((e         )?.message === 'arka-plan') return ARKA_PLAN;
+  return `Kayıt başlatılamadı${ad ? ` (${ad})` : ''}. Yeniden deneyin.`;
+};
+
+const kartOf = ()                                       => SES_KARTLARI.find((k) => k.id === ses.kart) ?? null;
+
+/** Tepe değerlerinden dalga çizer (orijinal ve oyuncu kaydı aynı işlevi kullanır). */
+function dalgaCiz(c                   , pcm              , renk        , onb                                              )       {
+  const oran = window.devicePixelRatio || 1;
+  const w = Math.max(40, Math.floor(c.clientWidth * oran));
+  const yuk = Math.max(40, Math.floor(c.clientHeight * oran));
+  c.width = w;
+  c.height = yuk;
+  if (!onb.tepe || onb.kolon !== w) {
+    onb.tepe = tepeler(pcm, w);
+    onb.kolon = w;
+  }
+  const tepe = onb.tepe;
+  let en = 0.05;
+  for (let i = 0; i < tepe.length; i++) en = Math.max(en, Math.abs(tepe[i] ));
+  const g = c.getContext('2d');
+  if (!g) return;
+  g.clearRect(0, 0, w, yuk);
+  g.fillStyle = renk;
+  const orta = yuk / 2;
+  for (let x = 0; x < w; x++) {
+    const mn = (tepe[x * 2]  / en) * orta;
+    const mx = (tepe[x * 2 + 1]  / en) * orta;
+    g.fillRect(x, orta - mx, 1, Math.max(1, mx - mn));
+  }
+}
+
+const kendiTepe                                               = { tepe: null, kolon: 0 };
+
+function cizDalga()       {
+  const c = document.querySelector                   ('canvas[data-dalga]');
+  const h = ses.kart ? onbellek.get(ses.kart) : null;
+  if (c && h) {
+    const onb = { tepe: h.tepe, kolon: h.tepeKolon };
+    dalgaCiz(c, h.pcm, '#7B4BC9', onb);
+    h.tepe = onb.tepe;
+    h.tepeKolon = onb.kolon;
+  }
+  // Oyuncunun kaydı (varsa): orijinalin altında, ayırt edici renkte. Kayıt yoksa çizilmez, hata vermez.
+  const ck = document.querySelector                   ('canvas[data-dalga-kendi]');
+  if (ck && kendi) dalgaCiz(ck, kendi.pcm, '#0E7A6D', kendiTepe);
+}
+
+function imlecDongusu()       {
+  cancelAnimationFrame(animId);
+  const adim = ()       => {
+    const el = document.getElementById('ses-imlec');
+    if (calan && ses.caliyor && el) {
+      const o = calan.konum() / calan.sure;
+      el.style.left = `${Math.min(100, o * 100)}%`;
+      el.style.opacity = '1';
+      animId = requestAnimationFrame(adim);
+    } else if (el) {
+      el.style.opacity = '0';
+    }
+  };
+  animId = requestAnimationFrame(adim);
+}
+
+/** main.ts her çizimden sonra çağırır: kanvas ve sayaç animasyonları DOM'a bağlanır. */
+export function sesSonrasi()       {
+  cizDalga();
+  const sayiEl = document.getElementById('ses-sayi');
+  if (sayiEl && ses.evre === 'geri' && atis.gir(ses.sayac)) sayiEl.classList.add('atis'); // yeni sayı: bir atış; yeniden çizimde tekrarlanmaz
+  if (ses.caliyor) imlecDongusu();
+  const p = document.getElementById('ses-puan');
+  if (p && p.dataset.hedef && !p.dataset.say) {
+    p.dataset.say = '1';
+    const hedef = Number(p.dataset.hedef);
+    const t0 = performance.now();
+    const sure = 600;
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const adim = (t        )       => {
+      const o = reduce ? 1 : Math.min(1, (t - t0) / sure);
+      const el = document.getElementById('ses-puan');
+      if (!el) return;
+      el.textContent = String(Math.round(hedef * (1 - Math.pow(1 - o, 3))));
+      if (o < 1) requestAnimationFrame(adim);
+    };
+    p.textContent = '0';
+    requestAnimationFrame(adim);
+  }
+}
+
+/** Alkış: oynatıcı `calan`da saklanır; durdurCalan ile kesilebilir. Beklerken akış değiştiyse çalmaz. */
+async function efektCal(tok        )                {
+  if (!SES_EFEKT.alkis) return;
+  try {
+    const y = await yukle(`sesler/${SES_EFEKT.alkis}`);
+    if (tok !== belirteç) return;
+    durdurCalan();
+    const c = cal(y.pcm, y.sr, () => {
+      if (calan === c) calan = null;
+    });
+    calan = c;
+  } catch {
+    /* efekt isteğe bağlı */
+  }
+}
+
+export function sesHandlers(b             )                                            {
+  const hata = (m        )       => {
+    sesBirakKayit();
+    durdurCalan();
+    kaydiBirak();
+    ses.hata = m;
+    ses.evre = 'hata';
+    b.render();
+  };
+  function sesBirakKayit()       {
+    belirteç++;
+    temizZaman();
+    rec?.iptal();
+    rec = null;
+  }
+
+  /** Oyunda sıradaki oyuncunun kartını hazırlar (orijinal ses çözülür); önceki kayıt zaten atılmıştır. */
+  async function sonrakiKart()                {
+    const id = ses.oyun ? siradakiKart(ses.oyun) : null;
+    ses.sonuc = null;
+    ses.evre = 'kart';
+    ses.cikis = false;
+    if (!id) return b.render();
+    await hazirla(id);
+  }
+
+  async function hazirla(id        )                {
+    const k = SES_KARTLARI.find((x) => x.id === id);
+    if (!k) return;
+    const tok = belirteç;
+    ses.kart = id;
+    if (onbellek.has(id)) {
+      ses.hazir = true;
+      ses.yukleniyor = false;
+      b.render();
+      return;
+    }
+    ses.hazir = false;
+    ses.yukleniyor = true;
+    b.render();
+    try {
+      const y = await yukle(`sesler/${k.dosya}`);
+      // Aynı kod yolu: orijinal de `analiz`den geçer (kayıttaki gibi cihazda).
+      const oz = analiz(y.pcm, y.sr, 0);
+      if (tok !== belirteç) return; // ekrandan çıkıldıysa çözülmüş ses önbelleğe girmez
+      onbellek.set(id, { ...y, oz, tepe: null, tepeKolon: 0 });
+      if (ses.kart !== id) return;
+      ses.hazir = true;
+      ses.yukleniyor = false;
+      b.render();
+    } catch {
+      if (tok !== belirteç) return;
+      ses.yukleniyor = false;
+      ses.hata = 'Bu ses dosyası açılamadı.';
+      ses.evre = 'hata';
+      b.render();
+    }
+  }
+
+  async function geriSayim()                {
+    durdurCalan(); // çalarken mikrofon açılmaz
+    sesBirakKayit();
+    kaydiBirak();
+    const tok = ++belirteç;
+    atis = atisSayaci();
+    ses.evre = 'geri';
+    ses.sayac = GERI_SAYIM_SN;
+    ses.tani = '';
+    b.render();
+    let r           ;
+    try {
+      r = await Kaydedici.ac((rms) => {
+        const el = document.getElementById('ses-seviye');
+        if (el) el.style.width = `${Math.round(Math.min(1, Math.max(0, (20 * Math.log10(Math.max(rms, 1e-6)) + 50) / 45)) * 100)}%`;
+      }, () => tok !== belirteç);
+    } catch (e) {
+      if (tok === belirteç) hata(hataMetni(e));
+      return;
+    }
+    if (tok !== belirteç) {
+      r.iptal();
+      return;
+    }
+    rec = r;
+    ses.tani = `${ayarOzeti(r.ayarlar)} · ${r.sampleRate} Hz`;
+    r.onKesinti = () => {
+      if (tok === belirteç) hata(ARKA_PLAN);
+    };
+    const sayi = (n        )       => {
+      ses.sayac = n;
+      const el = document.getElementById('ses-sayi');
+      atis.gir(n); // bu sayının atışı yapıldı sayılır: sonraki yeniden çizim ikinci atış başlatmaz
+      if (el) sayiGoster(el, n); // sayı değişince tek atış
+    };
+    const t = (ms        , f            )       => {
+      zamanlar.push(window.setTimeout(() => tok === belirteç && f(), ms));
+    };
+    const BIR = 1000;
+    t(BIR, () => sayi(2));
+    t(2 * BIR, () => sayi(1));
+    // geri sayımın son ~400 ms'si: gürültü tabanı
+    t(GERI_SAYIM_SN * BIR - 400, () => {
+      durdurCalan(); // gürültü tabanı ölçülürken hiçbir oynatma sürmez
+      r.isaretle('gurultu');
+    });
+    t(GERI_SAYIM_SN * BIR, () => {
+      r.isaretle('konus');
+      ses.evre = 'kayit';
+      b.render();
+      const t0 = performance.now();
+      const kalan = ()       => {
+        const el = document.getElementById('ses-kalan');
+        const sn = Math.max(0, KAYIT_SN - (performance.now() - t0) / 1000);
+        if (el) el.textContent = `${sn.toFixed(1).replace('.', ',')} sn`;
+        if (tok === belirteç && ses.evre === 'kayit') requestAnimationFrame(kalan);
+      };
+      requestAnimationFrame(kalan);
+    });
+    t((GERI_SAYIM_SN + KAYIT_SN) * BIR, () => bitir(r));
+  }
+
+  function bitir(r           )       {
+    const k = kartOf();
+    const h = k ? onbellek.get(k.id) : null;
+    const s = r.durdur();
+    rec = null;
+    ses.evre = 'analiz';
+    b.render();
+    const tok = belirteç;
+    window.setTimeout(() => {
+      if (tok !== belirteç || !k || !h) return;
+      const bas = s.isaretler.konus ?? 0;
+      const gb = s.isaretler.gurultu ?? 0;
+      const konus = s.pcm.subarray(bas);
+      const gur = s.pcm.subarray(gb, Math.max(gb, bas));
+      const gr = gurultuTabani(gur, s.sampleRate);
+      ses.sonuc = karsilastir(h.oz, analiz(konus, s.sampleRate, gr), k.profil);
+      if (ses.oyun) ses.oyun = kayitSayildi(ses.oyun, ses.sonuc);
+      kendi = { pcm: new Float32Array(konus), sr: s.sampleRate };
+      kendiTepe.tepe = null;
+      ses.kayitVar = true;
+      ses.evre = 'sonuc';
+      b.render();
+      // Gizli skorda alkış/efekt puanı ele vermesin.
+      if (ses.sonuc.puan >= 75 && (!ses.oyun || ses.oyun.scores === 'open')) void efektCal(tok);
+    }, 30);
+  }
+
+  const handlers                                            = {
+    /** Uygulama arka plana geçti (Android appStateChange): kayıt ve çalma durur. */
+    sesArka: () => {
+      // Geri sayım ya da kayıt: mikrofon açılmış ya da açılmayı bekliyor olabilir (rec henüz null); her durumda iptal.
+      if (ses.evre === 'geri' || ses.evre === 'kayit' || rec) hata(ARKA_PLAN);
+      else {
+        belirteç++; // bekleyen alkış/izin geri çağrıları etkisiz kalır
+        const caliyordu = ses.caliyor || ses.kendiCaliyor || calan !== null;
+        durdurCalan();
+        sesBaglaminiAskiyaAl();
+        // Oyunda kart sesi yüklenirken iptal edildiyse oyun takılmasın: yeniden yükle.
+        if (ses.oyun && ses.evre === 'kart' && ses.yukleniyor && ses.kart) void hazirla(ses.kart);
+        else if (caliyordu) b.render();
+      }
+    },
+    sesAc: () => {
+      sesBirak();
+      b.render();
+    },
+    sesGeri: () => {
+      if (ses.oyun && ses.cikis) return handlers.sesCikisVazgec({}); // onay açıkken geri tuşu onayı kapatır, yeniden açmaz
+      if (ses.oyun && ses.evre === 'sonuc') {
+        // Sonuç ekranından kayıt atılıp kart ekranına dönülmez: tur kapanmadan yeni kayıt tekrar hakkını deler.
+        ses.cikis = true;
+        b.render();
+        return;
+      }
+      if (ses.evre === 'kart') {
+        if (ses.oyun) {
+          ses.cikis = true; // oyundan çıkış onayı
+          b.render();
+          return;
+        }
+        sesBirak();
+        b.menu();
+        return;
+      }
+      sesBirakKayit(); // izin beklerken geri dönülürse belirteç artar, gelen izin akışı kapatılır
+      durdurCalan();
+      kaydiBirak();
+      ses.evre = 'kart';
+      ses.hata = null;
+      if (ses.oyun && !ses.hazir && ses.kart) void hazirla(ses.kart); // kart sesi açılamadıysa yeniden dene
+      else b.render();
+    },
+    sesKart: (d) => {
+      sesBirakKayit(); // bekleyen alkış ve izin geri çağrılarını geçersiz kılar
+      durdurCalan();
+      kaydiBirak(); // başka karta geçince önceki kaydın izi kalmaz
+      void hazirla(String(d.id ?? ''));
+    },
+    sesDinle: () => {
+      if (ses.evre !== 'kart' && ses.evre !== 'sonuc') return; // kayıt ölçümü sırasında oynatma yok
+      const h = ses.kart ? onbellek.get(ses.kart) : null;
+      if (!h) return;
+      if (ses.caliyor) {
+        durdurCalan();
+        b.render();
+        return;
+      }
+      durdurCalan();
+      ses.caliyor = true;
+      calan = cal(h.pcm, h.sr, () => {
+        ses.caliyor = false;
+        calan = null;
+        if (ses.evre === 'kart') b.render();
+      });
+      b.render();
+    },
+    sesTaklit: () => {
+      if (ses.oyun && !kayitHakki(ses.oyun)) return; // turda tekrar hakkı bittiyse yeni kayıt başlamaz
+      if (!kayitDestekli()) return hata('Bu cihazda ses kaydı desteklenmiyor.');
+      durdurCalan();
+      if (!ses.izinGoruldu) {
+        ses.evre = 'aciklama';
+        b.render();
+      } else void geriSayim();
+    },
+    sesIzin: async () => {
+      const tok = belirteç;
+      try {
+        await izinIste();
+      } catch (e) {
+        if (tok !== belirteç || ses.evre !== 'aciklama') return; // vazgeçilmiş akışta hata ekranı açılmaz
+        return hata(hataMetni(e));
+      }
+      // İzin beklenirken vazgeçildi, geri dönüldü, ekran ya da kart değişti: kayıt başlamaz (izinIste akışı zaten kapattı).
+      if (tok !== belirteç || ses.evre !== 'aciklama') return;
+      ses.izinGoruldu = true;
+      void geriSayim();
+    },
+    sesVazgec: () => {
+      sesBirakKayit();
+      durdurCalan();
+      kaydiBirak();
+      ses.evre = 'kart';
+      b.render();
+    },
+    sesTekrar: () => {
+      if (ses.oyun && !(ses.sonuc && tekrarHakki(ses.oyun, ses.sonuc))) return; // turda tek tekrar hakkı
+      durdurCalan();
+      kaydiBirak();
+      void geriSayim();
+    },
+    sesBaska: () => {
+      sesBirakKayit();
+      durdurCalan();
+      kaydiBirak();
+      ses.kart = null;
+      ses.hazir = false;
+      ses.evre = 'kart';
+      b.render();
+    },
+    /** Çok oyunculu: kurulumdan oyunu başlatır (ilk oyuncunun kartı). */
+    sesOyunBasla: () => {
+      const k = bekleyen;
+      if (!k) return;
+      sesBirak();
+      if (sesKurulumHata(k, SES_KARTLARI.length)) return b.menu();
+      ses.oyun = yeniSesOyun(k, SES_KARTLARI.map((x) => x.id));
+      void sonrakiKart();
+    },
+    /** Puan oyuncunun toplamına eklenir (oylama yok); kayıt bellekten atılır; sıradaki oyuncu ya da sonuç. */
+    sesSonraki: () => {
+      if (!ses.oyun || ses.evre !== 'sonuc' || !ses.sonuc) return;
+      const s = ses.sonuc;
+      sesBirakKayit();
+      durdurCalan();
+      kaydiBirak(); // önceki oyuncunun kaydı sıradakine geçmeden silinir
+      ses.oyun = turuBitir(ses.oyun, s);
+      if (bitti(ses.oyun)) {
+        ses.evre = 'final';
+        b.render();
+        return;
+      }
+      void sonrakiKart();
+    },
+    sesCikisVazgec: () => {
+      ses.cikis = false;
+      b.render();
+    },
+    sesCikisTamam: () => {
+      sesBirak();
+      b.menu();
+    },
+    sesMenu: () => {
+      sesBirak();
+      b.menu();
+    },
+    sesYeniden: () => {
+      const o = ses.oyun;
+      if (!o) return;
+      bekleyen = { names: [...o.names], rounds: o.rounds, scores: o.scores };
+      sesBirak();
+      ses.oyun = yeniSesOyun(bekleyen, SES_KARTLARI.map((x) => x.id));
+      void sonrakiKart();
+    },
+    sesKendi: () => {
+      if (!kendi || ses.evre !== 'sonuc') return;
+      if (ses.kendiCaliyor) {
+        durdurCalan();
+        b.render();
+        return;
+      }
+      durdurCalan();
+      ses.kendiCaliyor = true;
+      calan = cal(kendi.pcm, kendi.sr, () => {
+        ses.kendiCaliyor = false;
+        calan = null;
+        if (ses.evre === 'sonuc') b.render();
+      });
+      b.render();
+    },
+  };
+  return handlers;
+}
