@@ -1,14 +1,14 @@
 // Hızlı Rol ekranları (s.34).
                                                     
                                      
-import { QUICK_BY_ID } from './state.js?v=ea45c196';
-import { avatar, doneStrip, esc, finalHero, fmt1, gen, holdButton, lockIcon, primary, ring, scoreBars, scoresHidden, screen, secondary, upper } from './common.js?v=ea45c196';
-import { currentVoter, PREP_SEC, VOTE_WINDOW_MS } from '../engine/quickrole.js?v=ea45c196';
-import { QUICK_SCENARIOS, quickAverages, quickTotals, quickWinner } from '../engine/rules.js?v=ea45c196';
+import { QUICK_BY_ID } from './state.js?v=f0a1dca0';
+import { avatar, doneStrip, esc, finalHero, fmt1, gen, holdButton, lockIcon, primary, ring, scoreBars, scoresHidden, screen, secondary, upper } from './common.js?v=f0a1dca0';
+import { currentVoter, PREP_SEC, VOTE_WINDOW_MS } from '../engine/quickrole.js?v=f0a1dca0';
+import { QUICK_SCENARIOS, quickAverages, quickTotals, quickWinner } from '../engine/rules.js?v=f0a1dca0';
 
 /** Hızlı Rol iki oyuncu: mercan ve turkuaz (senaryo kartındaki taraf renkleri). */
 const SIDE_COLORS = ['#FF5A5F', '#17B8A6'];
-import { ctxOf, netBanner, waitScreen } from './onlineviews.js?v=ea45c196';
+import { ctxOf, netBanner, waitScreen } from './onlineviews.js?v=f0a1dca0';
 
 const REL                         = { ebeveyn: 'Ebeveyn ↔ Evlat', arkadas: 'Arkadaş ↔ Arkadaş', partner: 'Partner ↔ Partner' };
 

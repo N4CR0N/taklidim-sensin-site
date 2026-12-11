@@ -1,6 +1,8 @@
 // Ses Doğruluğu çok oyunculu akış: saf mantık (tur sırası, kart destesi, puanın toplama eklenmesi, sıralama).
 // Cihaz işleri (mikrofon, çalma) ui/sesctl.ts'de; burada ses ve DOM yok. Kayıt (PCM) bu duruma hiç girmez.
-import { newSeed, shuffle } from '../engine/rng.js?v=ea45c196';
+import { newSeed, shuffle } from '../engine/rng.js?v=f0a1dca0';
+import { hedefGecerli, meydanDurum, temizPuanlama } from './meydan.js?v=f0a1dca0';
+                                            
                                                        
 
 export const SES_MIN_OYUNCU = 2;
@@ -14,9 +16,11 @@ export const SES_TUR_MAX = 3;
                            
                  
                   
+                                                                                                                   
+                     
  
 
-export const varsayilanSesKurulum = ()             => ({ names: ['', ''], rounds: 2, scores: 'open' });
+export const varsayilanSesKurulum = ()             => ({ names: ['', ''], rounds: 2, scores: 'open', puanlama: 'standart' });
 
 /** Kayıtlı taslaktan (bozuk olabilir) kurulum: geçersizse null. Adlar kırpılır, en çok SES_MAX_OYUNCU. */
 export function temizSesKurulum(raw         )                    {
@@ -27,6 +31,7 @@ export function temizSesKurulum(raw         )                    {
     names: r.names.map((n) => String(n ?? '').slice(0, 16)).slice(0, SES_MAX_OYUNCU),
     rounds: Number.isInteger(rounds) && rounds >= 1 && rounds <= SES_TUR_MAX ? rounds : 2,
     scores: r.scores === 'hidden' ? 'hidden' : 'open',
+    puanlama: temizPuanlama(r.puanlama),
   };
 }
 
@@ -38,16 +43,22 @@ export function temizSesKurulum(raw         )                    {
                
                                                              
                  
+                                                                                                                         
+                                                                        
  
 
                           
                   
                  
                   
+                     
                                                                    
                    
                                                                    
                  
+                                                                                                             
+                       
+                     
  
 
 export const temizAdlar = (k            )           => k.names.map((n) => n.trim()).filter(Boolean);
@@ -68,7 +79,9 @@ export function yeniSesOyun(k            , kartIdleri                   , seed  
   const toplam = names.length * k.rounds;
   const [karisik] = shuffle(Array.from(new Set(kartIdleri)), seed);
   if (karisik.length < toplam) throw new Error('kart-yetmiyor');
-  return { names, rounds: k.rounds, scores: k.scores, deste: karisik.slice(0, toplam), turlar: [], deneme: 0 };
+  const meydan = k.puanlama === 'meydan';
+  // Meydan okumada her denemenin yüzdesi görünür; gizli skor bu modda anlamsız, açık sayılır.
+  return { names, rounds: k.rounds, scores: meydan ? 'open' : k.scores, puanlama: meydan ? 'meydan' : 'standart', deste: karisik.slice(0, toplam), turlar: [], deneme: 0, hedef: null, yuzdeler: [] };
 }
 
 export const turSayisi = (o         )         => o.names.length * o.rounds;
@@ -83,11 +96,26 @@ export const kacinciTur = (o         )         => Math.floor(o.turlar.length / o
 /** Bir kayıt sonucu geldi: kayıt sayısı artar. Sessiz ya da çok kısa kayıt sayılmaz (puanlanmadı). */
 export function kayitSayildi(o         , s       )          {
   if (s.uyari === 'sessiz' || s.uyari === 'kisa') return o;
+  if (o.puanlama === 'meydan') return { ...o, deneme: o.deneme + 1, yuzdeler: [...o.yuzdeler, s.puan] };
   return { ...o, deneme: o.deneme + 1 };
 }
 
+export const meydanMi = (o         )          => o.puanlama === 'meydan';
+
+/** Meydan okuma: turda hedef seçilir; ilk deneme sayıldıktan sonra değişmez. Geçersiz hedef yok sayılır. */
+export function hedefSec(o         , yuzde        )          {
+  if (!meydanMi(o) || o.deneme > 0 || !hedefGecerli(yuzde)) return o;
+  return { ...o, hedef: yuzde };
+}
+
+/** Meydan okuma: turun durumu (hedef geçildi mi, hak kaldı mı). */
+export const meydanTur = (o         ) => meydanDurum(o.hedef, o.yuzdeler);
+
 /** Turda yeni kayıt başlatılabilir mi: ilk kayıt her zaman; sonrası yalnız açık skorda ve turda bir kez. */
-export const kayitHakki = (o         )          => o.deneme === 0 || (o.scores === 'open' && o.deneme < 2);
+export const kayitHakki = (o         )          => {
+  if (meydanMi(o)) return o.hedef !== null && !meydanTur(o).bitti; // hedefsiz kayıt yok; geçilince ya da 3 denemede tur biter
+  return o.deneme === 0 || (o.scores === 'open' && o.deneme < 2);
+};
 
 /** Sessiz ya da çok kısa kayıt puanlanmadı sayılır: hak yemez. Öbür sonuçlarda hak turda bir kez. */
 export function tekrarHakki(o         , s       )          {
@@ -101,7 +129,13 @@ export function turuBitir(o         , s       )          {
   const kart = siradakiKart(o);
   if (!kart) return o;
   const tur         = { oyuncu: siradaki(o), kart, puan: s.puan, alt: s.alt, uyari: s.uyari, deneme: Math.max(1, o.deneme) };
-  return { ...o, turlar: [...o.turlar, tur], deneme: 0 };
+  if (meydanMi(o)) {
+    // Puan yüzde değil hedef puanıdır; hedef geçilmediyse (ya da hiç deneme yoksa) 0. Turdan vazgeçmek de 0.
+    const d = meydanTur(o);
+    tur.puan = d.puan;
+    tur.meydan = { hedef: o.hedef, enIyi: d.enIyi, denemeler: [...o.yuzdeler] };
+  }
+  return { ...o, turlar: [...o.turlar, tur], deneme: 0, hedef: null, yuzdeler: [] };
 }
 
 
