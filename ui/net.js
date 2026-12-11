@@ -1,6 +1,6 @@
 // Online bağlantı: WebSocket, yeniden bağlanma, canlılık yoklaması, oda jetonunun saklanması.
                                                              
-import { PROTO } from '../online/room.js?v=f0a1dca0';
+import { PROTO } from '../online/room.js?v=36969c72';
 
                                                                       
 

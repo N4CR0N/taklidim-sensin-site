@@ -6,11 +6,11 @@
 // Süre kart türüne göre otomatik: Ani durum 30 sn, İkilem 60 sn. Saat Emoji ile aynı (startedAt / pausedAt / pausedTotal).
 // Kartlar bir oyunda tekrar etmez: deste karıştırılır, bitmez (kurulum doğrulaması kart yetmezse oyunu başlatmaz).
                                                                                                                                                                                  
-import { roll, shuffle } from './rng.js?v=f0a1dca0';
-import { cleanText } from './kyo.js?v=f0a1dca0';
-import { round1 } from './rules.js?v=f0a1dca0';
-import { ACIL_KARTLAR } from '../data/acil.js?v=f0a1dca0';
-import { SURPRIZ_ACIKLAMA, SURPRIZ_ACIKLAMA_MAX, SURPRIZ_ALAN_MAX, SURPRIZ_BASLIK_MAX, SURPRIZ_KART_ID, SURPRIZ_TURLER, surprizBosluklari } from '../data/surpriz.js?v=f0a1dca0';
+import { roll, shuffle } from './rng.js?v=36969c72';
+import { cleanText } from './kyo.js?v=36969c72';
+import { round1 } from './rules.js?v=36969c72';
+import { ACIL_KARTLAR } from '../data/acil.js?v=36969c72';
+import { SURPRIZ_ACIKLAMA, SURPRIZ_ACIKLAMA_MAX, SURPRIZ_ALAN_MAX, SURPRIZ_BASLIK_MAX, SURPRIZ_KART_ID, SURPRIZ_TURLER, surprizBosluklari } from '../data/surpriz.js?v=36969c72';
 
 export const ACIL_MIN_PLAYERS = 2;
 export const ACIL_MAX_PLAYERS = 12;
