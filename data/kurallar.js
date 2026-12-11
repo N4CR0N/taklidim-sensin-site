@@ -83,8 +83,8 @@ export const KURALLAR                               = {
       'Sırası gelene rastgele bir **ses** çıkar (kedi, kapı zili gibi); aynı oyunda ses tekrar etmez.',
       'Önce orijinali dinlersin; 3-2-1 sonra sesi taklit edersin.',
       'Telefon kaydını orijinalle karşılaştırır ve benzerliği **yüzde** olarak puanlar. Oylama yoktur.',
-      'Açık skorda turda bir kez tekrar kaydedebilirsin. Sessiz ya da çok kısa kayıt hak yemez.',
-      'En çok puan toplayan kazanır.',
+      'Standart puanlamada, açık skorda turda bir kez tekrar kaydedebilirsin. Sessiz ya da çok kısa kayıt hak yemez.',
+      'Meydan okumada hedefini seç: %60, %70 ya da %80. 3 denemede geçersen 1, 2 ya da 3 puan alırsın, geçemezsen 0. En çok puan toplayan kazanır.',
     ],
   },
   acil: {

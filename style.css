@@ -978,6 +978,25 @@ strong.line { font-weight: 900; color: var(--coral-ink); }
 .ses-karsi .ses-dalga { height: 60px; }
 .ses-dalga.kendi { background: #E3F3F0; height: 60px; }
 .ses-tablo { margin-top: 20px; }
+/* Meydan okuma: hedef seçimi, hedef çizgisi, deneme listesi (hızlı geçişler, hareket azaltmada geçiş yok) */
+.ses-meydan { background: #fff; border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.ses-meydan > b { color: var(--purple); font-size: 17px; }
+.ses-hedefler { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ses-hedef-btn { min-height: 56px; border-radius: 14px; background: #fff; border: 2px solid var(--line); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 4px; transition: border-color .12s, box-shadow .12s; }
+.ses-hedef-btn b { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.ses-hedef-btn span { font-size: 13px; font-weight: 700; color: var(--muted); }
+.ses-hedef-btn.on { border-color: var(--coral-btn); background: #FFF6F6; box-shadow: 0 0 0 3px #FFE0E1; }
+.ses-hedef-btn:disabled:not(.on) { opacity: .55; }
+.ses-hedef-cizgi { position: relative; height: 16px; border-radius: 999px; background: #E3DBEE; margin: 4px 0 22px; }
+.ses-hedef-cizgi i { display: block; height: 100%; background: var(--teal-btn); border-radius: 999px; transition: width .2s ease-out; }
+.ses-hedef-cizgi u { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; background: var(--coral-btn); border-radius: 2px; text-decoration: none; }
+.ses-hedef-cizgi u span { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 3px; font-size: 13px; font-weight: 800; color: var(--coral-ink); white-space: nowrap; }
+.ses-denemeler { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 15px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ses-durum { margin: 0; font-size: 16px; font-weight: 800; color: var(--purple); }
+.ses-durum.gecti { color: var(--teal-ink); }
+.ses-rekor { font-weight: 700; }
+.ses-rekor-yeni { font-weight: 800; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .ses-hedef-cizgi i, .ses-hedef-btn { transition: none; } }
 
 /* "Nasıl oynanır?" kompakt: 360x740 telefonda bütün satırlar ve Tamam kaydırmadan görünür (satır >= 44 px). */
 .rules-screen .body { gap: 6px; padding-top: 10px; padding-bottom: 10px; }

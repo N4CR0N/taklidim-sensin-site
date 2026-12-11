@@ -1,16 +1,17 @@
 // "Ses doğruluğu" (Deneme) akışı: kart seç -> orijinali dinle -> 3-2-1 -> kayıt -> puan -> kendi kaydını dinle.
 // Cihaz işleri (mikrofon, çalma) burada; HTML sesviews.ts'de; ölçüm src/ses/'de. Kayıtlar yalnız bellekte.
-import { SES_EFEKT, SES_KARTLARI } from '../data/ses.js?v=ea45c196';
-import { cal, tepeler, yukle } from '../ses/cal.js?v=ea45c196';
+import { SES_EFEKT, SES_KARTLARI } from '../data/ses.js?v=f0a1dca0';
+import { cal, tepeler, yukle } from '../ses/cal.js?v=f0a1dca0';
                                                   
-import { ayarOzeti, izinIste, Kaydedici, kayitDestekli, sesBaglaminiAskiyaAl } from '../ses/kayit.js?v=ea45c196';
-import { analiz, gurultuTabani } from '../ses/oznitelik.js?v=ea45c196';
+import { ayarOzeti, izinIste, Kaydedici, kayitDestekli, sesBaglaminiAskiyaAl } from '../ses/kayit.js?v=f0a1dca0';
+import { analiz, gurultuTabani } from '../ses/oznitelik.js?v=f0a1dca0';
                                               
-import { karsilastir } from '../ses/puan.js?v=ea45c196';
-import { GERI_SAYIM_SN, KAYIT_SN, yeniSes } from './sesviews.js?v=ea45c196';
-import { bitti, kayitHakki, kayitSayildi, siradakiKart, sesKurulumHata, tekrarHakki, turuBitir, yeniSesOyun } from '../ses/oyun.js?v=ea45c196';
+import { karsilastir } from '../ses/puan.js?v=f0a1dca0';
+import { GERI_SAYIM_SN, KAYIT_SN, yeniSes } from './sesviews.js?v=f0a1dca0';
+import { bitti, hedefSec, kayitHakki, kayitSayildi, meydanMi, siradakiKart, sesKurulumHata, tekrarHakki, turuBitir, yeniSesOyun } from '../ses/oyun.js?v=f0a1dca0';
+import { rekorOku, rekorYaz } from '../ses/rekor.js?v=f0a1dca0';
                                                  
-import { atisSayaci, sayiGoster } from './geri.js?v=ea45c196';
+import { atisSayaci, sayiGoster } from './geri.js?v=f0a1dca0';
                                               
 
                               
@@ -24,7 +25,7 @@ export const ses           = yeniSes();
 /** Çok oyunculu oyun için bekleyen kurulum (main.ts doğrular, sonra `sesOyunBasla` işleyicisi başlatır). */
 let bekleyen                    = null;
 export function sesKurulumAyarla(k            )       {
-  bekleyen = { names: [...k.names], rounds: k.rounds, scores: k.scores };
+  bekleyen = { names: [...k.names], rounds: k.rounds, scores: k.scores, puanlama: k.puanlama };
 }
 
                                
@@ -55,6 +56,7 @@ function kaydiBirak()       {
   kendiTepe.kolon = 0;
   ses.kayitVar = false;
   ses.sonuc = null;
+  ses.rekorYeni = null;
 }
 
 function durdurCalan()       {
@@ -87,6 +89,15 @@ const hataMetni = (e         )         => {
   if ((e         )?.message === 'arka-plan') return ARKA_PLAN;
   return `Kayıt başlatılamadı${ad ? ` (${ad})` : ''}. Yeniden deneyin.`;
 };
+
+/** Rekor deposu: erişim hatasında (gizli mod, kapalı depo) null; rekor.ts null ile de çökmez. */
+function depo()                 {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
 
 const kartOf = ()                                       => SES_KARTLARI.find((k) => k.id === ses.kart) ?? null;
 
@@ -220,6 +231,7 @@ export function sesHandlers(b             )                                     
     if (!k) return;
     const tok = belirteç;
     ses.kart = id;
+    ses.rekor = ses.oyun && meydanMi(ses.oyun) ? rekorOku(depo(), id) : null;
     if (onbellek.has(id)) {
       ses.hazir = true;
       ses.yukleniyor = false;
@@ -326,7 +338,16 @@ export function sesHandlers(b             )                                     
       const gur = s.pcm.subarray(gb, Math.max(gb, bas));
       const gr = gurultuTabani(gur, s.sampleRate);
       ses.sonuc = karsilastir(h.oz, analiz(konus, s.sampleRate, gr), k.profil);
-      if (ses.oyun) ses.oyun = kayitSayildi(ses.oyun, ses.sonuc);
+      if (ses.oyun) {
+        const once = ses.oyun;
+        ses.oyun = kayitSayildi(once, ses.sonuc);
+        // Meydan okuma: puanlanan her deneme ses rekoruyla karşılaştırılır (sessiz/kısa kayıt sayılmaz).
+        if (meydanMi(ses.oyun) && ses.oyun.deneme > once.deneme) {
+          const r = rekorYaz(depo(), k.id, ses.sonuc.puan);
+          ses.rekor = r.yeni;
+          ses.rekorYeni = r.kirildi && r.onceki !== null ? { onceki: r.onceki, yeni: r.yeni } : null;
+        }
+      }
       kendi = { pcm: new Float32Array(konus), sr: s.sampleRate };
       kendiTepe.tepe = null;
       ses.kayitVar = true;
@@ -404,6 +425,12 @@ export function sesHandlers(b             )                                     
         calan = null;
         if (ses.evre === 'kart') b.render();
       });
+      b.render();
+    },
+    /** Meydan okuma: hedef yüzdeyi seçer (ilk denemeden önce). */
+    sesHedef: (d) => {
+      if (!ses.oyun || ses.evre !== 'kart') return;
+      ses.oyun = hedefSec(ses.oyun, Number(d.v));
       b.render();
     },
     sesTaklit: () => {
@@ -489,7 +516,7 @@ export function sesHandlers(b             )                                     
     sesYeniden: () => {
       const o = ses.oyun;
       if (!o) return;
-      bekleyen = { names: [...o.names], rounds: o.rounds, scores: o.scores };
+      bekleyen = { names: [...o.names], rounds: o.rounds, scores: o.scores, puanlama: o.puanlama };
       sesBirak();
       ses.oyun = yeniSesOyun(bekleyen, SES_KARTLARI.map((x) => x.id));
       void sonrakiKart();
