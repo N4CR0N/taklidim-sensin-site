@@ -1,7 +1,7 @@
 // Ses Doğruluğu çok oyunculu akış: saf mantık (tur sırası, kart destesi, puanın toplama eklenmesi, sıralama).
 // Cihaz işleri (mikrofon, çalma) ui/sesctl.ts'de; burada ses ve DOM yok. Kayıt (PCM) bu duruma hiç girmez.
-import { newSeed, shuffle } from '../engine/rng.js?v=f0a1dca0';
-import { hedefGecerli, meydanDurum, temizPuanlama } from './meydan.js?v=f0a1dca0';
+import { newSeed, shuffle } from '../engine/rng.js?v=36969c72';
+import { hedefGecerli, meydanDurum, temizPuanlama } from './meydan.js?v=36969c72';
                                             
                                                        
 

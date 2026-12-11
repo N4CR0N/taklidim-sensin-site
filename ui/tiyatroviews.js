@@ -2,9 +2,9 @@
 // Sahne metinleri ve kullanıcı adları her yerde esc ile basılır.
                                                                     
                                      
-import { avatar, boundsBlock, boundsLine, doneStrip, esc, finalHero, fmt1, gen, PERSON_COLORS, primary, qvHead, qvProgress, quickVoteRows, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper } from './common.js?v=f0a1dca0';
-import { TIYATRO_BY_ID } from '../data/tiyatro.js?v=f0a1dca0';
-import { TIYATRO_MAX_PLAYERS, TIYATRO_MIN_PLAYERS, TIYATRO_SCENES_MAX, tiyatroEligible, tiyatroPlayer, tiyatroSceneScore, tiyatroStandings, tiyatroTotalScenes, tiyatroAudience, tiyatroVoters } from '../engine/tiyatro.js?v=f0a1dca0';
+import { avatar, boundsBlock, boundsLine, doneStrip, esc, finalHero, fmt1, gen, PERSON_COLORS, primary, qvHead, qvProgress, quickVoteRows, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper } from './common.js?v=36969c72';
+import { TIYATRO_BY_ID } from '../data/tiyatro.js?v=36969c72';
+import { TIYATRO_MAX_PLAYERS, TIYATRO_MIN_PLAYERS, TIYATRO_SCENES_MAX, tiyatroEligible, tiyatroPlayer, tiyatroSceneScore, tiyatroStandings, tiyatroTotalScenes, tiyatroAudience, tiyatroVoters } from '../engine/tiyatro.js?v=36969c72';
 
 export const TIYATRO_NAME = 'Tiyatro';
 export const TIYATRO_NOTE = 'Klasik oyunlardan kısa komik sahneler; rolünü oku, abart, alkışı topla';
@@ -23,7 +23,7 @@ const nm = (g             , id        )         => tiyatroPlayer(g, id).name;
 const sahne = (id                    )               => TIYATRO_BY_ID[id ?? ''] ?? { id: '?', baslik: 'Bilinmeyen sahne', alt: '', eser: '', yazar: '', olum: 0, durum: '', roller: [], ipucu: '', dortlukler: [] };
 
 /** Küçük gri kaynak satırı. */
-const kaynak = (s              )         => `<p class="tt-src">${esc(s.eser)}, ${esc(s.yazar)} (kamu malı) · Taklidim Sensin uyarlaması</p>`;
+const kaynak = (s              )         => `<p class="tt-src">${esc(s.eser)}, ${esc(s.yazar)}${s.gelenek ? '' : ' (kamu malı)'} · Taklidim Sensin uyarlaması</p>`;
 
 export function tiyatroSetupView(ui    )         {
   const m = ui.tiyatro;

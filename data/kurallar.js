@@ -96,7 +96,7 @@ export const KURALLAR                               = {
       '**AMACIN** için 30 saniye uğraş (İkilem’de A ya da B’yi seçip 60 saniye savun).',
       'Diğerleri 1-10 puan verir, en çok puan toplayan kazanır.',
     ],
-    ornek: ['SEN: Robot süpürgesin.', 'KARŞINDA: Ev sahibin, hepiniz o.', 'İLK CÜMLEN: “Bir şey söylemem lazım, ama çay benim fikrim değildi.”'],
+    ornek: ['SEN: Bir gecede dev gibi uzayan kişisin.', 'KARŞINDA: Ev arkadaşın, hepiniz o.', 'İLK CÜMLEN: “Günaydın, bugün tavan sanki biraz aşağı inmiş.”'],
   },
   tiyatro: {
     baslik: 'Tiyatro',

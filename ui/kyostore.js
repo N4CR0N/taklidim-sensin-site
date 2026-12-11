@@ -1,7 +1,7 @@
 // Yazılan KYO senaryolarını cihazda saklar (son 10). Hesap/sunucu yok; yalnız localStorage.
 // Okunan veri güvenilmez sayılır: biçimi denetlenir, bozuk kayıt atılır, metinler yeniden temizlenir.
                                                      
-import { cleanText, KYO_ROLE_MAX, KYO_SITUATION_MAX, KYO_TITLE_MAX } from '../engine/kyo.js?v=f0a1dca0';
+import { cleanText, KYO_ROLE_MAX, KYO_SITUATION_MAX, KYO_TITLE_MAX } from '../engine/kyo.js?v=36969c72';
 
 export const KEY_KYO = 'taklidim.v1.kyo';
 export const KYO_SAVED_MAX = 10;

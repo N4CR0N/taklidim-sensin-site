@@ -3,17 +3,17 @@
 // Kurallar kural motorundan gelir (engine/); burada yalnız oda, izinler, eşzamanlı oy ve gizli bilgi süzgeci var.
 // Gizli oylar ve taklit hedefi yalnız sunucuda durur; her telefona `viewFor` ile kendi görmesi gereken gider.
                                                                                                                                          
-import { createTeamGame, player, teamReduce, validateSetup } from '../engine/team.js?v=f0a1dca0';
+import { createTeamGame, player, teamReduce, validateSetup } from '../engine/team.js?v=36969c72';
                                                     
-import { createQuickGame, quickReduce, validateQuick, PREP_SEC as QUICK_PREP_SEC, VOTE_ORDER, VOTE_WINDOW_MS } from '../engine/quickrole.js?v=f0a1dca0';
+import { createQuickGame, quickReduce, validateQuick, PREP_SEC as QUICK_PREP_SEC, VOTE_ORDER, VOTE_WINDOW_MS } from '../engine/quickrole.js?v=36969c72';
                                                           
-import { prepSeconds, sceneTimingFor, GRACE_MS } from '../engine/timing.js?v=f0a1dca0';
-import { checkVote } from '../engine/rules.js?v=f0a1dca0';
-import { createToneGame, toneReduce, validateTone, TONE_ROUNDS_MAX, TONE_SEC_MAX, TONE_SEC_MIN } from '../engine/tone.js?v=f0a1dca0';
+import { prepSeconds, sceneTimingFor, GRACE_MS } from '../engine/timing.js?v=36969c72';
+import { checkVote } from '../engine/rules.js?v=36969c72';
+import { createToneGame, toneReduce, validateTone, TONE_ROUNDS_MAX, TONE_SEC_MAX, TONE_SEC_MIN } from '../engine/tone.js?v=36969c72';
                                                     
-import { CLASSIC } from '../data/classic.js?v=f0a1dca0';
-import { QUICK } from '../data/quick.js?v=f0a1dca0';
-import { TONES, TONE_SENTENCES } from '../data/tone.js?v=f0a1dca0';
+import { CLASSIC } from '../data/classic.js?v=36969c72';
+import { QUICK } from '../data/quick.js?v=36969c72';
+import { TONES, TONE_SENTENCES } from '../data/tone.js?v=36969c72';
 
 /**
  * İstemci ile sunucunun konuştuğu dil. Değişirse eski APK "güncelle" ekranı görür.

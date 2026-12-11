@@ -1,5 +1,5 @@
-// Tiyatro sahneleri: kamu malı klasik oyunlardan (yazarın ölüm yılından 70 yıl geçmiş) uyarlanmış kısa komik dörtlükler.
-// Dörtlükler özgündür; yalnız olay örgüsü ve sahne durumu eserden alınmıştır. Hiçbir Türkçe çeviriden alıntı yoktur.
+// Tiyatro sahneleri: kamu malı klasik oyunlardan (yazarın ölüm yılından 70 yıl geçmiş) ve geleneksel/anonim eserlerden (Karagöz, Nasreddin Hoca; `gelenek: true`, yazar 'Geleneksel', ölüm yılı yok) uyarlanmış kısa komik dörtlükler.
+// Dörtlükler özgündür (yeni gelenek sahneleri dahil); yalnız olay örgüsü ve sahne durumu eserden ya da gelenekten alınmıştır. Hiçbir Türkçe çeviriden alıntı yoktur.
 // Her dörtlüğü `rol` indeksindeki rol (roller[rol]) okur ve canlandırır. Kafiye aabb.
                                                        
 
@@ -146,6 +146,42 @@ export const TIYATRO_SAHNELER                 = [
       { rol: 2, satirlar: ["Ablam bugün hasta, yatağında yatıyor,","Ben geldim yerine, o da çok utanıyor.","Ama ben de güzelim, bir bakın,","Çayım da sıcak, kalbim de yakın."] },
       { rol: 0, satirlar: ["Bir dakika, aklım bir an dondu,","Abla yerine kardeş mi oldu.","Neyse, kalem elimde, bir şiir yazarım,","Gözlüğü bulayım, bu yüze bakarım."] },
       { rol: 1, satirlar: ["Düğün tamam, kardeş de çok tatlı,","Şair bey, bu iş aslında hayırlı.","Abla da gelir sonra, çay içeriz,","Hep birlikte güler, şiir yazarız."] },
+    ],
+  },
+  {
+    id: "s9",
+    baslik: "Karagöz ile Hacivat",
+    alt: "Edebiyat ve Muhallebi",
+    eser: "Karagöz Gölge Oyunu",
+    yazar: "Geleneksel",
+    gelenek: true,
+    durum: "Hacivat sanat ve edebiyat sohbeti açmak ister, Karagöz ise her süslü kelimeyi yiyecek sanır.",
+    roller: ["Hacivat","Karagöz"],
+    ipucu: "Hacivat kaşıkla baston tutar gibi dimdik dursun, Karagöz elini kulağına götürüp yüksek sesle konuşsun.",
+    dortlukler: [
+      { rol: 0, satirlar: ["Karagöz'üm, teşrif et, kelâm edelim,","Edebiyat bezmine haydi gidelim.","Gönlüm arzu eder hoş muhavere,","Güzellik saçılsın böyle her yere."] },
+      { rol: 1, satirlar: ["Etli bayat mı dedin, karnım pek aç,","Bayat lokma yenmez, getir bir sütlaç.","Muhallebi dedin, kalbim hopladı,","Sesini duyunca midem zıpladı."] },
+      { rol: 0, satirlar: ["Yok canım, maksadım ince nezaket,","Sözünde yok mudur biraz zarafet.","Biraz musikiyle şenlensin hane,","İltifat edeyim sana şahane."] },
+      { rol: 1, satirlar: ["Nezaket değil, bana lezzet lazım,","Muzlu kek dedin mi durmaz boğazım.","İki kat börekse kapında beklerim,","Üstüne bir sıcak demli çay eklerim."] },
+      { rol: 0, satirlar: ["Anlaşıldı dostum, laf karın tutmaz,","Karagöz'üm sofrasız gönül avutmaz.","Bıraktım sözlüğü, demlikler sıcak,","Muhabbet börekle daha hoş olacak."] },
+    ],
+  },
+  {
+    id: "s10",
+    baslik: "Nasreddin Hoca",
+    alt: "Ye Kürküm Ye",
+    eser: "Nasreddin Hoca Fıkraları",
+    yazar: "Geleneksel",
+    gelenek: true,
+    durum: "Hoca davete eski cübbesiyle gidince ilgi görmez, eve dönüp süslü kürkünü giyince herkes başköşeye buyur eder.",
+    roller: ["Komşu","Nasreddin Hoca","Ev Sahibi"],
+    ipucu: "Hoca üstüne kalın bir mont ya da battaniye alsın, kolunu boş bir kâseye uzatıp eğilerek konuştursun.",
+    dortlukler: [
+      { rol: 0, satirlar: ["Konakta bu akşam büyük davet var,","Süslü giyinenler başköşeyi tutar.","Hoca eski cübbeyle geçer kenara,","Kimse bir hoş geldin demez bu ara."] },
+      { rol: 1, satirlar: ["Bak hele, eski diye yüz çevirdiler,","Süslü gelenleri başa geçirdiler.","Sandıktan şu süslü kürkü giyeyim,","Sonra sofrada neler olur göreyim."] },
+      { rol: 2, satirlar: ["Aman Hocam, hoş geldin, şeref getirdin,","Kürkün pek gösterişli, bizi sevindirdin.","Buyur başköşeye, tabak tam ortada,","En sıcak çorba, taze börek masada."] },
+      { rol: 0, satirlar: ["Durun, bakın Hoca garip bir iş yapıyor,","Kaşığı bırakmış, kürkü çorbaya banıyor.","Hocam, kürk çorba içer mi, üstün battı,","Bütün konuklar şaşırıp kaşını çattı."] },
+      { rol: 1, satirlar: ["Eski cübbeyle geldim, kimse görmedi,","Bir kaşık çorba bile önüme sürmedi.","İtibar kürkümeymiş, bana değilmiş,","Ye kürküm ye, şu sofra sana serilmiş."] },
     ],
   },
 ];

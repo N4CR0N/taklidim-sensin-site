@@ -499,7 +499,7 @@
 
 /** Kartın oyuncuya okunan alanları. `[İSİM]` kartı oynayan dışındaki rastgele bir oyuncunun adıyla dolar (yoksa "arkadaşın"). */
                                
-                                                           
+                                                                             
               
                                                                                                     
                    
@@ -615,8 +615,10 @@
               
                
                 
-                                                
-               
+                                                                                                          
+                
+                                                                                                 
+                 
                 
                    
                 
