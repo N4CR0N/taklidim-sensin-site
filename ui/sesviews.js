@@ -1,11 +1,11 @@
 // "Ses doğruluğu" (Deneme) ekranları: HTML üreten saf fonksiyonlar. Akış ve cihaz işleri sesctl.ts'de.
-import { SES_KARTLARI } from '../data/ses.js?v=36969c72';
+import { SES_KARTLARI } from '../data/ses.js?v=d0a7a404';
                                             
-import { avatar, boundsLine, esc, finalHero, PERSON_COLORS, primary, scoreBars, scoresField, screen, secondary, seg, upper } from './common.js?v=36969c72';
-import { SES_MAX_OYUNCU, SES_MIN_OYUNCU, SES_TUR_MAX, temizAdlar } from '../ses/oyun.js?v=36969c72';
+import { avatar, boundsLine, esc, finalHero, PERSON_COLORS, primary, scoreBars, scoresField, screen, secondary, seg, upper } from './common.js?v=d0a7a404';
+import { SES_MAX_OYUNCU, SES_MIN_OYUNCU, SES_TUR_MAX, temizAdlar } from '../ses/oyun.js?v=d0a7a404';
                                      
-import { kacinciTur, meydanMi, meydanTur, siradaki, siralama, tekrarHakki, turSayisi, turuBitir } from '../ses/oyun.js?v=36969c72';
-import { MEYDAN_DENEME_MAX, MEYDAN_HEDEFLER } from '../ses/meydan.js?v=36969c72';
+import { kacinciTur, meydanMi, meydanTur, siradaki, siralama, tekrarHakki, turSayisi, turuBitir } from '../ses/oyun.js?v=d0a7a404';
+import { MEYDAN_DENEME_MAX, MEYDAN_HEDEFLER } from '../ses/meydan.js?v=d0a7a404';
                                               
 
                                                                                                      
@@ -123,11 +123,19 @@ function oyunBasligi(o         )                                                
 
 const renkOf = (i        )         => PERSON_COLORS[i % PERSON_COLORS.length] ;
 
-/** Orijinal ve oyuncunun kaydı: iki dalga alt alta, aynı genişlikte (kayıt yoksa boş döner). */
+const IKON_OYNAT = '<svg class="i-oyna" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg>';
+const IKON_DUR = '<svg class="i-dur" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+
+/** Dalganın sağındaki simge düğmesi (oynat / durdur). Ad, çalma durumuna göre sesctl.ts'de yerinde güncellenir. */
+function calDugmesi(id        , act        , caliyor         , oynat        , durdur        , kendi = false)         {
+  return `<button class="ses-cal${kendi ? ' kendi' : ''}${caliyor ? ' caliyor' : ''}" id="${id}" data-act="${act}" data-oynat="${esc(oynat)}" data-durdur="${esc(durdur)}" aria-label="${esc(caliyor ? durdur : oynat)}">${IKON_OYNAT}${IKON_DUR}</button>`;
+}
+
+/** Orijinal ve oyuncunun kaydı: iki dalga alt alta, aynı genişlikte; her satırın sağında oynat düğmesi (kayıt yoksa boş döner). */
 function karsilastirma(s          , kim        )         {
   if (!s.kayitVar) return '';
-  return `<div class="ses-karsi"><div class="ses-sat"><span class="ses-etiket">Orijinal</span><div class="ses-dalga"><canvas data-dalga aria-label="Orijinal sesin dalga formu"></canvas></div></div>
-      <div class="ses-sat"><span class="ses-etiket kendi">${esc(kim)}</span><div class="ses-dalga kendi"><canvas data-dalga-kendi aria-label="${esc(kim)} taklidinin dalga formu"></canvas></div></div></div>`;
+  return `<div class="ses-karsi"><div class="ses-sat"><span class="ses-etiket">Orijinal</span><div class="ses-satir"><div class="ses-dalga"><canvas data-dalga data-kirp aria-label="Orijinal sesin dalga formu"></canvas><div class="ses-imlec" id="ses-imlec"></div></div>${calDugmesi('ses-cal-orj', 'sesDinle', s.caliyor, 'Orijinali dinle', 'Durdur')}</div></div>
+      <div class="ses-sat"><span class="ses-etiket kendi">${esc(kim)}</span><div class="ses-satir"><div class="ses-dalga kendi"><canvas data-dalga-kendi aria-label="${esc(kim)} taklidinin dalga formu"></canvas><div class="ses-imlec" id="ses-imlec-kendi"></div></div>${calDugmesi('ses-cal-kendi', 'sesKendi', s.kendiCaliyor, `${kim} taklidini dinle`, 'Durdur', true)}</div></div></div>`;
 }
 
 const sesAdiSatiri = (id               )         => {
@@ -193,6 +201,7 @@ function oyunSonucView(s          , o         , r       )         {
   return screen({
     ...oyunBasligi(o),
     back: 'sesGeri',
+    cls: 'ses-sonuc',
     body: `${efekt}${ust}
       ${m && !uyariOnly ? meydanDurumKutusu(o, r) : ''}${m && s.rekorYeni ? `<p class="note ses-rekor-yeni" role="status">Yeni rekor: %${s.rekorYeni.yeni}. Önceki rekorun %${s.rekorYeni.onceki} idi.</p>` : m && !uyariOnly ? rekorSatiri(s.rekor) : ''}
       ${acik && r.uyari === 'kirpma' ? '<p class="note">Ses çok yüksek geldi, mikrofondan biraz uzaklaşın; puan düştü.</p>' : ''}
@@ -202,8 +211,7 @@ function oyunSonucView(s          , o         , r       )         {
       ${!m && hak && !uyariOnly ? '<p class="hint center">Tekrar kaydederseniz son kayıt sayılır.</p>' : ''}${!acik && !uyariOnly ? '<p class="hint center">Gizli skorda tekrar kaydı yoktur.</p>' : ''}${taniSatiri(s)}`,
     footer: `${m && !uyariOnly ? (md .bitti ? primary(ileri, 'sesSonraki') : `${primary('Tekrar dene', 'sesTekrar')}<button class="btn outline" data-act="sesSonraki">${sonTur ? 'Turu bırak (0 puan) ve sonuçları gör' : 'Turu bırak (0 puan)'}</button>`) : uyariOnly ? '' : primary(ileri, 'sesSonraki')}
       ${hak && !(m && !uyariOnly) ? `<button class="btn ${uyariOnly ? 'primary' : 'outline'}" data-act="sesTekrar">${m ? 'Tekrar dene' : 'Tekrar kaydet'}</button>` : ''}
-      ${uyariOnly ? `<button class="btn outline" data-act="sesSonraki">${sonTur ? 'Puansız geç ve sonuçları gör' : 'Puansız geç'}</button>` : ''}
-      ${s.kayitVar ? `<button class="btn outline" data-act="sesKendi">${s.kendiCaliyor ? 'Durdur' : 'Kendi taklidini dinle'}</button>` : ''}`,
+      ${uyariOnly ? `<button class="btn outline" data-act="sesSonraki">${sonTur ? 'Puansız geç ve sonuçları gör' : 'Puansız geç'}</button>` : ''}`,
   });
 }
 
@@ -310,14 +318,14 @@ function sesEvreView(s          , destek         , kartlar                     )
     const efekt = r.puan >= 75 ? `<div class="ses-efekt alkis" aria-hidden="true">${'<i></i>'.repeat(14)}</div>` : r.puan <= 35 && r.uyari !== 'sessiz' && r.uyari !== 'kisa' ? `<div class="ses-efekt domates">${domates}</div>` : '';
     return screen({
       ...geri('sesGeri'),
+      cls: 'ses-sonuc',
       body: `${efekt}<div class="ses-puan-kutu"><div class="ses-puan" id="ses-puan" data-hedef="${r.puan}">${r.puan}</div><div class="ses-puan-ust">/ 100</div></div>
         ${sesAdiSatiri(s.kart)}<p class="center ses-metin ses-metin-alt">${esc(sonucMetni(r))}</p>
         ${r.uyari === 'kirpma' ? '<p class="note">Ses çok yüksek geldi, mikrofondan biraz uzaklaşın; puan düştü.</p>' : ''}
         ${alt ? `<div class="card ses-altlar">${altSatir('Ritim', alt.ritim)}${altSatir('Ton', alt.ton)}${altSatir('Tını', alt.tini)}${altSatir('Süre', alt.sure)}</div>` : ''}
         ${s.kayitVar ? `<div class="card ses-altlar">${karsilastirma(s, 'Siz')}</div>` : ''}
         ${taniSatiri(s)}`,
-      footer: `${s.kayitVar ? `<button class="btn outline" data-act="sesKendi">${s.kendiCaliyor ? 'Durdur' : 'Kendi taklidini dinle'}</button>` : ''}
-        ${primary('Tekrar dene', 'sesTekrar')}<button class="btn outline" data-act="sesBaska">Başka kart</button>`,
+      footer: `${primary('Tekrar dene', 'sesTekrar')}<button class="btn outline" data-act="sesBaska">Başka kart</button>`,
     });
   }
 

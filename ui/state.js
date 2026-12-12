@@ -8,12 +8,12 @@
                                                    
                                                          
                                                                    
-import { SURPRIZ_ACIKLAMA, SURPRIZ_BY_ID } from '../data/surpriz.js?v=36969c72';
-import { varsayilanSesKurulum } from '../ses/oyun.js?v=36969c72';
+import { SURPRIZ_ACIKLAMA, SURPRIZ_BY_ID } from '../data/surpriz.js?v=d0a7a404';
+import { varsayilanSesKurulum } from '../ses/oyun.js?v=d0a7a404';
                                                  
                                                                  
-import { CLASSIC } from '../data/classic.js?v=36969c72';
-import { QUICK } from '../data/quick.js?v=36969c72';
+import { CLASSIC } from '../data/classic.js?v=d0a7a404';
+import { QUICK } from '../data/quick.js?v=d0a7a404';
                                                   
                                           
 
