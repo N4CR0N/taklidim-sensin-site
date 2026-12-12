@@ -977,6 +977,14 @@ strong.line { font-weight: 900; color: var(--coral-ink); }
 .ses-etiket.kendi { color: #0E7A6D; }
 .ses-karsi .ses-dalga { height: 60px; }
 .ses-dalga.kendi { background: #E3F3F0; height: 60px; }
+.ses-satir { display: flex; align-items: center; gap: 8px; }
+.ses-satir .ses-dalga { flex: 1 1 auto; min-width: 0; }
+.ses-cal { flex: none; width: 48px; height: 48px; min-width: 44px; min-height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--purple); color: #fff; border: 0; padding: 0; }
+.ses-cal.kendi { background: #0E7A6D; }
+.ses-cal svg { width: 24px; height: 24px; fill: currentColor; }
+.ses-cal .i-dur { display: none; }
+.ses-cal.caliyor .i-oyna { display: none; }
+.ses-cal.caliyor .i-dur { display: block; }
 .ses-tablo { margin-top: 20px; }
 /* Meydan okuma: hedef seçimi, hedef çizgisi, deneme listesi (hızlı geçişler, hareket azaltmada geçiş yok) */
 .ses-meydan { background: #fff; border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
@@ -1118,3 +1126,16 @@ strong.line { font-weight: 900; color: var(--coral-ink); }
 .kural-kart .steps { margin: 0; font-size: 16px; line-height: 1.4; }
 .kural-ornek { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 12px; background: #FFF1BF; border-left: 5px solid var(--yellow); font-size: 15px; line-height: 1.35; color: var(--ink); }
 .kural-ornek b { color: var(--purple); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+/* Ses sonuç ekranı kısa telefonda (<= 800 px) kaydırmadan sığsın: puan, efekt ve ayrıntı kartı sıkılaşır */
+@media (max-height: 800px) {
+  .ses-efekt { height: 30px; }
+  .ses-efekt svg { height: 30px; width: auto; }
+  .ses-puan { font-size: 60px; }
+  .ses-puan-kutu > .ses-puan-ust:first-child { font-size: 30px; }
+  .ses-adi { font-size: 20px; margin: 0; }
+  .ses-detay > summary { min-height: 40px; }
+  .ses-altlar { padding: 8px 14px; gap: 4px; }
+  .ses-karsi { gap: 4px; }
+  .ses-detay[open] { margin-bottom: 0; }
+  .ses-sonuc .body { gap: 8px; padding-top: 10px; padding-bottom: 12px; }
+}

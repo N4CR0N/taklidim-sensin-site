@@ -1,9 +1,9 @@
 // Emoji ekranları: kurulum, sıra, oyun (büyük emoji + ✗/✓), tur sonucu (✓↔✗ düzeltme), final. Yalnız tek telefon.
                                                                
                                      
-import { avatar, boundsBlock, boundsLine, doneStrip, esc, finalHero, loc, PERSON_COLORS, primary, ring, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper } from './common.js?v=36969c72';
-import { EMOJI_BY_ID } from '../data/emoji.js?v=36969c72';
-import { EMOJI_MAX_PLAYERS, EMOJI_MIN_PLAYERS, EMOJI_ROUNDS_MAX, emojiActorId, emojiJudgeId, emojiPlayer, emojiRemainingMs, emojiStandings, emojiTotalTurns, emojiTurnOk } from '../engine/emoji.js?v=36969c72';
+import { avatar, boundsBlock, boundsLine, doneStrip, esc, finalHero, loc, PERSON_COLORS, primary, ring, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper } from './common.js?v=d0a7a404';
+import { EMOJI_BY_ID } from '../data/emoji.js?v=d0a7a404';
+import { EMOJI_MAX_PLAYERS, EMOJI_MIN_PLAYERS, EMOJI_ROUNDS_MAX, emojiActorId, emojiJudgeId, emojiPlayer, emojiRemainingMs, emojiStandings, emojiTotalTurns, emojiTurnOk } from '../engine/emoji.js?v=d0a7a404';
 
 export const EMOJI_NAME = 'Emoji';
 export const EMOJI_NOTE = 'Çıkan emojiyi taklit et; hakem ✓/✗ basar, sürede en çok doğru yapan kazanır.';

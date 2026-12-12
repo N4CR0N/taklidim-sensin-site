@@ -6,9 +6,9 @@
 // Dublaj turu (Taklit türü): watch'ta video bir kez izlenir, "Bitti" -> dub (aynı pencere yeniden oynar, oyuncu sesi ağzından çıkarıyormuş gibi yapar) -> "Bitti" -> voteGate.
 // İki kişilik kart (roller): watch'ta Ana Oyuncu bir partner seçer (zorunlu); Ana Oyuncu ve partner oy vermez, tur puanı ikisine yazılır.
                                                                                                                                                                           
-import { rand, shuffle } from './rng.js?v=36969c72';
-import { cleanText } from './kyo.js?v=36969c72';
-import { round1 } from './rules.js?v=36969c72';
+import { rand, shuffle } from './rng.js?v=d0a7a404';
+import { cleanText } from './kyo.js?v=d0a7a404';
+import { round1 } from './rules.js?v=d0a7a404';
 
 export const MEME_ROUNDS_MAX = 4;
 export const MEME_MIN_PLAYERS = 2;

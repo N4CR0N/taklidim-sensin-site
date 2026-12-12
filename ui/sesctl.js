@@ -1,17 +1,19 @@
 // "Ses doğruluğu" (Deneme) akışı: kart seç -> orijinali dinle -> 3-2-1 -> kayıt -> puan -> kendi kaydını dinle.
 // Cihaz işleri (mikrofon, çalma) burada; HTML sesviews.ts'de; ölçüm src/ses/'de. Kayıtlar yalnız bellekte.
-import { SES_EFEKT, SES_KARTLARI } from '../data/ses.js?v=36969c72';
-import { cal, tepeler, yukle } from '../ses/cal.js?v=36969c72';
+import { SES_EFEKT, SES_KARTLARI } from '../data/ses.js?v=d0a7a404';
+import { cal, tepeler, yukle } from '../ses/cal.js?v=d0a7a404';
                                                   
-import { ayarOzeti, izinIste, Kaydedici, kayitDestekli, sesBaglaminiAskiyaAl } from '../ses/kayit.js?v=36969c72';
-import { analiz, gurultuTabani } from '../ses/oznitelik.js?v=36969c72';
+import { ayarOzeti, izinIste, Kaydedici, kayitDestekli, sesBaglaminiAskiyaAl } from '../ses/kayit.js?v=d0a7a404';
+import { analiz, gurultuTabani } from '../ses/oznitelik.js?v=d0a7a404';
                                               
-import { karsilastir } from '../ses/puan.js?v=36969c72';
-import { GERI_SAYIM_SN, KAYIT_SN, yeniSes } from './sesviews.js?v=36969c72';
-import { bitti, hedefSec, kayitHakki, kayitSayildi, meydanMi, siradakiKart, sesKurulumHata, tekrarHakki, turuBitir, yeniSesOyun } from '../ses/oyun.js?v=36969c72';
-import { rekorOku, rekorYaz } from '../ses/rekor.js?v=36969c72';
+import { etkinAralik, kirpilmis } from '../ses/kirp.js?v=d0a7a404';
+                                             
+import { karsilastir } from '../ses/puan.js?v=d0a7a404';
+import { GERI_SAYIM_SN, KAYIT_SN, yeniSes } from './sesviews.js?v=d0a7a404';
+import { bitti, hedefSec, kayitHakki, kayitSayildi, meydanMi, siradakiKart, sesKurulumHata, tekrarHakki, turuBitir, yeniSesOyun } from '../ses/oyun.js?v=d0a7a404';
+import { rekorOku, rekorYaz } from '../ses/rekor.js?v=d0a7a404';
                                                  
-import { atisSayaci, sayiGoster } from './geri.js?v=36969c72';
+import { atisSayaci, sayiGoster } from './geri.js?v=d0a7a404';
                                               
 
                               
@@ -32,11 +34,13 @@ export function sesKurulumAyarla(k            )       {
          
                             
                     
+                                                                                                           
  
 const onbellek = new Map               ();
 let calan               = null;
 let rec                   = null;
-let kendi                                           = null;
+let kendi                                                                  = null;
+let calanKim                         = null; // sonuç ekranında imleç hangi dalgada ilerler
 let zamanlar           = [];
 let belirteç = 0; // her akışa yeni değer; eski akışın geri çağrıları etkisiz kalır
 let animId = 0;
@@ -59,12 +63,35 @@ function kaydiBirak()       {
   ses.rekorYeni = null;
 }
 
+/** Sonuç ekranındaki oynat/durdur düğmeleri ve imleçler: ekran yeniden çizilmeden (puan sayacı ve efektler yeniden başlamasın) güncellenir. */
+function calmaGorunumu()       {
+  if (typeof document === 'undefined') return; // Node testleri
+  const dugme = (id        , calar         )       => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle('caliyor', calar);
+    el.setAttribute('aria-label', (calar ? el.dataset.durdur : el.dataset.oynat) ?? '');
+  };
+  dugme('ses-cal-orj', ses.caliyor);
+  dugme('ses-cal-kendi', ses.kendiCaliyor);
+  if (!ses.caliyor) imlecGizle('ses-imlec');
+  if (!ses.kendiCaliyor) imlecGizle('ses-imlec-kendi');
+}
+
+function imlecGizle(id        )       {
+  if (typeof document === 'undefined') return;
+  const el = document.getElementById(id);
+  if (el) el.style.opacity = '0';
+}
+
 function durdurCalan()       {
   calan?.durdur();
   calan = null;
   ses.caliyor = false;
   ses.kendiCaliyor = false;
+  calanKim = null;
   cancelAnimationFrame(animId);
+  calmaGorunumu();
 }
 
 /** Ekrandan çıkınca: çalma durur, mikrofon bırakılır, kayıt belleği atılır. */
@@ -133,27 +160,35 @@ function cizDalga()       {
   const c = document.querySelector                   ('canvas[data-dalga]');
   const h = ses.kart ? onbellek.get(ses.kart) : null;
   if (c && h) {
-    const onb = { tepe: h.tepe, kolon: h.tepeKolon };
-    dalgaCiz(c, h.pcm, '#7B4BC9', onb);
-    h.tepe = onb.tepe;
-    h.tepeKolon = onb.kolon;
+    if (c.hasAttribute('data-kirp')) {
+      // sonuç ekranı: sessizlik kırpılmış bölüm kutunun tamamına yayılır (kart ekranı tam sesi gösterir)
+      dalgaCiz(c, kirpilmis(h.pcm, h.aralik), '#7B4BC9', { tepe: null, kolon: 0 });
+    } else {
+      const onb = { tepe: h.tepe, kolon: h.tepeKolon };
+      dalgaCiz(c, h.pcm, '#7B4BC9', onb);
+      h.tepe = onb.tepe;
+      h.tepeKolon = onb.kolon;
+    }
   }
   // Oyuncunun kaydı (varsa): orijinalin altında, ayırt edici renkte. Kayıt yoksa çizilmez, hata vermez.
   const ck = document.querySelector                   ('canvas[data-dalga-kendi]');
-  if (ck && kendi) dalgaCiz(ck, kendi.pcm, '#0E7A6D', kendiTepe);
+  if (ck && kendi) dalgaCiz(ck, kirpilmis(kendi.pcm, kendi.aralik), '#0E7A6D', kendiTepe);
 }
 
 function imlecDongusu()       {
   cancelAnimationFrame(animId);
   const adim = ()       => {
-    const el = document.getElementById('ses-imlec');
-    if (calan && ses.caliyor && el) {
-      const o = calan.konum() / calan.sure;
+    // Sonuç ekranında iki dalga var: imleç yalnız çalan dalgada; kart ekranında tek imleç (ses-imlec).
+    const kendiMi = calanKim === 'kendi';
+    const el = document.getElementById(kendiMi ? 'ses-imlec-kendi' : 'ses-imlec');
+    if (calan && (kendiMi ? ses.kendiCaliyor : ses.caliyor) && el) {
+      const o = calan.sure > 0 ? calan.konum() / calan.sure : 0;
       el.style.left = `${Math.min(100, o * 100)}%`;
       el.style.opacity = '1';
       animId = requestAnimationFrame(adim);
-    } else if (el) {
-      el.style.opacity = '0';
+    } else {
+      imlecGizle('ses-imlec');
+      imlecGizle('ses-imlec-kendi');
     }
   };
   animId = requestAnimationFrame(adim);
@@ -164,7 +199,7 @@ export function sesSonrasi()       {
   cizDalga();
   const sayiEl = document.getElementById('ses-sayi');
   if (sayiEl && ses.evre === 'geri' && atis.gir(ses.sayac)) sayiEl.classList.add('atis'); // yeni sayı: bir atış; yeniden çizimde tekrarlanmaz
-  if (ses.caliyor) imlecDongusu();
+  if (ses.caliyor || ses.kendiCaliyor) imlecDongusu();
   const p = document.getElementById('ses-puan');
   if (p && p.dataset.hedef && !p.dataset.say) {
     p.dataset.say = '1';
@@ -246,7 +281,7 @@ export function sesHandlers(b             )                                     
       // Aynı kod yolu: orijinal de `analiz`den geçer (kayıttaki gibi cihazda).
       const oz = analiz(y.pcm, y.sr, 0);
       if (tok !== belirteç) return; // ekrandan çıkıldıysa çözülmüş ses önbelleğe girmez
-      onbellek.set(id, { ...y, oz, tepe: null, tepeKolon: 0 });
+      onbellek.set(id, { ...y, oz, tepe: null, tepeKolon: 0, aralik: etkinAralik(y.pcm, y.sr) });
       if (ses.kart !== id) return;
       ses.hazir = true;
       ses.yukleniyor = false;
@@ -348,7 +383,7 @@ export function sesHandlers(b             )                                     
           ses.rekorYeni = r.kirildi && r.onceki !== null ? { onceki: r.onceki, yeni: r.yeni } : null;
         }
       }
-      kendi = { pcm: new Float32Array(konus), sr: s.sampleRate };
+      kendi = { pcm: new Float32Array(konus), sr: s.sampleRate, aralik: etkinAralik(konus, s.sampleRate, gr) };
       kendiTepe.tepe = null;
       ses.kayitVar = true;
       ses.evre = 'sonuc';
@@ -415,17 +450,27 @@ export function sesHandlers(b             )                                     
       if (!h) return;
       if (ses.caliyor) {
         durdurCalan();
-        b.render();
+        if (ses.evre === 'kart') b.render();
         return;
       }
       durdurCalan();
+      const sonuc = ses.evre === 'sonuc';
       ses.caliyor = true;
-      calan = cal(h.pcm, h.sr, () => {
+      calanKim = 'orj';
+      // sonuç ekranında kırpılmış bölüm çalar (dalgayla ve imleçle aynı aralık)
+      const c = cal(sonuc ? kirpilmis(h.pcm, h.aralik) : h.pcm, h.sr, () => {
+        if (calan !== c) return; // yerini başka ses aldıysa durum ona ait
         ses.caliyor = false;
         calan = null;
+        calanKim = null;
         if (ses.evre === 'kart') b.render();
+        else calmaGorunumu();
       });
-      b.render();
+      calan = c;
+      if (sonuc) {
+        calmaGorunumu();
+        imlecDongusu();
+      } else b.render();
     },
     /** Meydan okuma: hedef yüzdeyi seçer (ilk denemeden önce). */
     sesHedef: (d) => {
@@ -524,18 +569,22 @@ export function sesHandlers(b             )                                     
     sesKendi: () => {
       if (!kendi || ses.evre !== 'sonuc') return;
       if (ses.kendiCaliyor) {
-        durdurCalan();
-        b.render();
+        durdurCalan(); // düğme ve imleç yerinde güncellenir
         return;
       }
       durdurCalan();
       ses.kendiCaliyor = true;
-      calan = cal(kendi.pcm, kendi.sr, () => {
+      calanKim = 'kendi';
+      const c = cal(kirpilmis(kendi.pcm, kendi.aralik), kendi.sr, () => {
+        if (calan !== c) return;
         ses.kendiCaliyor = false;
         calan = null;
-        if (ses.evre === 'sonuc') b.render();
+        calanKim = null;
+        calmaGorunumu();
       });
-      b.render();
+      calan = c;
+      calmaGorunumu();
+      imlecDongusu();
     },
   };
   return handlers;
