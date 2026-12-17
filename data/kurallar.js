@@ -2,7 +2,7 @@
 // (ui/kuralekrani.ts) ve menüdeki "Nasıl oynanır?" sayfası (ui/setupviews.ts rulesView).
 // Kural: mod başına en çok 5 madde, "sen" dili, ünlem ve emoji yok. `**...**` kalın yazılır (common.ts boldLine).
 
-                                                                                                          
+                                                                                                                     
 
                              
                  
@@ -14,7 +14,7 @@
 export const KURAL_MAX_MADDE = 5;
 
 /** Menüdeki sıra (rulesView) ve geçerli mod anahtarları. */
-export const KURAL_SIRASI             = ['team', 'solo', 'tone', 'meme', 'emoji', 'ses', 'acil', 'tiyatro', 'quick'];
+export const KURAL_SIRASI             = ['team', 'solo', 'tone', 'meme', 'emoji', 'ses', 'acil', 'meslek', 'tiyatro', 'quick'];
 
 export const KURALLAR                               = {
   team: {
@@ -97,6 +97,17 @@ export const KURALLAR                               = {
       'Diğerleri 1-10 puan verir, en çok puan toplayan kazanır.',
     ],
     ornek: ['SEN: Bir gecede dev gibi uzayan kişisin.', 'KARŞINDA: Ev arkadaşın, hepiniz o.', 'İLK CÜMLEN: “Günaydın, bugün tavan sanki biraz aşağı inmiş.”'],
+  },
+  meslek: {
+    baslik: 'Meslek Gibi Oku',
+    maddeler: [
+      'Telefon sana bir **meslek kartı** verir: meslek, başlık ve nasıl okunacağı.',
+      '**Başla**’ya basınca ekranda 3’ten geri sayılır.',
+      'Metin ekranda yukarı kayar. **Okuma çizgisine** gelen satırı yüksek sesle oku, mesleğin tonunu tut.',
+      'Ekrana dokunursan metin durur, tekrar dokunursan sürer. Erken bitirmek için **Bitti**’ye bas.',
+      'Diğerleri 1-10 puan verir, en çok puan toplayan kazanır.',
+    ],
+    ornek: ['MESLEK: Hostes, Kalkış Anonsu.', 'NASIL OKUNUR: Sakin, tatlı ve güler yüzlü.', 'METİN: “Sayın yolcularımız, uçuşumuza hoş geldiniz…”'],
   },
   tiyatro: {
     baslik: 'Tiyatro',
