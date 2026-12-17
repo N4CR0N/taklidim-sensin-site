@@ -4,7 +4,7 @@
 // Ekran her çizildiğinde main.ts önce `meslekDetach()` çağırır (animasyon iptal, sızıntı yok), sonra oyun evresi `play` ise
 // `meslekAttach()` ile yeniden bağlar. Geçen süre burada tutulur; yeniden çizim (menü, duraklatma sayfası) kaymayı baştan başlatmaz.
 // Saf hesaplar engine/meslek.ts'tedir (süre, ilerleme, kayma, sayfa).
-import { MESLEK_SON_BEKLEME_MS, meslekIlerleme, meslekKayma, meslekSayfaNo } from '../engine/meslek.js?v=60c2ac83';
+import { MESLEK_SON_BEKLEME_MS, meslekIlerleme, meslekKayma, meslekSayfaNo } from '../engine/meslek.js?v=b26a2ab3';
 
                                      
                                                      

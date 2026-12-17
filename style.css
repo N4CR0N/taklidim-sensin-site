@@ -1186,6 +1186,12 @@ strong.line { font-weight: 900; color: var(--coral-ink); }
 .ms-sonuc-kart .ms-gorev { padding: 10px 14px; }
 .ms-sonuc-kart .ms-gorev p { font-size: 22px; }
 .ms-sonuc-kart .ms-ton { margin-top: 0; padding: 10px 14px; }
+.ms-sonuc-kart .ms-cumle p { font-size: 21px; line-height: 1.25; font-weight: 800; }
+.ms-sonuc-kart .ms-cumle.ms-c2 p { font-size: 17px; line-height: 1.2; }
+.ms-sonuc-kart .ms-cumle.ms-c3 p { font-size: 15px; line-height: 1.15; }
+/* Ters Üslup sonucu: çark küçülür, uzun cümle (30 kelime) ve uzun ad kaydırmadan sığar */
+.ms-ters.ms-done .wheel-wrap { width: min(27vw, 96px); }
+.ms-ters .ms-sonuc-kart { padding: 12px; gap: 6px; }
 .ms-sonuc-kart .ms-ton p { font-size: 17px; line-height: 1.3; }
 .ms-doga { font-size: clamp(30px, 9.4vw, 38px); }
 .ms-gibi { display: block; margin-top: 4px; font-size: 20px; font-weight: 800; color: var(--ink); }

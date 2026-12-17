@@ -680,10 +680,13 @@
 // Tek telefon. Sırası gelen oyuncu bir meslek kartı görür (meslek, başlık, nasıl okunacağı), "Başla"ya basınca 3-2-1 sayılır,
 // metin ekranda teleprompter gibi kayar; oyuncu onu o mesleğin tonuyla yüksek sesle okur. Metin bitince diğerleri 1-10 puanlar.
 
-// 'wheel' yalnız Doğaçlama türünde: çark evresi (turnIntro ile card arasında).
+// 'wheel' yalnız Doğaçlama ve Ters Üslup türünde: çark evresi (turnIntro ile card arasında).
                                                                                                     
-/** Oyun türü: 'oku' = kayan metni oku (varsayılan, eski kayıtta alan yok), 'dogaclama' = çarktan meslek + görev, hazır metin yok. */
-                                            
+/**
+ * Oyun türü: 'oku' = kayan metni oku (varsayılan, eski kayıtta alan yok), 'dogaclama' = çarktan meslek ya da üslup + görev, hazır metin yok,
+ * 'ters' = çarkın verdiği üslupla (Ters kartın üslubu) kartın cümlesini söyle; wheel evresinden doğrudan vote'a geçilir.
+ */
+                                                     
                                                      
 
 /** Veri kaydı: bir meslek kartı. */
@@ -720,7 +723,7 @@
                                   
                                                  
                    
-                                                                              
+                                                                                                                                             
                       
                                                                                   
                  
@@ -737,6 +740,8 @@
                                                                       
                  
                  
+                                                                                                                   
+                       
                                                                              
                        
                        

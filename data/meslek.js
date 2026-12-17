@@ -92,7 +92,7 @@ export const MESLEK_KARTLAR               = [
 
 export const MESLEK_BY_ID                             = Object.fromEntries(MESLEK_KARTLAR.map((k) => [k.id, k]));
 
-// Doğaçlama görevleri: 40 görev, 2026-12-17 Gemini ile yazıldı (her meslekle çalışır; testler sayıya bağlı değil).
+// Doğaçlama görevleri: 50 görev (g01-g40 2026-12-17, g41-g50 absürt haber 2026-12-18), Gemini ile yazıldı (her meslekle çalışır; testler sayıya bağlı değil).
 // Sınırlar (test/meslek.test.ts her görev için denetler): 2-9 kelime, nokta ile biter; ünlem, emoji ve köşeli parantez yok;
 // "gibi" ve "konuşarak" geçmez (ekran "<MESLEK> gibi konuşarak:" başlığını kendisi yazar); kimlikler benzersiz.
                               
@@ -141,6 +141,16 @@ export const MESLEK_GOREVLER                = [
   { id: "g38", gorev: "Hafta sonu temizliğini evdekiler arasında paylaştır." },
   { id: "g39", gorev: "Kullanmadığın telefon aboneliğini iptal ettirmek için ısrar et." },
   { id: "g40", gorev: "Süper güç kazandığını büyük heyecanla gruba duyur." },
+  { id: 'g41', gorev: 'Gruba evdeki bütün terliklerin artık tek başına gezintiye çıktığını ciddiyetle duyur.' },
+  { id: 'g42', gorev: 'Herkese mutfaktaki çaydanlığın artık sadece hafta sonları kaynayacağını önemle bildir.' },
+  { id: 'g43', gorev: 'Odadakilere koltuk yastıklarının ortak kararla tatile çıkmaya hazırlandığını resmen açıkla.' },
+  { id: 'g44', gorev: 'Arkadaşlarına apartmandaki kedinin bütün merdivenleri kendi üzerine tapuladığını kesin bir dille haber ver.' },
+  { id: 'g45', gorev: 'Dinleyenlere duvar saatinin bundan sonra yalnızca cumartesi günlerini göstereceğini ciddi bir ifadeyle aktar.' },
+  { id: 'g46', gorev: 'Gruba fırının artık yalnızca tatlı pişirmek için çalışacağını büyük bir ciddiyetle ilet.' },
+  { id: 'g47', gorev: 'Herkese süpürgenin alkış almadan tek bir kırıntı bile almayacağını son gelişme olarak duyur.' },
+  { id: 'g48', gorev: 'Odadakilere salondaki halının uçmaya hazırlandığını ciddi bir ses tonuyla bildir.' },
+  { id: 'g49', gorev: 'Arkadaşlarına dolaptaki kışlık paltoların kendi kendine valize yerleştiğini açıkla.' },
+  { id: 'g50', gorev: 'Dinleyenlere yemek kaşıklarının çorbadan sıkılıp artık yalnızca tatlı tabağına çıkacağını ilet.' },
 ];
 
 export const MESLEK_GOREV_BY_ID                              = Object.fromEntries(MESLEK_GOREVLER.map((g) => [g.id, g]));

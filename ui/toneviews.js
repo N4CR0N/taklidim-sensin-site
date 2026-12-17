@@ -1,10 +1,10 @@
 // Tek Cümle ekranları: bir cümle, 5 ya da 10 ton. Tek telefon ve online aynı görünümleri kullanır.
                                                              
                                      
-import { avatar, boundsBlock, doneStrip, esc, finalHero, fmt1, gen, holdButton, lockIcon, PERSON_COLORS, primary, quickVoteRows, qvHead, qvProgress, ring, scoreBars, scoresHidden, screen, secondary, seg, upper } from './common.js?v=60c2ac83';
-import { composeError, TONE_SENTENCE_MAX, TONE_TEXT_MAX, toneActorId, toneCanChange, toneChangeMode, toneChangesLeft, toneCounted, tonePlayer, toneStandings, toneTotalTurns, toneTurnScore } from '../engine/tone.js?v=60c2ac83';
+import { avatar, boundsBlock, doneStrip, esc, finalHero, fmt1, gen, holdButton, lockIcon, PERSON_COLORS, primary, quickVoteRows, qvHead, qvProgress, ring, scoreBars, scoresHidden, screen, secondary, seg, upper } from './common.js?v=b26a2ab3';
+import { composeError, TONE_SENTENCE_MAX, TONE_TEXT_MAX, toneActorId, toneCanChange, toneChangeMode, toneChangesLeft, toneCounted, tonePlayer, toneStandings, toneTotalTurns, toneTurnScore } from '../engine/tone.js?v=b26a2ab3';
                                                   
-import { ctxOf, netBanner, waitScreen } from './onlineviews.js?v=60c2ac83';
+import { ctxOf, netBanner, waitScreen } from './onlineviews.js?v=b26a2ab3';
 
 const HELP                         = {
   turnIntro: 'Sıradaki oyuncu bir cümle ve tonlar alır. Diğer herkes puanlayıcıdır.',

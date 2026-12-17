@@ -1,5 +1,5 @@
 // Ortak arayüz yardımcıları: kaçış, sayı biçimi, ekran iskeleti, çark, sayaç halkası, kürsü, Sınır Listesi.
-import { BOUNDARIES, BOUNDARY_ASK } from '../data/boundaries.js?v=60c2ac83';
+import { BOUNDARIES, BOUNDARY_ASK } from '../data/boundaries.js?v=b26a2ab3';
 
 export const esc = (s         )         =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]          );

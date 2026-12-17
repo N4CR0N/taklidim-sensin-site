@@ -2,12 +2,12 @@
 // Yalnız tek telefon. Teleprompter, 3-2-1 sayımı ve kayma denetleyicisi Meslek Gibi Oku'dan ortaktır (meslekviews.ts, meslekctl.ts).
                                                                
                                      
-import { avatar, boundsBlock, boundsLine, dat, doneStrip, esc, finalHero, fmt1, PERSON_COLORS, primary, qvHead, qvProgress, quickVoteRows, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper } from './common.js?v=60c2ac83';
-import { MIMIK_BY_ID } from '../data/mimik.js?v=60c2ac83';
-import { MIMIK_HIZLAR, MIMIK_HIZ_ETIKET, MIMIK_MAX_PLAYERS, MIMIK_MIN_PLAYERS, MIMIK_ROUNDS_MAX, mimikBestPair, mimikPairOf, mimikPlayer, mimikStandings, mimikSureMs, mimikTotalTurns, mimikTurnScore } from '../engine/mimik.js?v=60c2ac83';
-import { prompterBody } from './meslekviews.js?v=60c2ac83';
+import { avatar, boundsBlock, boundsLine, dat, doneStrip, esc, finalHero, fmt1, PERSON_COLORS, primary, qvHead, qvProgress, quickVoteRows, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper } from './common.js?v=b26a2ab3';
+import { MIMIK_BY_ID } from '../data/mimik.js?v=b26a2ab3';
+import { MIMIK_HIZLAR, MIMIK_HIZ_ETIKET, MIMIK_MAX_PLAYERS, MIMIK_MIN_PLAYERS, MIMIK_ROUNDS_MAX, mimikBestPair, mimikPairOf, mimikPlayer, mimikStandings, mimikSureMs, mimikTotalTurns, mimikTurnScore } from '../engine/mimik.js?v=b26a2ab3';
+import { prompterBody } from './meslekviews.js?v=b26a2ab3';
 
-export { meslekCountdown as mimikCountdown } from './meslekviews.js?v=60c2ac83';
+export { meslekCountdown as mimikCountdown } from './meslekviews.js?v=b26a2ab3';
 
 export const MIMIK_NAME = 'Ses Bende Mimik Sende';
 export const MIMIK_NOTE = 'İki kişi eşleşir: biri telefondaki metni yüksek sesle okur, öbürü görmeden dudak oynatıp canlandırır, diğerleri puanlar';
