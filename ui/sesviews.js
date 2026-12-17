@@ -1,11 +1,11 @@
 // "Ses doğruluğu" (Deneme) ekranları: HTML üreten saf fonksiyonlar. Akış ve cihaz işleri sesctl.ts'de.
-import { SES_KARTLARI } from '../data/ses.js?v=deff032e';
+import { SES_KARTLARI } from '../data/ses.js?v=60c2ac83';
                                             
-import { avatar, boundsLine, esc, finalHero, PERSON_COLORS, primary, scoreBars, scoresField, screen, secondary, seg, upper } from './common.js?v=deff032e';
-import { SES_MAX_OYUNCU, SES_MIN_OYUNCU, SES_TUR_MAX, temizAdlar } from '../ses/oyun.js?v=deff032e';
+import { avatar, boundsLine, esc, finalHero, PERSON_COLORS, primary, scoreBars, scoresField, screen, secondary, seg, upper } from './common.js?v=60c2ac83';
+import { SES_MAX_OYUNCU, SES_MIN_OYUNCU, SES_TUR_MAX, temizAdlar } from '../ses/oyun.js?v=60c2ac83';
                                      
-import { kacinciTur, meydanMi, meydanTur, siradaki, siralama, tekrarHakki, turSayisi, turuBitir } from '../ses/oyun.js?v=deff032e';
-import { MEYDAN_DENEME_MAX, MEYDAN_HEDEFLER } from '../ses/meydan.js?v=deff032e';
+import { kacinciTur, meydanMi, meydanTur, siradaki, siralama, tekrarHakki, turSayisi, turuBitir } from '../ses/oyun.js?v=60c2ac83';
+import { MEYDAN_DENEME_MAX, MEYDAN_HEDEFLER } from '../ses/meydan.js?v=60c2ac83';
                                               
 
                                                                                                      

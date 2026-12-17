@@ -1,12 +1,13 @@
 // Meslek Gibi Oku ekranları: kurulum, sıra, meslek kartı, teleprompter, hızlı puanlama, tur sonucu, final. Yalnız tek telefon.
                                                                  
                                      
-import { avatar, boundsBlock, boundsLine, doneStrip, esc, finalHero, fmt1, gen, loc, PERSON_COLORS, primary, qvHead, qvProgress, quickVoteRows, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper } from './common.js?v=deff032e';
-import { MESLEK_BY_ID } from '../data/meslek.js?v=deff032e';
-import { MESLEK_HIZLAR, MESLEK_HIZ_ETIKET, MESLEK_MAX_PLAYERS, MESLEK_MIN_PLAYERS, MESLEK_ROUNDS_MAX, meslekActorId, meslekPlayer, meslekSayfalar, meslekStandings, meslekSureMs, meslekTotalTurns, meslekTurnScore } from '../engine/meslek.js?v=deff032e';
+import { avatar, boundsBlock, boundsLine, doneStrip, esc, finalHero, fmt1, gen, loc, PERSON_COLORS, primary, qvHead, qvProgress, quickVoteRows, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper, wheel } from './common.js?v=60c2ac83';
+import { MESLEK_BY_ID, MESLEK_GOREV_BY_ID } from '../data/meslek.js?v=60c2ac83';
+import { MESLEK_HIZLAR, MESLEK_HIZ_ETIKET, MESLEK_MAX_PLAYERS, MESLEK_MIN_PLAYERS, MESLEK_ROUNDS_MAX, MESLEK_SURELER, MESLEK_TURLER, MESLEK_TUR_ETIKET, meslekActorId, meslekDoga, meslekSureSn, meslekPlayer, meslekSayfalar, meslekStandings, meslekSureMs, meslekTotalTurns, meslekTurnScore } from '../engine/meslek.js?v=60c2ac83';
 
 export const MESLEK_NAME = 'Meslek Gibi Oku';
 export const MESLEK_NOTE = 'Bir meslek kartı çıkar; metni o mesleğin tonuyla yüksek sesle oku, diğerleri puanlar';
+export const MESLEK_DOGA_NOTE = 'Çarkı çevir, çıkan meslek gibi konuşarak görevi hazır metin olmadan yap, diğerleri puanlar';
 
 const HELP                         = {
   turnIntro: 'Sıradaki oyuncu telefonu alır, kartı açar. Diğer herkes dinleyici ve puanlayıcıdır.',
@@ -17,13 +18,24 @@ const HELP                         = {
   final: 'En çok toplam puanı olan kazanır; eşitlikte tek turdaki en yüksek puan bakılır, yine eşitse ortak sıra.',
 };
 
+/** Doğaçlama türünde farklı yazılan evre yardımları (öteki evreler Metni oku ile aynı). */
+const DOGA_HELP                         = {
+  wheel: 'Çarkı çevir. Çıkan meslek, bu turda taklit edeceğin mesleğin olur; görev ve nasıl konuşulacağı aynı ekranda belirir. Hazırsan “Başla”: 3’ten geri sayılır, sonra süre işler. Hazır metin yok, görevi o meslek gibi doğaçla.',
+  play: 'Süre dolana kadar görevi o meslek gibi konuşarak yap. Ekrana dokunursan süre durur, tekrar dokunursan sürer. Erken bitirirsen “Bitti”ye bas; süre dolunca puana kendiliğinden geçilir.',
+};
+const helpOf = (g            )         => (meslekDoga(g.settings) ? DOGA_HELP[g.phase] : undefined) ?? HELP[g.phase];
+
 const nm = (g            , id        )         => meslekPlayer(g, id).name;
 const colorOf = (g            , id        )         => PERSON_COLORS[Math.max(0, g.players.findIndex((p) => p.id === id)) % PERSON_COLORS.length];
 /** Kayıtta bulunmayan kimlik çökmesin. */
 const card = (id                    )             => MESLEK_BY_ID[id ?? ''] ?? { id: '?', meslek: 'Bilinmeyen kart', baslik: '', ton: '', metin: '' };
 
+/** Kayıtta bulunmayan görev kimliği çökmesin. */
+const gorevOf = (id                    )         => MESLEK_GOREV_BY_ID[id ?? '']?.gorev ?? '';
+
 export function meslekSetupView(ui    )         {
   const m = ui.meslek;
+  const doga = meslekDoga(m.settings);
   const names = m.names
     .map(
       (name, i) => `<div class="pl"><input data-in="msname" data-i="${i}" value="${esc(name)}" placeholder="${i + 1}. oyuncu" maxlength="16" autocomplete="off" enterkeyhint="next">
@@ -37,24 +49,28 @@ export function meslekSetupView(ui    )         {
     title: MESLEK_NAME,
     back: 'go" data-v="format',
     help: HELP.turnIntro,
-    body: `<div class="card acil-tip"><b>Nasıl?</b><p class="hint">${MESLEK_NOTE}.</p></div>
+    body: `<div class="card acil-tip"><b>Nasıl?</b><p class="hint">${doga ? MESLEK_DOGA_NOTE : MESLEK_NOTE}.</p></div>
+      <div class="field"><label>Oyun türü</label>${seg('tur', MESLEK_TURLER.map((x) => [x, MESLEK_TUR_ETIKET[x]]                    ), doga ? 'dogaclama' : 'oku', 'msset')}</div>
       <div class="field"><label>Oyuncular</label>${names}
         ${m.names.length < MESLEK_MAX_PLAYERS ? `<button class="add" data-act="addMeslekName">+ Oyuncu ekle</button>` : ''}</div>
-      <div class="field"><label>Okuma hızı</label>${seg('hiz', MESLEK_HIZLAR.map((h) => [h, MESLEK_HIZ_ETIKET[h]]                    ), m.settings.hiz, 'msset')}
-        <p class="hint">Metin bu hızda kendiliğinden kayar; yavaş okuyanlar için Yavaş’ı seç.</p></div>
+      ${doga
+        ? `<div class="field"><label>Süre</label>${seg('sure', MESLEK_SURELER.map((s) => [String(s), `${s} sn`]                    ), String(meslekSureSn(m.settings)), 'msset')}
+        <p class="hint">Her turda konuşma süresi; süre dolunca kendiliğinden puana geçilir.</p></div>`
+        : `<div class="field"><label>Okuma hızı</label>${seg('hiz', MESLEK_HIZLAR.map((h) => [h, MESLEK_HIZ_ETIKET[h]]                    ), m.settings.hiz, 'msset')}
+        <p class="hint">Metin bu hızda kendiliğinden kayar; yavaş okuyanlar için Yavaş’ı seç.</p></div>`}
       <div class="field"><label>Oyuncu başına tur</label>${seg('rounds', Array.from({ length: MESLEK_ROUNDS_MAX }, (_, i) => [String(i + 1), String(i + 1)]                    ), String(m.settings.rounds), 'msset')}</div>
       ${scoresField(m.settings.scores, 'msset')}
       <div class="card summary"><h3>Özet</h3>
         <div class="sum-big"><b>${turns}</b> tur <span>· ${players} oyuncu × ${m.settings.rounds}</span></div>
-        <p class="hint">Aynı oyunda kart tekrar etmez. Diğer herkes oyuncuyu 1-10 puanlar.</p></div>
+        <p class="hint">${doga ? 'Aynı oyunda meslek ve görev tekrar etmez.' : 'Aynı oyunda kart tekrar etmez.'} Diğer herkes oyuncuyu 1-10 puanlar.</p></div>
       ${boundsLine()}`,
     footer: primary('Oyunu başlat', 'startMeslek'),
   });
 }
 
 /** Tam ekran 3-2-1 (Emoji ile aynı görünüm; sayı sayaç tıkıyla güncellenir, main.ts). */
-export function meslekCountdown(n        , taze = true)         {
-  return `<div class="countdown" role="status" aria-live="assertive"><div class="cd-n${taze ? ' atis' : ''}" data-clock="ecount">${n}</div><p>Metin geliyor, hazır ol.</p></div>`;
+export function meslekCountdown(n        , taze = true, doga = false)         {
+  return `<div class="countdown" role="status" aria-live="assertive"><div class="cd-n${taze ? ' atis' : ''}" data-clock="ecount">${n}</div><p>${doga ? 'Süre başlıyor, hazır ol.' : 'Metin geliyor, hazır ol.'}</p></div>`;
 }
 
 export function meslekGameView(ui    , g            )         {
@@ -81,8 +97,24 @@ export function prompterBody(c                   )         {
     <div class="mp-bar" role="presentation"><i></i></div>`;
 }
 
+/** Doğaçlama oynama ekranı: hazır metin yok; meslek, görev, büyük kalan saniye ve süre çubuğu. Dokunma duraklatır (meslekctl). */
+export function dogaBody(c                    , gorev        , sure        )         {
+  return `<div class="mp-view dg-view" data-act="meslekToggle" role="button" tabindex="0" aria-pressed="false" aria-label="Süreyi durdur ya da sürdür">
+      <div class="dg-in"><span class="chip ms-chip">MESLEK</span>
+        <h2 class="dg-meslek">${esc(c.meslek)} <span>gibi konuşarak:</span></h2>
+        <p class="dg-gorev">${esc(gorev)}</p>
+        <div class="dg-sn" data-sn>${sure}</div><p class="dg-snl">saniye</p></div>
+      <div class="mp-pause" hidden>Duraklatıldı. Sürdürmek için dokun</div>
+    </div>
+    <div class="mp-bar" role="presentation"><i></i></div>`;
+}
+
+/** Çark dilim yazısı: meslek adı (iki satıra common.ts bölünür). */
+const dilimYazilari = (ids          )           => ids.map((id) => card(id).meslek);
+
 function phaseView(ui    , g            )         {
-  const help = HELP[g.phase];
+  const help = helpOf(g);
+  const doga = meslekDoga(g.settings);
   const total = meslekTotalTurns(g);
   const head = `TUR ${Math.min(g.turnIndex + 1, total)} / ${total}`;
   switch (g.phase) {
@@ -96,8 +128,30 @@ function phaseView(ui    , g            )         {
         body: `${prevStrip(g)}<div class="turn-hero">${avatar(nm(g, actor), colorOf(g, actor), 'xl')}
             <div class="big-name">Sıra ${esc(loc(nm(g, actor)))}</div>
             <p class="muted">Telefonu ona ver</p>
-            <div class="hero-chips"><span class="chip kyo">${MESLEK_NAME}</span></div></div>`,
-        footer: primary('Kartı aç', 'meslek', 'data-a="openCard"'),
+            <div class="hero-chips"><span class="chip kyo">${MESLEK_NAME}${doga ? ' · Doğaçlama' : ''}</span></div></div>`,
+        footer: doga ? primary('Çarkı getir', 'meslek', 'data-a="openCard"') : primary('Kartı aç', 'meslek', 'data-a="openCard"'), // Doğaçlamada tur doğrudan çarkta açılır; bu yalnız deste boş kalırsa yeniden dener
+      });
+    }
+    case 'wheel': {
+      const t = g.current ;
+      const durum = ui.msWheel.startsWith(`${g.turnIndex}:`) ? ui.msWheel.slice(String(g.turnIndex).length + 1) : '';
+      const c = card(t.cardId);
+      const bitti = durum === 'durdu';
+      // Çark durunca aynı ekranda meslek, görev, ton ve "Başla" çıkar (tur başına iki dokunuş: Çarkı çevir, Başla).
+      const sonuc = bitti
+        ? `<div class="ms-card ms-sonuc-kart"><h2 class="ms-meslek ms-doga">${esc(c.meslek)} <span class="ms-gibi">gibi konuşarak:</span></h2>
+            <div class="ms-gorev"><span class="ms-lbl">Görev</span><p>${esc(gorevOf(t.gorevId))}</p></div>
+            <div class="ms-ton"><span class="ms-lbl">Nasıl konuşulur:</span><p>${esc(c.ton)}</p></div></div>`
+        : `<p class="muted">${durum === 'doner' ? 'Çark dönüyor…' : 'Çarkı çevir, hangi meslek çıkacak'}</p>`;
+      return screen({
+        kind: 'MASA',
+        title: `${nm(g, t.actorId)} · ${head}`,
+        back: 'pause',
+        help,
+        cls: `ms-screen ms-wheel${bitti ? ' ms-done' : ''}`,
+        body: `${bitti ? '' : `${prevStrip(g)}<div class="ms-sira">Sıra <b>${esc(loc(nm(g, t.actorId)))}</b>, telefonu ona ver</div>`}${wheel(ui.wheelFrom, ui.wheelTo, false, dilimYazilari(t.dilimler ?? []))}
+          <div class="ms-sonuc" role="status" aria-live="polite">${sonuc}</div>`,
+        footer: bitti ? `${primary('Başla', 'meslekStart')}<p class="hint center">Hazır metin yok. Süre ${meslekSureSn(g.settings)} saniye</p>` : `<button class="btn primary" data-act="meslekSpin" ${durum === 'doner' ? 'disabled' : ''}>${durum === 'doner' ? 'Dönüyor…' : 'Çarkı çevir'}</button>`,
       });
     }
     case 'card': {
@@ -127,7 +181,7 @@ function phaseView(ui    , g            )         {
         cls: 'stage is-dark mp-screen',
         back: 'pause',
         help,
-        body: prompterBody(c),
+        body: doga ? dogaBody(c, gorevOf(t.gorevId), meslekSureSn(g.settings)) : prompterBody(c),
         footer: primary('Bitti', 'meslekBitti'),
       });
     }
@@ -213,9 +267,9 @@ function sheets(ui    , g            )         {
   switch (ui.sheet) {
     case 'pause':
       return wrap(`<h2>${g.phase === 'play' ? 'Duraklatıldı' : 'Menü'}</h2>
-        ${g.phase === 'play' ? '<p class="hint center">Metin durdu.</p>' : ''}
+        ${g.phase === 'play' ? `<p class="hint center">${meslekDoga(g.settings) ? 'Süre durdu.' : 'Metin durdu.'}</p>` : ''}
         ${primary('Devam et', 'closeSheet')}
-        <div class="card"><b>Kural</b><p class="hint">${HELP[g.phase] ?? ''}</p></div>
+        <div class="card"><b>Kural</b><p class="hint">${helpOf(g) ?? ''}</p></div>
         ${boundsBlock()}
         <button class="btn danger" data-act="sheet" data-v="confirmEnd">Oyunu bitir</button>
         <button class="btn ghost" data-act="sheet" data-v="confirmQuit">Ana menüye dön (oyun kayıtlı kalır)</button>`);

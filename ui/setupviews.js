@@ -1,14 +1,14 @@
 // Kurulum ekranları: ana menü, biçim, oyuncular/takımlar, rol seçimi, ayarlar, Hızlı Rol kurulumu, kurallar.
                                      
-import { boundsBlock, boundsLine, changeField, esc, foldBox, primary, scoresField, screen, seg, TEAM_COLORS, wheel } from './common.js?v=deff032e';
-import { SOLO_MAX, SOLO_MIN, TEAM_LETTERS } from '../engine/team.js?v=deff032e';
-import { formatOf, scoringOf, turnsPerPlayer, writingOf } from '../engine/rules.js?v=deff032e';
-import { TONE_MAX_PLAYERS, TONE_MIN_PLAYERS, TONE_ROUNDS_MAX } from '../engine/tone.js?v=deff032e';
-import { serverUrl } from './net.js?v=deff032e';
-import { SES_KAYNAK_SATIRI } from '../data/ses.js?v=deff032e';
-import { KURALLAR, KURAL_SIRASI,               } from '../data/kurallar.js?v=deff032e';
-import { kuralMaddeleri } from './kuralekrani.js?v=deff032e';
-import { GIZLILIK_BASLIK, KALDIRMA_EPOSTA, privacyLink, removalMailto, YASAL_ADRES_YOK, YASAL_BASLIK, YASAL_METIN } from '../data/yasal.js?v=deff032e';
+import { boundsBlock, boundsLine, changeField, esc, foldBox, primary, scoresField, screen, seg, TEAM_COLORS, wheel } from './common.js?v=60c2ac83';
+import { SOLO_MAX, SOLO_MIN, TEAM_LETTERS } from '../engine/team.js?v=60c2ac83';
+import { formatOf, scoringOf, turnsPerPlayer, writingOf } from '../engine/rules.js?v=60c2ac83';
+import { TONE_MAX_PLAYERS, TONE_MIN_PLAYERS, TONE_ROUNDS_MAX } from '../engine/tone.js?v=60c2ac83';
+import { serverUrl } from './net.js?v=60c2ac83';
+import { SES_KAYNAK_SATIRI } from '../data/ses.js?v=60c2ac83';
+import { KURALLAR, KURAL_SIRASI,               } from '../data/kurallar.js?v=60c2ac83';
+import { kuralMaddeleri } from './kuralekrani.js?v=60c2ac83';
+import { GIZLILIK_BASLIK, KALDIRMA_EPOSTA, privacyLink, removalMailto, YASAL_ADRES_YOK, YASAL_BASLIK, YASAL_METIN } from '../data/yasal.js?v=60c2ac83';
 
 export function menuView(ui    , hasSaved         , build        , deneme = false)         {
   return menuScreen(hasSaved, deneme) + (ui.sheet === 'info' ? infoSheet(build) : '');
@@ -67,7 +67,7 @@ export function formatView()         {
     kind: 'KURULUM',
     title: 'Oyun biçimi',
     back: 'home',
-    help: 'Takımlıda takımlar yarışır, rakipler puanlar. Tek Tek: takım yok, herkes kendi adına oynar (3-10 kişi). Hızlı Rol iki kişiliktir, çarksızdır, 10 rolde biter. Tek Cümle: bir cümleyi 5 ya da 10 tonda söylersin, herkes puanlar. Emoji: çıkan emojiyi taklit edersin, hakem ✓/✗ basar. Ses Doğruluğu: sesi taklit edersin, sistem yüzde puan verir. Acil Durum: ani bir durumu ya da zor bir seçimi canlandırırsın, diğerleri puanlar. Meslek Gibi Oku: kayan metni o mesleğin tonuyla yüksek sesle okursun, diğerleri puanlar. Ses Bende Mimik Sende: biri kayan metni okur, öbürü görmeden dudak oynatıp canlandırır, kalanlar ikiliyi puanlar. Tiyatro: klasik oyunlardan kısa komik sahnede rolünü okur ve canlandırırsın, rolü olmayanlar puanlar.',
+    help: 'Takımlıda takımlar yarışır, rakipler puanlar. Tek Tek: takım yok, herkes kendi adına oynar (3-10 kişi). Hızlı Rol iki kişiliktir, çarksızdır, 10 rolde biter. Tek Cümle: bir cümleyi 5 ya da 10 tonda söylersin, herkes puanlar. Emoji: çıkan emojiyi taklit edersin, hakem ✓/✗ basar. Ses Doğruluğu: sesi taklit edersin, sistem yüzde puan verir. Acil Durum: ani bir durumu ya da zor bir seçimi canlandırırsın, diğerleri puanlar. Meslek Gibi Oku: kayan metni o mesleğin tonuyla yüksek sesle okursun; Doğaçlama türünde çarkın verdiği meslek gibi konuşarak görevi hazırlıksız yaparsın; diğerleri puanlar. Ses Bende Mimik Sende: biri kayan metni okur, öbürü görmeden dudak oynatıp canlandırır, kalanlar ikiliyi puanlar. Tiyatro: klasik oyunlardan kısa komik sahnede rolünü okur ve canlandırırsın, rolü olmayanlar puanlar.',
     body: `<div class="choices">
       ${c('pickTeam', 'A·B', 'Takımlı', 'Takımlar yarışır, rakipler gizlice puanlar', '', false, 't-coral')}
       ${c('pickQuick', '⚡', 'Hızlı Rol · Reels', '1v1, çarksız, karşılıklı taklit, 10 rolde biter', '', false, 't-yellow')}

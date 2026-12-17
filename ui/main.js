@@ -4,69 +4,69 @@
                                                           
                                                                
                                                                
-import { createMemeGame, MEME_IMITATIONS, MEME_MAX_PLAYERS, memeApplyRemoved, memeAutoBegin, memeReduce, memeSkipResult, memeVoteAll, normalizeMemeGame, validateMeme } from '../engine/meme.js?v=deff032e';
+import { createMemeGame, MEME_IMITATIONS, MEME_MAX_PLAYERS, memeApplyRemoved, memeAutoBegin, memeReduce, memeSkipResult, memeVoteAll, normalizeMemeGame, validateMeme } from '../engine/meme.js?v=60c2ac83';
                                                      
-import { fetchRemoved, readRemovedCache, removedUrl } from '../data/yasal.js?v=deff032e';
-import { MEME_CARDS } from '../data/meme.js?v=deff032e';
+import { fetchRemoved, readRemovedCache, removedUrl } from '../data/yasal.js?v=60c2ac83';
+import { MEME_CARDS } from '../data/meme.js?v=60c2ac83';
                                                                   
-import { cleanEmojiSetup, createEmojiGame, EMOJI_MAX_PLAYERS, emojiReduce, emojiRemainingMs, emojiSkipResult, normalizeEmojiGame, validateEmoji } from '../engine/emoji.js?v=deff032e';
-import { emojiCountdown, emojiGameView, emojiSetupView } from './emojiviews.js?v=deff032e';
+import { cleanEmojiSetup, createEmojiGame, EMOJI_MAX_PLAYERS, emojiReduce, emojiRemainingMs, emojiSkipResult, normalizeEmojiGame, validateEmoji } from '../engine/emoji.js?v=60c2ac83';
+import { emojiCountdown, emojiGameView, emojiSetupView } from './emojiviews.js?v=60c2ac83';
                                                                
-import { ACIL_MAX_PLAYERS, acilIsSurpriz, acilReduce, acilRemainingMs, acilSkipResult, cleanAcilSetup, cleanSurprizKur, createAcilGame, normalizeAcilGame, validateAcil, validateSurpriz } from '../engine/acil.js?v=deff032e';
-import { SURPRIZ_ACIKLAMA, SURPRIZ_BY_ID, SURPRIZ_TURLER } from '../data/surpriz.js?v=deff032e';
-import { surprizSetupView } from './surprizviews.js?v=deff032e';
-import { acilGameView, acilSetupView } from './acilviews.js?v=deff032e';
+import { ACIL_MAX_PLAYERS, acilIsSurpriz, acilReduce, acilRemainingMs, acilSkipResult, cleanAcilSetup, cleanSurprizKur, createAcilGame, normalizeAcilGame, validateAcil, validateSurpriz } from '../engine/acil.js?v=60c2ac83';
+import { SURPRIZ_ACIKLAMA, SURPRIZ_BY_ID, SURPRIZ_TURLER } from '../data/surpriz.js?v=60c2ac83';
+import { surprizSetupView } from './surprizviews.js?v=60c2ac83';
+import { acilGameView, acilSetupView } from './acilviews.js?v=60c2ac83';
                                                                      
-import { cleanMeslekSetup, createMeslekGame, MESLEK_MAX_PLAYERS, meslekReduce, meslekSkipResult, meslekSureMs, normalizeMeslekGame, validateMeslek } from '../engine/meslek.js?v=deff032e';
-import { MESLEK_BY_ID } from '../data/meslek.js?v=deff032e';
-import { meslekCountdown, meslekGameView, meslekSetupView } from './meslekviews.js?v=deff032e';
-import { meslekAttach, meslekDetach, meslekHareketAzalt, meslekReset, meslekToggle } from './meslekctl.js?v=deff032e';
+import { cleanMeslekSetup, createMeslekGame, MESLEK_MAX_PLAYERS, MESLEK_SURELER, meslekDoga, meslekReduce, meslekSkipResult, meslekSureMs, meslekSureSn, normalizeMeslekGame, validateMeslek } from '../engine/meslek.js?v=60c2ac83';
+import { MESLEK_BY_ID } from '../data/meslek.js?v=60c2ac83';
+import { meslekCountdown, meslekGameView, meslekSetupView } from './meslekviews.js?v=60c2ac83';
+import { meslekAttach, meslekDetach, meslekHareketAzalt, meslekReset, meslekToggle } from './meslekctl.js?v=60c2ac83';
                                                                   
-import { cleanMimikSetup, createMimikGame, MIMIK_MAX_PLAYERS, MIMIK_MIN_PLAYERS, mimikReduce, mimikSkipResult, mimikSureMs, normalizeMimikGame, validateMimik } from '../engine/mimik.js?v=deff032e';
-import { MIMIK_BY_ID } from '../data/mimik.js?v=deff032e';
-import { mimikCountdown, mimikGameView, mimikSetupView } from './mimikviews.js?v=deff032e';
+import { cleanMimikSetup, createMimikGame, MIMIK_MAX_PLAYERS, MIMIK_MIN_PLAYERS, mimikReduce, mimikSkipResult, mimikSureMs, normalizeMimikGame, validateMimik } from '../engine/mimik.js?v=60c2ac83';
+import { MIMIK_BY_ID } from '../data/mimik.js?v=60c2ac83';
+import { mimikCountdown, mimikGameView, mimikSetupView } from './mimikviews.js?v=60c2ac83';
                                                                         
-import { cleanTiyatroSetup, createTiyatroGame, normalizeTiyatroGame, tiyatroReduce, TIYATRO_MAX_PLAYERS, tiyatroVoters, validateTiyatro } from '../engine/tiyatro.js?v=deff032e';
-import { tiyatroGameView, tiyatroSetupView } from './tiyatroviews.js?v=deff032e';
-import { holdEmbeds, itemFromLink } from './embed.js?v=deff032e';
-import { memeGameView, memeLinkCheck, memePickRows, memeSetupView } from './memeviews.js?v=deff032e';
-import { createTeamGame, normalizeTeamGame, SOLO_MAX, teamReduce, validateSetup } from '../engine/team.js?v=deff032e';
-import { createToneGame, toneAutoBegin, toneReduce, toneSkipResult, toneVoteAll, TONE_MAX_PLAYERS, TONE_SENTENCE_MAX, TONE_TEXT_MAX, validateTone } from '../engine/tone.js?v=deff032e';
-import { cleanKyo, validateKyo } from '../engine/kyo.js?v=deff032e';
-import { scoringOf } from '../engine/rules.js?v=deff032e';
-import { kyoWriteSeconds } from '../engine/timing.js?v=deff032e';
-import { TONES, TONE_SENTENCES } from '../data/tone.js?v=deff032e';
-import { createQuickGame, quickReduce, validateQuick, PREP_SEC as QUICK_PREP_SEC, VOTE_WINDOW_MS } from '../engine/quickrole.js?v=deff032e';
-import { newSeed } from '../engine/rng.js?v=deff032e';
-import { CLASSIC } from '../data/classic.js?v=deff032e';
-import { QUICK } from '../data/quick.js?v=deff032e';
-import { CLASSIC_BY_ID, defaultMemeSetup, defaultSurprizForm, formKart, defaultToneSetup, emptyKyo, initialUI } from './state.js?v=deff032e';
-import { cardOfTurn } from './cards.js?v=deff032e';
-import { addSaved, readSaved } from './kyostore.js?v=deff032e';
-import { kyoInput, refreshKyoForm } from './kyoviews.js?v=deff032e';
-import { toneGameView, toneRemaining } from './toneviews.js?v=deff032e';
+import { cleanTiyatroSetup, createTiyatroGame, normalizeTiyatroGame, tiyatroReduce, TIYATRO_MAX_PLAYERS, tiyatroVoters, validateTiyatro } from '../engine/tiyatro.js?v=60c2ac83';
+import { tiyatroGameView, tiyatroSetupView } from './tiyatroviews.js?v=60c2ac83';
+import { holdEmbeds, itemFromLink } from './embed.js?v=60c2ac83';
+import { memeGameView, memeLinkCheck, memePickRows, memeSetupView } from './memeviews.js?v=60c2ac83';
+import { createTeamGame, normalizeTeamGame, SOLO_MAX, teamReduce, validateSetup } from '../engine/team.js?v=60c2ac83';
+import { createToneGame, toneAutoBegin, toneReduce, toneSkipResult, toneVoteAll, TONE_MAX_PLAYERS, TONE_SENTENCE_MAX, TONE_TEXT_MAX, validateTone } from '../engine/tone.js?v=60c2ac83';
+import { cleanKyo, validateKyo } from '../engine/kyo.js?v=60c2ac83';
+import { scoringOf } from '../engine/rules.js?v=60c2ac83';
+import { kyoWriteSeconds } from '../engine/timing.js?v=60c2ac83';
+import { TONES, TONE_SENTENCES } from '../data/tone.js?v=60c2ac83';
+import { createQuickGame, quickReduce, validateQuick, PREP_SEC as QUICK_PREP_SEC, VOTE_WINDOW_MS } from '../engine/quickrole.js?v=60c2ac83';
+import { newSeed } from '../engine/rng.js?v=60c2ac83';
+import { CLASSIC } from '../data/classic.js?v=60c2ac83';
+import { QUICK } from '../data/quick.js?v=60c2ac83';
+import { CLASSIC_BY_ID, defaultMemeSetup, defaultSurprizForm, formKart, defaultToneSetup, emptyKyo, initialUI } from './state.js?v=60c2ac83';
+import { cardOfTurn } from './cards.js?v=60c2ac83';
+import { addSaved, readSaved } from './kyostore.js?v=60c2ac83';
+import { kyoInput, refreshKyoForm } from './kyoviews.js?v=60c2ac83';
+import { toneGameView, toneRemaining } from './toneviews.js?v=60c2ac83';
                                            
-import { skipsResult, wheelAngleFor } from './common.js?v=deff032e';
+import { skipsResult, wheelAngleFor } from './common.js?v=60c2ac83';
                                              
-import { gecisYonu, sayiGoster } from './geri.js?v=deff032e';
-import { sesHandlers, sesBirak, sesSonrasi, sesKurulumAyarla, ses as sesDurum } from './sesctl.js?v=deff032e';
-import { bosAdaOdaklan, uyariGoster, uyariKur } from './uyari.js?v=deff032e';
-import { SES_MAX_OYUNCU, sesKurulumHata, temizSesKurulum } from '../ses/oyun.js?v=deff032e';
-import { SES_KARTLARI } from '../data/ses.js?v=deff032e';
-import { sesSetupView, sesView } from './sesviews.js?v=deff032e';
-import { kayitDestekli } from '../ses/kayit.js?v=deff032e';
-import { denemeAcik, denemeDegistir, denemeUrl, denemeYaz, dokunSay } from '../ses/deneme.js?v=deff032e';
+import { gecisYonu, sayiGoster } from './geri.js?v=60c2ac83';
+import { sesHandlers, sesBirak, sesSonrasi, sesKurulumAyarla, ses as sesDurum } from './sesctl.js?v=60c2ac83';
+import { bosAdaOdaklan, uyariGoster, uyariKur } from './uyari.js?v=60c2ac83';
+import { SES_MAX_OYUNCU, sesKurulumHata, temizSesKurulum } from '../ses/oyun.js?v=60c2ac83';
+import { SES_KARTLARI } from '../data/ses.js?v=60c2ac83';
+import { sesSetupView, sesView } from './sesviews.js?v=60c2ac83';
+import { kayitDestekli } from '../ses/kayit.js?v=60c2ac83';
+import { denemeAcik, denemeDegistir, denemeUrl, denemeYaz, dokunSay } from '../ses/deneme.js?v=60c2ac83';
                                                    
-import { guvenliDepo, kuralBaglantisiEkle, kuralGerekli, kuralGorulduYaz, kuralModuOf, kuralView } from './kuralekrani.js?v=deff032e';
+import { guvenliDepo, kuralBaglantisiEkle, kuralGerekli, kuralGorulduYaz, kuralModuOf, kuralView } from './kuralekrani.js?v=60c2ac83';
                                                     
-import { formatView, legalView, menuView, quickSetupView, rulesView, soloPlayersView, teamPlayersView, teamRolesView, teamSettingsView, toneSetupView } from './setupviews.js?v=deff032e';
-import { mmss, PREP_SEC, PREP_UNTIMED_SEC, sceneTiming, teamGameView } from './teamviews.js?v=deff032e';
-import { countdownOverlay, quickGameView, quickSheets } from './quickviews.js?v=deff032e';
-import { keepAwake, onAppActive, onBackButton, vibrate } from './platform.js?v=deff032e';
-import { forgetSeat, Net, savedSeat, serverUrl } from './net.js?v=deff032e';
+import { formatView, legalView, menuView, quickSetupView, rulesView, soloPlayersView, teamPlayersView, teamRolesView, teamSettingsView, toneSetupView } from './setupviews.js?v=60c2ac83';
+import { mmss, PREP_SEC, PREP_UNTIMED_SEC, sceneTiming, teamGameView } from './teamviews.js?v=60c2ac83';
+import { countdownOverlay, quickGameView, quickSheets } from './quickviews.js?v=60c2ac83';
+import { keepAwake, onAppActive, onBackButton, vibrate } from './platform.js?v=60c2ac83';
+import { forgetSeat, Net, savedSeat, serverUrl } from './net.js?v=60c2ac83';
                                           
-import { leaveSheet, lobbyView, onlineHomeView } from './onlineviews.js?v=deff032e';
-import { gameKey, nextDeadline, validCode } from '../online/room.js?v=deff032e';
+import { leaveSheet, lobbyView, onlineHomeView } from './onlineviews.js?v=60c2ac83';
+import { gameKey, nextDeadline, validCode } from '../online/room.js?v=60c2ac83';
                                                                    
 
 const KEY_GAME = 'taklidim.v1.game';
@@ -85,6 +85,8 @@ const meslekSkip = (g            )             => (skipsResult(g) ? meslekSkipRe
 const mimikSkip = (g           )            => (skipsResult(g) ? mimikSkipResult(g) : g);
 /** Meslek Gibi Oku ve Ses Bende Mimik Sende (ortak teleprompter) "Başla" 3-2-1 sayımının başladığı an (0 = yok). Yalnız tek telefon; kayda girmez. */
 let msCountAt = 0;
+/** "Başla" sayımının görüneceği evre: Metni oku'da kart; Doğaçlamada çark ekranı (çark durunca Başla aynı ekranda). */
+const msCountPhase = (g            )          => g.phase === 'card' || (g.phase === 'wheel' && meslekDoga(g.settings));
 /** Tiyatro: "Gizli, sonda göster"de sahne sonucu ekranı atlanır (evre adı sceneResult). */
 const tiyatroSkip = (g             )              => (g.phase === 'sceneResult' && g.settings.scores === 'hidden' ? tiyatroReduce(g, { type: 'nextScene' }) : g);
 const KEY_DRAFT = 'taklidim.v1.draft';
@@ -437,7 +439,7 @@ function render()       {
     const g = ui.game;
     html = g.mode === 'team' ? teamGameView(ui, g, now) : g.mode === 'tone' ? toneGameView(ui, g, now) : g.mode === 'meme' ? memeGameView(ui, g) : g.mode === 'emoji' ? emojiGameView(ui, g, now) : g.mode === 'acil' ? acilGameView(ui, g, now) : g.mode === 'meslek' ? meslekGameView(ui, g) : g.mode === 'mimik' ? mimikGameView(ui, g) : g.mode === 'tiyatro' ? tiyatroGameView(ui, g) : quickGameView(ui, g, now) + quickSheets(ui);
     if (g.mode === 'emoji' && g.phase === 'turnIntro' && eCountAt) html += emojiCountdown(Math.max(1, 3 - Math.floor((Date.now() - eCountAt) / 1000)), (Date.now() - eCountAt) % 1000 < 250);
-    if (g.mode === 'meslek' && g.phase === 'card' && msCountAt) html += meslekCountdown(Math.max(1, 3 - Math.floor((Date.now() - msCountAt) / 1000)), (Date.now() - msCountAt) % 1000 < 250);
+    if (g.mode === 'meslek' && msCountPhase(g) && msCountAt) html += meslekCountdown(Math.max(1, 3 - Math.floor((Date.now() - msCountAt) / 1000)), (Date.now() - msCountAt) % 1000 < 250, meslekDoga(g.settings));
     if (g.mode === 'mimik' && g.phase === 'card' && msCountAt) html += mimikCountdown(Math.max(1, 3 - Math.floor((Date.now() - msCountAt) / 1000)), (Date.now() - msCountAt) % 1000 < 250);
     if (g.mode === 'quick' && g.phase === 'prep' && qCountAt) html += countdownOverlay(Math.max(1, 3 - Math.floor((Date.now() - qCountAt) / 1000)), (Date.now() - qCountAt) % 1000 < 250);
   } else {
@@ -635,7 +637,8 @@ function meslekBagla()       {
   const key = `${g.turnIndex}:${g.current.cardId}`;
   meslekAttach(root, {
     key,
-    totalMs: meslekSureMs(c.metin, g.settings.hiz), // Mimik de aynı süre hesabını kullanır (Meslek ile ortak)
+    // Mimik de aynı süre hesabını kullanır (Meslek ile ortak); Meslek Doğaçlama'da metin yok, süre ayardaki saniyedir.
+    totalMs: g.mode === 'meslek' && meslekDoga(g.settings) ? meslekSureSn(g.settings) * 1000 : meslekSureMs(c.metin, g.settings.hiz),
     held: !!ui.sheet,
     reduced: meslekHareketAzalt(),
     onEnd: () => {
@@ -722,6 +725,7 @@ function animateSpin(n        )       {
 function startGame(g                                                                                          )       {
   meslekReset();
   msCountAt = 0;
+  ui.msWheel = '';
   ui.game = g;
   ui.view = 'game';
   ui.sheet = null;
@@ -1102,6 +1106,11 @@ const handlers                                    = {
   msset: (d) => {
     const s = ui.meslek.settings;
     if (d.k === 'hiz') s.hiz = d.v === 'yavas' || d.v === 'hizli' ? d.v : 'normal';
+    else if (d.k === 'tur') {
+      // Metni oku varsayılandır: alan kaydedilmez (eski kayıtla aynı biçim). Süre taslakta kalır.
+      if (d.v === 'dogaclama') s.tur = 'dogaclama';
+      else delete s.tur;
+    } else if (d.k === 'sure') s.sure = MESLEK_SURELER.includes(Number(d.v)) ? Number(d.v) : 30;
     else if (d.k === 'rounds') s.rounds = Number(d.v);
     else if (d.k === 'scores') s.scores = d.v === 'hidden' ? 'hidden' : 'open';
     saveDraft();
@@ -1129,9 +1138,42 @@ const handlers                                    = {
   /** "Başla": 3-2-1 görsel sayım, sonra metin kayar (Emoji ile aynı kalıp). */
   meslekStart: () => {
     if (msCountAt) return;
+    const g = ui.game;
+    // Doğaçlama: Başla yalnız çark durduktan sonra (düğme o zaman çıkar; çift dokunuş ve eski olay sızmasın).
+    if (g?.mode === 'meslek' && g.phase === 'wheel' && ui.msWheel !== `${g.turnIndex}:durdu`) return;
     msCountAt = Date.now();
     vibrate(30);
     render();
+  },
+  /** Doğaçlama çarkı: "Çarkı çevir". Sonuç evrede çekilmiştir; çark yalnız o dilime döner, durunca aynı ekranda görev ve "Başla" çıkar. */
+  meslekSpin: () => {
+    const g = ui.game;
+    if (!g || g.mode !== 'meslek' || g.phase !== 'wheel' || !g.current) return;
+    if (ui.msWheel.startsWith(`${g.turnIndex}:`) || Date.now() < ui.spinUntil) return; // zaten dönüyor ya da döndü
+    const turn = g.turnIndex;
+    ui.wheelFrom = ui.wheelTo;
+    ui.wheelTo = wheelAngleFor((g.current.sonuc ?? 0) + 1, ui.wheelFrom);
+    ui.spinUntil = Date.now() + SPIN_MS;
+    ui.msWheel = `${turn}:doner`;
+    vibrate(30);
+    render();
+    setTimeout(() => {
+      const cur = ui.game;
+      // Bu arada tur, oyun ya da ekran değiştiyse eski zamanlayıcı bir şey yapmaz.
+      if (ui.view !== 'game' || !cur || cur.mode !== 'meslek' || cur.phase !== 'wheel' || cur.turnIndex !== turn || ui.msWheel !== `${turn}:doner`) {
+        // Ana menüye çıkılmış (oyun kayıtlı kalır) ya da ekran değişmiş: "dönüyor" durumu takılı kalmasın, dönüşte çark yeniden çevrilebilsin.
+        if (ui.msWheel === `${turn}:doner`) {
+          ui.wheelFrom = ui.wheelTo;
+          ui.msWheel = '';
+        }
+        return;
+      }
+      ui.wheelFrom = ui.wheelTo;
+      ui.msWheel = `${turn}:durdu`;
+      swallowClicksUntil = Date.now() + 350; // "Dönüyor…" düğmesi "Başla"ya dönüşüyor: geç dokunuş sayacı başlatmasın
+      vibrate([20, 40, 20]);
+      render();
+    }, SPIN_MS + 50);
   },
   /** Ekrana dokunma: metni durdur / sürdür (yeniden çizim yok). */
   meslekToggle: () => meslekToggle(root),
@@ -2119,6 +2161,20 @@ function onlineTick()       {
   }
 }
 
+/** 3-2-1: sayım bitince metin kaymaya (Doğaçlamada süre işlemeye) başlar. */
+function msSayimTik(g                        , now        )       {
+  const passed = now - msCountAt;
+  if (ui.sheet || document.hidden) {
+    msCountAt = 0; // sayım iptal; tam ekran katman DOM'da kalmasın
+    render();
+  } else if (passed >= Q_COUNT_MS) {
+    msCountAt = 0;
+    vibrate(30);
+    if (g.mode === 'mimik') mimik({ type: 'start' });
+    else meslek({ type: 'start' });
+  } else setClock('ecount', String(3 - Math.floor(passed / 1000)));
+}
+
 function tick()       {
   if (ui.online) return onlineTick();
   const g = ui.game;
@@ -2126,19 +2182,8 @@ function tick()       {
   const now = Date.now();
   if (g.mode === 'meme' || g.mode === 'tiyatro') return; // süre yok
   if (g.mode === 'meslek' || g.mode === 'mimik') {
-    if (g.phase === 'card' && msCountAt) {
-      // 3-2-1: sayım bitince metin kaymaya başlar.
-      const passed = now - msCountAt;
-      if (ui.sheet || document.hidden) {
-        msCountAt = 0; // sayım iptal; tam ekran katman DOM'da kalmasın
-        render();
-      } else if (passed >= Q_COUNT_MS) {
-        msCountAt = 0;
-        vibrate(30);
-        if (g.mode === 'mimik') mimik({ type: 'start' });
-        else meslek({ type: 'start' });
-      } else setClock('ecount', String(3 - Math.floor(passed / 1000)));
-    }
+    if (g.phase === 'card' && msCountAt) msSayimTik(g, now);
+    else if (g.mode === 'meslek' && msCountPhase(g) && msCountAt) msSayimTik(g, now); // Doğaçlama: sayım çark ekranında
     return;
   }
   if (g.mode === 'acil') {

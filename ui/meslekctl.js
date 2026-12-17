@@ -1,8 +1,10 @@
 // Meslek Gibi Oku teleprompter denetleyicisi: metni requestAnimationFrame ile zamana orantılı kaydırır (fps'ten bağımsız).
+// Doğaçlama türünde aynı denetleyici süre sayacı olarak çalışır: ekranda `.mp-inner` yok, `[data-sn]` (kalan saniye) ve süre çubuğu var;
+// duraklatma, 1 sn bekleme, tek seferlik onEnd, sızıntısızlık ve hareket azaltma kuralları aynıdır.
 // Ekran her çizildiğinde main.ts önce `meslekDetach()` çağırır (animasyon iptal, sızıntı yok), sonra oyun evresi `play` ise
 // `meslekAttach()` ile yeniden bağlar. Geçen süre burada tutulur; yeniden çizim (menü, duraklatma sayfası) kaymayı baştan başlatmaz.
 // Saf hesaplar engine/meslek.ts'tedir (süre, ilerleme, kayma, sayfa).
-import { MESLEK_SON_BEKLEME_MS, meslekIlerleme, meslekKayma, meslekSayfaNo } from '../engine/meslek.js?v=deff032e';
+import { MESLEK_SON_BEKLEME_MS, meslekIlerleme, meslekKayma, meslekSayfaNo } from '../engine/meslek.js?v=60c2ac83';
 
                                      
                                                      
@@ -77,7 +79,8 @@ export function meslekAttach(root            , o                    )       {
   const view = root.querySelector             ('.mp-view');
   const inner = view?.querySelector             ('.mp-inner') ?? null;
   const txt = view?.querySelector             ('.mp-txt') ?? null;
-  if (!view || !inner || !txt) return;
+  const sn = view?.querySelector             ('[data-sn]') ?? null; // Doğaçlama: kalan saniye
+  if (!view || (!(inner && txt) && !sn)) return;
   if (st.key !== o.key) {
     st.key = o.key;
     st.elapsed = 0;
@@ -90,11 +93,24 @@ export function meslekAttach(root            , o                    )       {
   let viewH = -1;
   let txtH = 0;
   let page = -1;
+  let left = -1;
 
   const paint = ()       => {
     const p = meslekIlerleme(st.elapsed, o.totalMs);
+    if (sn) {
+      // Sayaç: çubuk zamanla orantılı; hareket azaltmada saniye adımıyla ilerler (akıcı animasyon yok).
+      const pb = o.reduced ? meslekIlerleme(Math.floor(st.elapsed / 1000) * 1000, o.totalMs) : p;
+      if (bar) bar.style.width = `${(pb * 100).toFixed(2)}%`;
+      const kalan = Math.max(0, Math.ceil((o.totalMs - st.elapsed) / 1000));
+      if (kalan !== left) {
+        left = kalan;
+        sn.textContent = String(kalan);
+        view.classList.toggle('dg-bitti', kalan === 0);
+      }
+      return;
+    }
     if (bar) bar.style.width = `${(p * 100).toFixed(2)}%`;
-    if (o.reduced) {
+    if (o.reduced && inner && txt) {
       const n = meslekSayfaNo(p, pages.length);
       if (n !== page) {
         page = n;
@@ -103,6 +119,7 @@ export function meslekAttach(root            , o                    )       {
       inner.style.transform = 'none';
       return;
     }
+    if (!inner || !txt) return;
     if (view.clientHeight !== viewH) {
       // Okuma çizgisi ekranın ortasında: ilk satır çizgide başlar, son satır çizgide biter.
       viewH = view.clientHeight;
