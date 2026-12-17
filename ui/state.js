@@ -10,12 +10,12 @@
                                                      
                                                          
                                                                    
-import { SURPRIZ_ACIKLAMA, SURPRIZ_BY_ID } from '../data/surpriz.js?v=60c2ac83';
-import { varsayilanSesKurulum } from '../ses/oyun.js?v=60c2ac83';
+import { SURPRIZ_ACIKLAMA, SURPRIZ_BY_ID } from '../data/surpriz.js?v=b26a2ab3';
+import { varsayilanSesKurulum } from '../ses/oyun.js?v=b26a2ab3';
                                                  
                                                                  
-import { CLASSIC } from '../data/classic.js?v=60c2ac83';
-import { QUICK } from '../data/quick.js?v=60c2ac83';
+import { CLASSIC } from '../data/classic.js?v=b26a2ab3';
+import { QUICK } from '../data/quick.js?v=b26a2ab3';
                                                   
                                           
 

@@ -101,8 +101,8 @@ export const KURALLAR                               = {
   meslek: {
     baslik: 'Meslek Gibi Oku',
     maddeler: [
-      'Telefon sana bir **meslek kartı** verir. **Doğaçlama**’da çarkı çevirir, görevi o meslek gibi yaparsın.',
-      '**Başla**’ya basınca ekranda 3’ten geri sayılır.',
+      'Telefon sana bir **meslek kartı** verir. **Doğaçlama**’da çarkı çevirir, görevi çıkan meslek ya da üslupla yaparsın.',
+      '**Başla**’ya basınca ekranda 3’ten geri sayılır. **Ters Üslup**’ta çarktan çıkan üslupla kartın cümlesini söyle, **Puanla**’ya bas.',
       'Metin ekranda yukarı kayar. **Okuma çizgisine** gelen satırı yüksek sesle oku, mesleğin tonunu tut.',
       'Ekrana dokunursan metin durur, tekrar dokunursan sürer. Erken bitirmek için **Bitti**’ye bas.',
       'Diğerleri 1-10 puan verir, en çok puan toplayan kazanır.',
