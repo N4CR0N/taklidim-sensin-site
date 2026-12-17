@@ -1,6 +1,6 @@
 // Mod ilk açılışında kısa "Nasıl oynanır" ekranı. Saf mantık + HTML; depolama ve görünüm adı dışarıdan gelir (test edilebilir).
-import { boldLine, esc, primary, screen } from './common.js?v=ce8e3dc9';
-import { KURALLAR,               } from '../data/kurallar.js?v=ce8e3dc9';
+import { boldLine, esc, primary, screen } from './common.js?v=deff032e';
+import { KURALLAR,               } from '../data/kurallar.js?v=deff032e';
 
 export const KURAL_ANAHTAR_ONEK = 'ts-kural-';
 
@@ -21,6 +21,7 @@ const GIRIS_EKRANI                           = {
   sesSetup: 'ses',
   acilSetup: 'acil',
   meslekSetup: 'meslek',
+  mimikSetup: 'mimik',
   tiyatroSetup: 'tiyatro',
 };
 

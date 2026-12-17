@@ -1,19 +1,19 @@
 // "Ses doğruluğu" (Deneme) akışı: kart seç -> orijinali dinle -> 3-2-1 -> kayıt -> puan -> kendi kaydını dinle.
 // Cihaz işleri (mikrofon, çalma) burada; HTML sesviews.ts'de; ölçüm src/ses/'de. Kayıtlar yalnız bellekte.
-import { SES_EFEKT, SES_KARTLARI } from '../data/ses.js?v=ce8e3dc9';
-import { cal, tepeler, yukle } from '../ses/cal.js?v=ce8e3dc9';
+import { SES_EFEKT, SES_KARTLARI } from '../data/ses.js?v=deff032e';
+import { cal, tepeler, yukle } from '../ses/cal.js?v=deff032e';
                                                   
-import { ayarOzeti, izinIste, Kaydedici, kayitDestekli, sesBaglaminiAskiyaAl } from '../ses/kayit.js?v=ce8e3dc9';
-import { analiz, gurultuTabani } from '../ses/oznitelik.js?v=ce8e3dc9';
+import { ayarOzeti, izinIste, Kaydedici, kayitDestekli, sesBaglaminiAskiyaAl } from '../ses/kayit.js?v=deff032e';
+import { analiz, gurultuTabani } from '../ses/oznitelik.js?v=deff032e';
                                               
-import { etkinAralik, kirpilmis } from '../ses/kirp.js?v=ce8e3dc9';
+import { etkinAralik, kirpilmis } from '../ses/kirp.js?v=deff032e';
                                              
-import { karsilastir } from '../ses/puan.js?v=ce8e3dc9';
-import { GERI_SAYIM_SN, KAYIT_SN, yeniSes } from './sesviews.js?v=ce8e3dc9';
-import { bitti, hedefSec, kayitHakki, kayitSayildi, meydanMi, siradakiKart, sesKurulumHata, tekrarHakki, turuBitir, yeniSesOyun } from '../ses/oyun.js?v=ce8e3dc9';
-import { rekorOku, rekorYaz } from '../ses/rekor.js?v=ce8e3dc9';
+import { karsilastir } from '../ses/puan.js?v=deff032e';
+import { GERI_SAYIM_SN, KAYIT_SN, yeniSes } from './sesviews.js?v=deff032e';
+import { bitti, hedefSec, kayitHakki, kayitSayildi, meydanMi, siradakiKart, sesKurulumHata, tekrarHakki, turuBitir, yeniSesOyun } from '../ses/oyun.js?v=deff032e';
+import { rekorOku, rekorYaz } from '../ses/rekor.js?v=deff032e';
                                                  
-import { atisSayaci, sayiGoster } from './geri.js?v=ce8e3dc9';
+import { atisSayaci, sayiGoster } from './geri.js?v=deff032e';
                                               
 
                               

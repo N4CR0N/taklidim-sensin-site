@@ -6,10 +6,10 @@
 // Kartlar bir oyunda tekrar etmez: deste karıştırılır; kurulum doğrulaması kart yetmezse oyunu başlatmaz.
 // Kayıttan açılışta `play` evresi karta döner (okuma baştan); kayma konumu kayda girmez.
                                                                                                                                    
-import { shuffle } from './rng.js?v=ce8e3dc9';
-import { cleanText } from './kyo.js?v=ce8e3dc9';
-import { round1 } from './rules.js?v=ce8e3dc9';
-import { MESLEK_KARTLAR } from '../data/meslek.js?v=ce8e3dc9';
+import { shuffle } from './rng.js?v=deff032e';
+import { cleanText } from './kyo.js?v=deff032e';
+import { round1 } from './rules.js?v=deff032e';
+import { MESLEK_KARTLAR } from '../data/meslek.js?v=deff032e';
 
 export const MESLEK_MIN_PLAYERS = 2;
 export const MESLEK_MAX_PLAYERS = 12;

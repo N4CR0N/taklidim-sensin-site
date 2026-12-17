@@ -1,14 +1,14 @@
 // Kurulum ekranları: ana menü, biçim, oyuncular/takımlar, rol seçimi, ayarlar, Hızlı Rol kurulumu, kurallar.
                                      
-import { boundsBlock, boundsLine, changeField, esc, foldBox, primary, scoresField, screen, seg, TEAM_COLORS, wheel } from './common.js?v=ce8e3dc9';
-import { SOLO_MAX, SOLO_MIN, TEAM_LETTERS } from '../engine/team.js?v=ce8e3dc9';
-import { formatOf, scoringOf, turnsPerPlayer, writingOf } from '../engine/rules.js?v=ce8e3dc9';
-import { TONE_MAX_PLAYERS, TONE_MIN_PLAYERS, TONE_ROUNDS_MAX } from '../engine/tone.js?v=ce8e3dc9';
-import { serverUrl } from './net.js?v=ce8e3dc9';
-import { SES_KAYNAK_SATIRI } from '../data/ses.js?v=ce8e3dc9';
-import { KURALLAR, KURAL_SIRASI,               } from '../data/kurallar.js?v=ce8e3dc9';
-import { kuralMaddeleri } from './kuralekrani.js?v=ce8e3dc9';
-import { GIZLILIK_BASLIK, KALDIRMA_EPOSTA, privacyLink, removalMailto, YASAL_ADRES_YOK, YASAL_BASLIK, YASAL_METIN } from '../data/yasal.js?v=ce8e3dc9';
+import { boundsBlock, boundsLine, changeField, esc, foldBox, primary, scoresField, screen, seg, TEAM_COLORS, wheel } from './common.js?v=deff032e';
+import { SOLO_MAX, SOLO_MIN, TEAM_LETTERS } from '../engine/team.js?v=deff032e';
+import { formatOf, scoringOf, turnsPerPlayer, writingOf } from '../engine/rules.js?v=deff032e';
+import { TONE_MAX_PLAYERS, TONE_MIN_PLAYERS, TONE_ROUNDS_MAX } from '../engine/tone.js?v=deff032e';
+import { serverUrl } from './net.js?v=deff032e';
+import { SES_KAYNAK_SATIRI } from '../data/ses.js?v=deff032e';
+import { KURALLAR, KURAL_SIRASI,               } from '../data/kurallar.js?v=deff032e';
+import { kuralMaddeleri } from './kuralekrani.js?v=deff032e';
+import { GIZLILIK_BASLIK, KALDIRMA_EPOSTA, privacyLink, removalMailto, YASAL_ADRES_YOK, YASAL_BASLIK, YASAL_METIN } from '../data/yasal.js?v=deff032e';
 
 export function menuView(ui    , hasSaved         , build        , deneme = false)         {
   return menuScreen(hasSaved, deneme) + (ui.sheet === 'info' ? infoSheet(build) : '');
@@ -67,7 +67,7 @@ export function formatView()         {
     kind: 'KURULUM',
     title: 'Oyun biçimi',
     back: 'home',
-    help: 'Takımlıda takımlar yarışır, rakipler puanlar. Tek Tek: takım yok, herkes kendi adına oynar (3-10 kişi). Hızlı Rol iki kişiliktir, çarksızdır, 10 rolde biter. Tek Cümle: bir cümleyi 5 ya da 10 tonda söylersin, herkes puanlar. Emoji: çıkan emojiyi taklit edersin, hakem ✓/✗ basar. Ses Doğruluğu: sesi taklit edersin, sistem yüzde puan verir. Acil Durum: ani bir durumu ya da zor bir seçimi canlandırırsın, diğerleri puanlar. Meslek Gibi Oku: kayan metni o mesleğin tonuyla yüksek sesle okursun, diğerleri puanlar. Tiyatro: klasik oyunlardan kısa komik sahnede rolünü okur ve canlandırırsın, rolü olmayanlar puanlar.',
+    help: 'Takımlıda takımlar yarışır, rakipler puanlar. Tek Tek: takım yok, herkes kendi adına oynar (3-10 kişi). Hızlı Rol iki kişiliktir, çarksızdır, 10 rolde biter. Tek Cümle: bir cümleyi 5 ya da 10 tonda söylersin, herkes puanlar. Emoji: çıkan emojiyi taklit edersin, hakem ✓/✗ basar. Ses Doğruluğu: sesi taklit edersin, sistem yüzde puan verir. Acil Durum: ani bir durumu ya da zor bir seçimi canlandırırsın, diğerleri puanlar. Meslek Gibi Oku: kayan metni o mesleğin tonuyla yüksek sesle okursun, diğerleri puanlar. Ses Bende Mimik Sende: biri kayan metni okur, öbürü görmeden dudak oynatıp canlandırır, kalanlar ikiliyi puanlar. Tiyatro: klasik oyunlardan kısa komik sahnede rolünü okur ve canlandırırsın, rolü olmayanlar puanlar.',
     body: `<div class="choices">
       ${c('pickTeam', 'A·B', 'Takımlı', 'Takımlar yarışır, rakipler gizlice puanlar', '', false, 't-coral')}
       ${c('pickQuick', '⚡', 'Hızlı Rol · Reels', '1v1, çarksız, karşılıklı taklit, 10 rolde biter', '', false, 't-yellow')}
@@ -77,6 +77,7 @@ export function formatView()         {
       ${c('pickSes', '♪', 'Ses Doğruluğu', 'Sesi dinle, taklit et; sistem ne kadar yakın olduğuna göre yüzde puan verir', 'DENEME', false, 't-teal')}
       ${c('pickAcil', '!', 'Acil Durum', 'Ani bir durum ya da zor bir seçim; anında oyna, diğerleri puanlar', 'DENEME', false, 't-coral')}
       ${c('pickMeslek', 'M', 'Meslek Gibi Oku', 'Bir meslek kartı çıkar; kayan metni o mesleğin tonuyla oku, diğerleri puanlar', 'DENEME', false, 't-teal')}
+      ${c('pickMimik', 'S', 'Ses Bende Mimik Sende', 'İki kişi eşleşir: biri metni okur, öbürü görmeden dudak oynatıp canlandırır; diğerleri ikiliyi puanlar', 'DENEME', false, 't-violet')}
       ${c('pickTiyatro', 'T', 'Tiyatro', 'Klasik oyunlardan kısa komik sahneler; rolünü oku, abart, alkışı topla', 'DENEME', false, 't-violet')}
     </div>
     <details class="fold more-formats"><summary>Diğer biçimler</summary><div class="choices">
@@ -288,6 +289,7 @@ const RULE_ICONS                                     = {
   ses: ['t-teal', '♪'],
   acil: ['t-coral', '!'],
   meslek: ['t-teal', 'M'],
+  mimik: ['t-violet', 'S'],
   tiyatro: ['t-violet', 'T'],
   quick: ['t-yellow', '⚡'],
 };

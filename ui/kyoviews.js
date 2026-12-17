@@ -1,14 +1,14 @@
 // Kendin Yaz Oynat (KYO) yazma ekranı ve form yardımcıları (s.14).
                                                    
                                               
-import { avatar, esc, gen, LEVEL_LABEL, primary, screen } from './common.js?v=ce8e3dc9';
-import { KYO_DURATION_MIN, KYO_ROLE_MAX, KYO_SITUATION_MAX, KYO_TITLE_MAX, validateKyo } from '../engine/kyo.js?v=ce8e3dc9';
+import { avatar, esc, gen, LEVEL_LABEL, primary, screen } from './common.js?v=deff032e';
+import { KYO_DURATION_MIN, KYO_ROLE_MAX, KYO_SITUATION_MAX, KYO_TITLE_MAX, validateKyo } from '../engine/kyo.js?v=deff032e';
                                                  
-import { player, totalTurns } from '../engine/team.js?v=ce8e3dc9';
-import { kyoWriteSeconds } from '../engine/timing.js?v=ce8e3dc9';
-import { readSaved } from './kyostore.js?v=ce8e3dc9';
+import { player, totalTurns } from '../engine/team.js?v=deff032e';
+import { kyoWriteSeconds } from '../engine/timing.js?v=deff032e';
+import { readSaved } from './kyostore.js?v=deff032e';
                                                   
-import { waitScreen } from './onlineviews.js?v=ce8e3dc9';
+import { waitScreen } from './onlineviews.js?v=deff032e';
 
 export const KYO_HELP =
   'Takım arkadaşları Ana Oyuncu için bir senaryo yazar: başlık, olay ve (isteğe bağlı) 6 rol; 2 dakika (yeniden yazımda 1 dk). Ana Oyuncu bakmasın. Beğenmezse 1 kez Veto der; rakiplerin çoğu "Haksız" derse de bir kez yeniden yazılır.';
