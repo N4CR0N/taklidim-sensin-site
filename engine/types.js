@@ -675,3 +675,55 @@
                       
                       
  
+
+// ---------- Meslek Gibi Oku ----------
+// Tek telefon. Sırası gelen oyuncu bir meslek kartı görür (meslek, başlık, nasıl okunacağı), "Başla"ya basınca 3-2-1 sayılır,
+// metin ekranda teleprompter gibi kayar; oyuncu onu o mesleğin tonuyla yüksek sesle okur. Metin bitince diğerleri 1-10 puanlar.
+
+                                                                                          
+                                                     
+
+/** Veri kaydı: bir meslek kartı. */
+                             
+             
+                 
+                 
+                                                  
+              
+                                       
+                
+ 
+
+                                 
+                                 
+                 
+                                                                                   
+                 
+                                                                                                      
+                             
+ 
+
+                             
+                
+                  
+                 
+                     
+                    
+                                                                                      
+                                  
+ 
+
+                             
+                 
+             
+              
+                           
+                        
+                    
+                      
+                                                               
+                 
+                 
+                     
+                      
+ 

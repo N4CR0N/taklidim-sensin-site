@@ -1,63 +1,68 @@
 // Uygulama girişi: durum, olaylar, sayaçlar, kayıt. Kurallar engine/'da, ekranlar *views.ts'de.
-                                                                                                                                   
+                                                                                                                                               
                                                     
                                                           
                                                                
                                                                
-import { createMemeGame, MEME_IMITATIONS, MEME_MAX_PLAYERS, memeApplyRemoved, memeAutoBegin, memeReduce, memeSkipResult, memeVoteAll, normalizeMemeGame, validateMeme } from '../engine/meme.js?v=d0a7a404';
+import { createMemeGame, MEME_IMITATIONS, MEME_MAX_PLAYERS, memeApplyRemoved, memeAutoBegin, memeReduce, memeSkipResult, memeVoteAll, normalizeMemeGame, validateMeme } from '../engine/meme.js?v=ce8e3dc9';
                                                      
-import { fetchRemoved, readRemovedCache, removedUrl } from '../data/yasal.js?v=d0a7a404';
-import { MEME_CARDS } from '../data/meme.js?v=d0a7a404';
+import { fetchRemoved, readRemovedCache, removedUrl } from '../data/yasal.js?v=ce8e3dc9';
+import { MEME_CARDS } from '../data/meme.js?v=ce8e3dc9';
                                                                   
-import { cleanEmojiSetup, createEmojiGame, EMOJI_MAX_PLAYERS, emojiReduce, emojiRemainingMs, emojiSkipResult, normalizeEmojiGame, validateEmoji } from '../engine/emoji.js?v=d0a7a404';
-import { emojiCountdown, emojiGameView, emojiSetupView } from './emojiviews.js?v=d0a7a404';
+import { cleanEmojiSetup, createEmojiGame, EMOJI_MAX_PLAYERS, emojiReduce, emojiRemainingMs, emojiSkipResult, normalizeEmojiGame, validateEmoji } from '../engine/emoji.js?v=ce8e3dc9';
+import { emojiCountdown, emojiGameView, emojiSetupView } from './emojiviews.js?v=ce8e3dc9';
                                                                
-import { ACIL_MAX_PLAYERS, acilIsSurpriz, acilReduce, acilRemainingMs, acilSkipResult, cleanAcilSetup, cleanSurprizKur, createAcilGame, normalizeAcilGame, validateAcil, validateSurpriz } from '../engine/acil.js?v=d0a7a404';
-import { SURPRIZ_ACIKLAMA, SURPRIZ_BY_ID, SURPRIZ_TURLER } from '../data/surpriz.js?v=d0a7a404';
-import { surprizSetupView } from './surprizviews.js?v=d0a7a404';
-import { acilGameView, acilSetupView } from './acilviews.js?v=d0a7a404';
+import { ACIL_MAX_PLAYERS, acilIsSurpriz, acilReduce, acilRemainingMs, acilSkipResult, cleanAcilSetup, cleanSurprizKur, createAcilGame, normalizeAcilGame, validateAcil, validateSurpriz } from '../engine/acil.js?v=ce8e3dc9';
+import { SURPRIZ_ACIKLAMA, SURPRIZ_BY_ID, SURPRIZ_TURLER } from '../data/surpriz.js?v=ce8e3dc9';
+import { surprizSetupView } from './surprizviews.js?v=ce8e3dc9';
+import { acilGameView, acilSetupView } from './acilviews.js?v=ce8e3dc9';
+                                                                     
+import { cleanMeslekSetup, createMeslekGame, MESLEK_MAX_PLAYERS, meslekReduce, meslekSkipResult, meslekSureMs, normalizeMeslekGame, validateMeslek } from '../engine/meslek.js?v=ce8e3dc9';
+import { MESLEK_BY_ID } from '../data/meslek.js?v=ce8e3dc9';
+import { meslekCountdown, meslekGameView, meslekSetupView } from './meslekviews.js?v=ce8e3dc9';
+import { meslekAttach, meslekDetach, meslekHareketAzalt, meslekReset, meslekToggle } from './meslekctl.js?v=ce8e3dc9';
                                                                         
-import { cleanTiyatroSetup, createTiyatroGame, normalizeTiyatroGame, tiyatroReduce, TIYATRO_MAX_PLAYERS, tiyatroVoters, validateTiyatro } from '../engine/tiyatro.js?v=d0a7a404';
-import { tiyatroGameView, tiyatroSetupView } from './tiyatroviews.js?v=d0a7a404';
-import { holdEmbeds, itemFromLink } from './embed.js?v=d0a7a404';
-import { memeGameView, memeLinkCheck, memePickRows, memeSetupView } from './memeviews.js?v=d0a7a404';
-import { createTeamGame, normalizeTeamGame, SOLO_MAX, teamReduce, validateSetup } from '../engine/team.js?v=d0a7a404';
-import { createToneGame, toneAutoBegin, toneReduce, toneSkipResult, toneVoteAll, TONE_MAX_PLAYERS, TONE_SENTENCE_MAX, TONE_TEXT_MAX, validateTone } from '../engine/tone.js?v=d0a7a404';
-import { cleanKyo, validateKyo } from '../engine/kyo.js?v=d0a7a404';
-import { scoringOf } from '../engine/rules.js?v=d0a7a404';
-import { kyoWriteSeconds } from '../engine/timing.js?v=d0a7a404';
-import { TONES, TONE_SENTENCES } from '../data/tone.js?v=d0a7a404';
-import { createQuickGame, quickReduce, validateQuick, PREP_SEC as QUICK_PREP_SEC, VOTE_WINDOW_MS } from '../engine/quickrole.js?v=d0a7a404';
-import { newSeed } from '../engine/rng.js?v=d0a7a404';
-import { CLASSIC } from '../data/classic.js?v=d0a7a404';
-import { QUICK } from '../data/quick.js?v=d0a7a404';
-import { CLASSIC_BY_ID, defaultMemeSetup, defaultSurprizForm, formKart, defaultToneSetup, emptyKyo, initialUI } from './state.js?v=d0a7a404';
-import { cardOfTurn } from './cards.js?v=d0a7a404';
-import { addSaved, readSaved } from './kyostore.js?v=d0a7a404';
-import { kyoInput, refreshKyoForm } from './kyoviews.js?v=d0a7a404';
-import { toneGameView, toneRemaining } from './toneviews.js?v=d0a7a404';
+import { cleanTiyatroSetup, createTiyatroGame, normalizeTiyatroGame, tiyatroReduce, TIYATRO_MAX_PLAYERS, tiyatroVoters, validateTiyatro } from '../engine/tiyatro.js?v=ce8e3dc9';
+import { tiyatroGameView, tiyatroSetupView } from './tiyatroviews.js?v=ce8e3dc9';
+import { holdEmbeds, itemFromLink } from './embed.js?v=ce8e3dc9';
+import { memeGameView, memeLinkCheck, memePickRows, memeSetupView } from './memeviews.js?v=ce8e3dc9';
+import { createTeamGame, normalizeTeamGame, SOLO_MAX, teamReduce, validateSetup } from '../engine/team.js?v=ce8e3dc9';
+import { createToneGame, toneAutoBegin, toneReduce, toneSkipResult, toneVoteAll, TONE_MAX_PLAYERS, TONE_SENTENCE_MAX, TONE_TEXT_MAX, validateTone } from '../engine/tone.js?v=ce8e3dc9';
+import { cleanKyo, validateKyo } from '../engine/kyo.js?v=ce8e3dc9';
+import { scoringOf } from '../engine/rules.js?v=ce8e3dc9';
+import { kyoWriteSeconds } from '../engine/timing.js?v=ce8e3dc9';
+import { TONES, TONE_SENTENCES } from '../data/tone.js?v=ce8e3dc9';
+import { createQuickGame, quickReduce, validateQuick, PREP_SEC as QUICK_PREP_SEC, VOTE_WINDOW_MS } from '../engine/quickrole.js?v=ce8e3dc9';
+import { newSeed } from '../engine/rng.js?v=ce8e3dc9';
+import { CLASSIC } from '../data/classic.js?v=ce8e3dc9';
+import { QUICK } from '../data/quick.js?v=ce8e3dc9';
+import { CLASSIC_BY_ID, defaultMemeSetup, defaultSurprizForm, formKart, defaultToneSetup, emptyKyo, initialUI } from './state.js?v=ce8e3dc9';
+import { cardOfTurn } from './cards.js?v=ce8e3dc9';
+import { addSaved, readSaved } from './kyostore.js?v=ce8e3dc9';
+import { kyoInput, refreshKyoForm } from './kyoviews.js?v=ce8e3dc9';
+import { toneGameView, toneRemaining } from './toneviews.js?v=ce8e3dc9';
                                            
-import { skipsResult, wheelAngleFor } from './common.js?v=d0a7a404';
+import { skipsResult, wheelAngleFor } from './common.js?v=ce8e3dc9';
                                              
-import { gecisYonu, sayiGoster } from './geri.js?v=d0a7a404';
-import { sesHandlers, sesBirak, sesSonrasi, sesKurulumAyarla, ses as sesDurum } from './sesctl.js?v=d0a7a404';
-import { bosAdaOdaklan, uyariGoster, uyariKur } from './uyari.js?v=d0a7a404';
-import { SES_MAX_OYUNCU, sesKurulumHata, temizSesKurulum } from '../ses/oyun.js?v=d0a7a404';
-import { SES_KARTLARI } from '../data/ses.js?v=d0a7a404';
-import { sesSetupView, sesView } from './sesviews.js?v=d0a7a404';
-import { kayitDestekli } from '../ses/kayit.js?v=d0a7a404';
-import { denemeAcik, denemeDegistir, denemeUrl, denemeYaz, dokunSay } from '../ses/deneme.js?v=d0a7a404';
+import { gecisYonu, sayiGoster } from './geri.js?v=ce8e3dc9';
+import { sesHandlers, sesBirak, sesSonrasi, sesKurulumAyarla, ses as sesDurum } from './sesctl.js?v=ce8e3dc9';
+import { bosAdaOdaklan, uyariGoster, uyariKur } from './uyari.js?v=ce8e3dc9';
+import { SES_MAX_OYUNCU, sesKurulumHata, temizSesKurulum } from '../ses/oyun.js?v=ce8e3dc9';
+import { SES_KARTLARI } from '../data/ses.js?v=ce8e3dc9';
+import { sesSetupView, sesView } from './sesviews.js?v=ce8e3dc9';
+import { kayitDestekli } from '../ses/kayit.js?v=ce8e3dc9';
+import { denemeAcik, denemeDegistir, denemeUrl, denemeYaz, dokunSay } from '../ses/deneme.js?v=ce8e3dc9';
                                                    
-import { guvenliDepo, kuralBaglantisiEkle, kuralGerekli, kuralGorulduYaz, kuralModuOf, kuralView } from './kuralekrani.js?v=d0a7a404';
+import { guvenliDepo, kuralBaglantisiEkle, kuralGerekli, kuralGorulduYaz, kuralModuOf, kuralView } from './kuralekrani.js?v=ce8e3dc9';
                                                     
-import { formatView, legalView, menuView, quickSetupView, rulesView, soloPlayersView, teamPlayersView, teamRolesView, teamSettingsView, toneSetupView } from './setupviews.js?v=d0a7a404';
-import { mmss, PREP_SEC, PREP_UNTIMED_SEC, sceneTiming, teamGameView } from './teamviews.js?v=d0a7a404';
-import { countdownOverlay, quickGameView, quickSheets } from './quickviews.js?v=d0a7a404';
-import { keepAwake, onAppActive, onBackButton, vibrate } from './platform.js?v=d0a7a404';
-import { forgetSeat, Net, savedSeat, serverUrl } from './net.js?v=d0a7a404';
+import { formatView, legalView, menuView, quickSetupView, rulesView, soloPlayersView, teamPlayersView, teamRolesView, teamSettingsView, toneSetupView } from './setupviews.js?v=ce8e3dc9';
+import { mmss, PREP_SEC, PREP_UNTIMED_SEC, sceneTiming, teamGameView } from './teamviews.js?v=ce8e3dc9';
+import { countdownOverlay, quickGameView, quickSheets } from './quickviews.js?v=ce8e3dc9';
+import { keepAwake, onAppActive, onBackButton, vibrate } from './platform.js?v=ce8e3dc9';
+import { forgetSeat, Net, savedSeat, serverUrl } from './net.js?v=ce8e3dc9';
                                           
-import { leaveSheet, lobbyView, onlineHomeView } from './onlineviews.js?v=d0a7a404';
-import { gameKey, nextDeadline, validCode } from '../online/room.js?v=d0a7a404';
+import { leaveSheet, lobbyView, onlineHomeView } from './onlineviews.js?v=ce8e3dc9';
+import { gameKey, nextDeadline, validCode } from '../online/room.js?v=ce8e3dc9';
                                                                    
 
 const KEY_GAME = 'taklidim.v1.game';
@@ -72,6 +77,9 @@ let eCountAt = 0;
 const emojiSkip = (g           )            => (skipsResult(g) ? emojiSkipResult(g) : g);
 const tiyatroVotersOf = (g             )         => tiyatroVoters(g, g.sceneIndex, g.casts[g.sceneIndex]?.[g.voteStep]).length;
 const acilSkip = (g          )           => (skipsResult(g) ? acilSkipResult(g) : g);
+const meslekSkip = (g            )             => (skipsResult(g) ? meslekSkipResult(g) : g);
+/** Meslek Gibi Oku "Başla" 3-2-1 sayımının başladığı an (0 = yok). Yalnız tek telefon; kayda girmez. */
+let msCountAt = 0;
 /** Tiyatro: "Gizli, sonda göster"de sahne sonucu ekranı atlanır (evre adı sceneResult). */
 const tiyatroSkip = (g             )              => (g.phase === 'sceneResult' && g.settings.scores === 'hidden' ? tiyatroReduce(g, { type: 'nextScene' }) : g);
 const KEY_DRAFT = 'taklidim.v1.draft';
@@ -325,11 +333,12 @@ function load   (key        )           {
   }
 }
 /** Kayıtlı oyun. Eski kayıtlarda (scoring/writing alanı yok) ayarlar bugünkü şekle getirilir. */
-function savedGame()                                                                         {
-  const g = load                                                                 (KEY_GAME);
+function savedGame()                                                                                      {
+  const g = load                                                                              (KEY_GAME);
   if (!g || g.version !== 1 || g.phase === 'final') return null;
   if (g.mode === 'emoji') return normalizeEmojiGame(g);
   if (g.mode === 'acil') return normalizeAcilGame(g);
+  if (g.mode === 'meslek') return normalizeMeslekGame(g);
   if (g.mode === 'tiyatro') return normalizeTiyatroGame(g);
   if (g.mode === 'meme') {
     // Motor ayarları yeniden kurar; "Skorlar" alanı (arayüz ayarı) korunur.
@@ -337,10 +346,12 @@ function savedGame()                                                            
     const m = m0 && memeApplyRemoved(m0, removedList);
     return m && g.settings?.scores === 'hidden' ? { ...m, settings: { ...m.settings, scores: 'hidden' } } : m;
   }
-  return g.mode === 'team' ? normalizeTeamGame(g) : g;
+  if (g.mode === 'team') return normalizeTeamGame(g);
+  // Bilinmeyen mod (başka sürümden kayıt): çökmesin, kayıt yok sayılır.
+  return g.mode === 'quick' || g.mode === 'tone' ? g : null;
 }
 const emptyCrit = ()                    => [null, null, null, null, null];
-const draft = load                                                                                                                                                                                                 (KEY_DRAFT);
+const draft = load                                                                                                                                                                                                                       (KEY_DRAFT);
 /** Taslak oy sürümü: 2 = varsayılan tek tek gizli oy (ekip 30 Kasım). Eski taslaktaki "Hızlı oy" seçimi gizli oya döner. */
 const DRAFT_VOTE_V = 2;
 if (draft) {
@@ -371,6 +382,9 @@ if (draft) {
   // Eski taslakta `acil` yok: varsayılan kalır.
   const ac = cleanAcilSetup(draft?.acil);
   if (ac) ui.acil = ac;
+  // Eski taslakta `meslek` yok: varsayılan kalır.
+  const ms = cleanMeslekSetup(draft?.meslek);
+  if (ms) ui.meslek = ms;
   // Eski taslakta `tiyatro` yok: varsayılan kalır.
   const ty = cleanTiyatroSetup(draft?.tiyatro);
   if (ty) ui.tiyatro = ty;
@@ -378,7 +392,7 @@ if (draft) {
   const sk = temizSesKurulum(draft?.ses);
   if (sk) ui.sesKur = sk;
 }
-const saveDraft = ()       => store(KEY_DRAFT, { team: ui.team, quick: ui.quick, solo: ui.solo, tone: ui.tone, meme: ui.meme, emoji: ui.emoji, acil: ui.acil, tiyatro: ui.tiyatro, ses: ui.sesKur, voteV: DRAFT_VOTE_V });
+const saveDraft = ()       => store(KEY_DRAFT, { team: ui.team, quick: ui.quick, solo: ui.solo, tone: ui.tone, meme: ui.meme, emoji: ui.emoji, acil: ui.acil, meslek: ui.meslek, tiyatro: ui.tiyatro, ses: ui.sesKur, voteV: DRAFT_VOTE_V });
 
 // Titreşim, ekran uyanıklığı ve Android geri tuşu: platform.ts
 
@@ -399,6 +413,7 @@ function kuralEkrani()                                         {
 }
 
 function render()       {
+  meslekDetach(); // teleprompter animasyonu her çizimde iptal; çizimden sonra gerekiyorsa yeniden bağlanır
   // Deneme ekranı yalnız anahtar açıkken ve online değilken var; değilse menüye dön.
   if ((ui.view === 'ses' || ui.view === 'sesSetup') && ui.online) {
     sesBirak();
@@ -412,8 +427,9 @@ function render()       {
   if (ui.view === 'game' && ui.game) {
     syncKyoForm();
     const g = ui.game;
-    html = g.mode === 'team' ? teamGameView(ui, g, now) : g.mode === 'tone' ? toneGameView(ui, g, now) : g.mode === 'meme' ? memeGameView(ui, g) : g.mode === 'emoji' ? emojiGameView(ui, g, now) : g.mode === 'acil' ? acilGameView(ui, g, now) : g.mode === 'tiyatro' ? tiyatroGameView(ui, g) : quickGameView(ui, g, now) + quickSheets(ui);
+    html = g.mode === 'team' ? teamGameView(ui, g, now) : g.mode === 'tone' ? toneGameView(ui, g, now) : g.mode === 'meme' ? memeGameView(ui, g) : g.mode === 'emoji' ? emojiGameView(ui, g, now) : g.mode === 'acil' ? acilGameView(ui, g, now) : g.mode === 'meslek' ? meslekGameView(ui, g) : g.mode === 'tiyatro' ? tiyatroGameView(ui, g) : quickGameView(ui, g, now) + quickSheets(ui);
     if (g.mode === 'emoji' && g.phase === 'turnIntro' && eCountAt) html += emojiCountdown(Math.max(1, 3 - Math.floor((Date.now() - eCountAt) / 1000)), (Date.now() - eCountAt) % 1000 < 250);
+    if (g.mode === 'meslek' && g.phase === 'card' && msCountAt) html += meslekCountdown(Math.max(1, 3 - Math.floor((Date.now() - msCountAt) / 1000)), (Date.now() - msCountAt) % 1000 < 250);
     if (g.mode === 'quick' && g.phase === 'prep' && qCountAt) html += countdownOverlay(Math.max(1, 3 - Math.floor((Date.now() - qCountAt) / 1000)), (Date.now() - qCountAt) % 1000 < 250);
   } else {
     const views                                              = {
@@ -428,6 +444,7 @@ function render()       {
       memeSetup: () => memeSetupView(ui),
       emojiSetup: () => emojiSetupView(ui),
       acilSetup: () => acilSetupView(ui),
+      meslekSetup: () => meslekSetupView(ui),
       tiyatroSetup: () => tiyatroSetupView(ui),
       surprizSetup: () => surprizSetupView(ui),
       rules: () => rulesView(),
@@ -466,6 +483,7 @@ function render()       {
   if (w && w.dataset.from !== w.dataset.to) {
     requestAnimationFrame(() => requestAnimationFrame(() => (w.style.transform = `rotate(${w.dataset.to}deg)`)));
   }
+  meslekBagla();
   tick();
   if (ui.view === 'ses') sesSonrasi();
 }
@@ -479,6 +497,7 @@ function screenKey()         {
   if (g.mode === 'meme') return `meme:${g.phase}:${g.turnIndex}:${g.turns.length}:${g.current?.item.id ?? ''}`;
   if (g.mode === 'emoji') return `emoji:${g.phase}:${g.turnIndex}`;
   if (g.mode === 'acil') return `acil:${g.phase}:${g.turnIndex}`;
+  if (g.mode === 'meslek') return `meslek:${g.phase}:${g.turnIndex}`;
   if (g.mode === 'tiyatro') return `tiyatro:${g.phase}:${g.sceneIndex}:${g.quatrain}:${g.voteStep}`;
   return `quick:${g.phase}:${g.scenarios.length}${px}`;
 }
@@ -498,7 +517,7 @@ function syncKyoForm()       {
 
 // ---------- oyun eylemleri ----------
 
-function afterChange(prev                                                                        , next                                                                 )       {
+function afterChange(prev                                                                                     , next                                                                              )       {
   const now = Date.now();
   if (next.mode === 'tone') {
     // Ton sayacı ve düzenleme kutusu her değişimde baştan.
@@ -595,6 +614,41 @@ function acil(a            )       {
   render();
 }
 
+/** Teleprompter: oyun `play` evresindeyse çizilen ekrana bağlanır (menü açıkken duraklı). Bitince 1 sn sonra puana geçer. */
+function meslekBagla()       {
+  const g = ui.game;
+  if (ui.view !== 'game' || !g || g.mode !== 'meslek' || g.phase !== 'play' || !g.current) return;
+  const c = MESLEK_BY_ID[g.current.cardId];
+  if (!c) return;
+  const key = `${g.turnIndex}:${g.current.cardId}`;
+  meslekAttach(root, {
+    key,
+    totalMs: meslekSureMs(c.metin, g.settings.hiz),
+    held: !!ui.sheet,
+    reduced: meslekHareketAzalt(),
+    onEnd: () => {
+      const cur = ui.game;
+      if (cur?.mode === 'meslek' && cur.phase === 'play' && `${cur.turnIndex}:${cur.current?.cardId}` === key) meslek({ type: 'finish', by: 'end' });
+    },
+  });
+}
+
+function meslek(a              )       {
+  if (!ui.game || ui.game.mode !== 'meslek') return;
+  const prev = ui.game;
+  let next = meslekReduce(prev, a);
+  if (next === prev) return;
+  // Okuma bitti (Bitti ya da metin sonu): basılı parmak yeni ekrandaki düğmeye basmasın.
+  if (prev.phase === 'play' && next.phase !== 'play') {
+    swallowClicksUntil = Date.now() + 700;
+    vibrate([200, 100, 200]);
+  }
+  next = meslekSkip(next); // "Gizli, sonda göster": sonuç ekranı atlanır
+  ui.game = next;
+  afterChange(prev, next);
+  render();
+}
+
 function tiyatro(a               )       {
   if (!ui.game || ui.game.mode !== 'tiyatro') return;
   const prev = ui.game;
@@ -637,7 +691,9 @@ function animateSpin(n        )       {
   }, SPIN_MS + 50);
 }
 
-function startGame(g                                                                 )       {
+function startGame(g                                                                              )       {
+  meslekReset();
+  msCountAt = 0;
   ui.game = g;
   ui.view = 'game';
   ui.sheet = null;
@@ -1000,6 +1056,59 @@ const handlers                                    = {
     saveDraft();
   },
   replayAcil: () => handlers.startAcil({}),
+  pickMeslek: () => handlers.go({ v: 'meslekSetup' }),
+  addMeslekName: () => {
+    if (ui.meslek.names.length >= MESLEK_MAX_PLAYERS) return;
+    ui.meslek.names.push('');
+    saveDraft();
+    render();
+    const ins = root.querySelectorAll                  ('input[data-in="msname"]');
+    ins[ins.length - 1]?.focus();
+  },
+  delMeslekName: (d) => {
+    if (ui.meslek.names.length <= 2) return;
+    ui.meslek.names.splice(Number(d.i), 1);
+    saveDraft();
+    render();
+  },
+  msset: (d) => {
+    const s = ui.meslek.settings;
+    if (d.k === 'hiz') s.hiz = d.v === 'yavas' || d.v === 'hizli' ? d.v : 'normal';
+    else if (d.k === 'rounds') s.rounds = Number(d.v);
+    else if (d.k === 'scores') s.scores = d.v === 'hidden' ? 'hidden' : 'open';
+    saveDraft();
+    render();
+  },
+  startMeslek: () => {
+    const setup              = { names: ui.meslek.names.map((n) => n.trim()).filter(Boolean), settings: { ...ui.meslek.settings } };
+    const err = validateMeslek(setup);
+    ui.error = err;
+    if (err) {
+      ui.view = 'meslekSetup';
+      return render();
+    }
+    startGame(createMeslekGame(setup, newSeed()));
+  },
+  replayMeslek: () => handlers.startMeslek({}),
+  /** Motor eylemi (süresiz): kartı aç, sonraki tur, oyunu bitir. Başla (sayım), dokunma ve Bitti ayrı işleyicilerde. */
+  meslek: (d) => {
+    const a = d.a          ;
+    if (a === 'endGame') ui.sheet = null;
+    ui.error = null;
+    if (a === 'nextTurn' || a === 'openCard') swallowClicksUntil = Date.now() + 350; // çift dokunuş sıradaki düğmeye basmasın
+    if (a === 'openCard' || a === 'nextTurn' || a === 'endGame') meslek({ type: a });
+  },
+  /** "Başla": 3-2-1 görsel sayım, sonra metin kayar (Emoji ile aynı kalıp). */
+  meslekStart: () => {
+    if (msCountAt) return;
+    msCountAt = Date.now();
+    vibrate(30);
+    render();
+  },
+  /** Ekrana dokunma: metni durdur / sürdür (yeniden çizim yok). */
+  meslekToggle: () => meslekToggle(root),
+  /** "Bitti": metin bitmeden erken bitirme. */
+  meslekBitti: () => meslek({ type: 'finish', by: 'early' }),
   pickTiyatro: () => handlers.go({ v: 'tiyatroSetup' }),
   addTiyatroName: () => {
     if (ui.tiyatro.names.length >= TIYATRO_MAX_PLAYERS) return;
@@ -1147,6 +1256,13 @@ const handlers                                    = {
       const sc = ui.qscores.slice(0, n);
       if (sc.length !== n || sc.some((x) => x == null)) return;
       acil({ type: 'voteAll', scores: sc             });
+      return;
+    }
+    if (g && g.mode === 'meslek' && g.phase === 'vote' && g.current) {
+      const n = g.current.voterIds.length;
+      const sc = ui.qscores.slice(0, n);
+      if (sc.length !== n || sc.some((x) => x == null)) return;
+      meslek({ type: 'voteAll', scores: sc             });
       return;
     }
     if (g && g.mode === 'tiyatro' && g.phase === 'vote') {
@@ -1360,6 +1476,12 @@ const handlers                                    = {
       if (g.phase === 'play') ui.sheet = 'pause';
       ui.game = acilSkip(g);
     }
+    if (g.mode === 'meslek') {
+      // Okuma baştan: normalizeMeslekGame `play`i karta çevirmiştir.
+      meslekReset();
+      msCountAt = 0;
+      ui.game = meslekSkip(g);
+    }
     if (g.mode === 'tiyatro') {
       ui.game = tiyatroSkip(g);
     }
@@ -1552,6 +1674,7 @@ const handlers                                    = {
     if (ui.game?.mode === 'emoji') emoji({ type: 'pause', now: Date.now() }); // süre dursun, kayıt duraklı kalsın
     if (ui.game?.mode === 'acil') acil({ type: 'pause', now: Date.now() });
     eCountAt = 0;
+    msCountAt = 0;
     ui.sheet = null;
     ui.view = 'menu';
     ui.game = null;
@@ -1739,6 +1862,7 @@ root.addEventListener('input', (e) => {
   else if (kind === 'mname') ui.meme.names[Number(el.dataset.i)] = el.value;
   else if (kind === 'ename') ui.emoji.names[Number(el.dataset.i)] = el.value;
   else if (kind === 'aname') ui.acil.names[Number(el.dataset.i)] = el.value;
+  else if (kind === 'msname') ui.meslek.names[Number(el.dataset.i)] = el.value;
   else if (kind === 'tyname') ui.tiyatro.names[Number(el.dataset.i)] = el.value;
   else if (kind === 'szsen') ui.surprizForm.sen = el.value;
   else if (kind === 'szkarsinda') ui.surprizForm.karsinda = el.value;
@@ -1913,6 +2037,21 @@ function tick()       {
   if (ui.view !== 'game' || !g) return;
   const now = Date.now();
   if (g.mode === 'meme' || g.mode === 'tiyatro') return; // süre yok
+  if (g.mode === 'meslek') {
+    if (g.phase === 'card' && msCountAt) {
+      // 3-2-1: sayım bitince metin kaymaya başlar.
+      const passed = now - msCountAt;
+      if (ui.sheet || document.hidden) {
+        msCountAt = 0; // sayım iptal; tam ekran katman DOM'da kalmasın
+        render();
+      } else if (passed >= Q_COUNT_MS) {
+        msCountAt = 0;
+        vibrate(30);
+        meslek({ type: 'start' });
+      } else setClock('ecount', String(3 - Math.floor(passed / 1000)));
+    }
+    return;
+  }
   if (g.mode === 'acil') {
     if (g.phase === 'play' && g.clock.pausedAt === null && !ui.sheet) {
       const left = acilRemainingMs(g, now);
@@ -2072,7 +2211,7 @@ onBackButton(() => {
   }
   // Gizli ekranda (oy, ilan) geri tuşu bir şey yapmaz; kimse başkasının ekranından çıkmasın.
   if (root.querySelector('.kind-secret')) return true;
-  if (g.mode === 'team' || g.mode === 'tone' || g.mode === 'meme' || g.mode === 'emoji' || g.mode === 'acil' || g.mode === 'tiyatro') handlers.pause({});
+  if (g.mode === 'team' || g.mode === 'tone' || g.mode === 'meme' || g.mode === 'emoji' || g.mode === 'acil' || g.mode === 'meslek' || g.mode === 'tiyatro') handlers.pause({});
   else handlers.askQuit({});
   return true;
 });
@@ -2106,6 +2245,15 @@ document.addEventListener('visibilitychange', () => {
       if (ui.game.phase === 'play' && ui.game.clock.pausedAt === null) {
         emoji({ type: 'pause', now: Date.now() });
         ui.sheet = 'pause';
+        render();
+      }
+    }
+    if (ui.game?.mode === 'meslek') {
+      if (msCountAt) {
+        msCountAt = 0; // 3-2-1 iptal; katman kalmasın
+        render();
+      } else if (ui.game.phase === 'play' && !ui.sheet) {
+        ui.sheet = 'pause'; // metin durur (menü açık = duraklı)
         render();
       }
     }
