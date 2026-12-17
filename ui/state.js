@@ -1,5 +1,5 @@
 // Arayüz durumu: kurulum taslakları, oyun, geçici seçimler. Oyun kuralları burada değil, engine/'da.
-                                                                                                                 
+                                                                                                                            
                                                    
                                                          
                                                    
@@ -7,18 +7,19 @@
                                                      
                                                    
                                                        
+                                                     
                                                          
                                                                    
-import { SURPRIZ_ACIKLAMA, SURPRIZ_BY_ID } from '../data/surpriz.js?v=ce8e3dc9';
-import { varsayilanSesKurulum } from '../ses/oyun.js?v=ce8e3dc9';
+import { SURPRIZ_ACIKLAMA, SURPRIZ_BY_ID } from '../data/surpriz.js?v=deff032e';
+import { varsayilanSesKurulum } from '../ses/oyun.js?v=deff032e';
                                                  
                                                                  
-import { CLASSIC } from '../data/classic.js?v=ce8e3dc9';
-import { QUICK } from '../data/quick.js?v=ce8e3dc9';
+import { CLASSIC } from '../data/classic.js?v=deff032e';
+import { QUICK } from '../data/quick.js?v=deff032e';
                                                   
                                           
 
-                                                                                                                                                                                                                                                                                               
+                                                                                                                                                                                                                                                                                                              
                                                                                                                                          
 
 /** Online oyunda bu telefonun durumu. `room` sunucudan gelen (süzülmüş) son durumdur. */
@@ -65,6 +66,7 @@ import { QUICK } from '../data/quick.js?v=ce8e3dc9';
                     
                   
                       
+                    
                         
                                                                      
                            
@@ -83,7 +85,7 @@ import { QUICK } from '../data/quick.js?v=ce8e3dc9';
                        
                                                                                                
                              
-                                                                                            
+                                                                                                        
                        
                                                                    
                           
@@ -168,6 +170,10 @@ export function defaultMeslekSetup()              {
   return { names: ['', ''], settings: { rounds: 2, hiz: 'normal' } };
 }
 
+export function defaultMimikSetup()             {
+  return { names: ['', '', ''], settings: { rounds: 2, hiz: 'normal' } };
+}
+
 export function defaultTiyatroSetup()               {
   return { names: ['', '', ''], settings: { scenes: 3 } };
 }
@@ -187,6 +193,7 @@ export function initialUI()     {
     emoji: defaultEmojiSetup(),
     acil: defaultAcilSetup(),
     meslek: defaultMeslekSetup(),
+    mimik: defaultMimikSetup(),
     tiyatro: defaultTiyatroSetup(),
     surprizForm: defaultSurprizForm(),
     sesKur: varsayilanSesKurulum(),

@@ -1,5 +1,5 @@
 // Ses dosyası çözme, çalma ve dalga formu tepeleri (tarayıcı/WebView; Node'da çağrılmaz).
-import { sesBaglami } from './kayit.js?v=ce8e3dc9';
+import { sesBaglami } from './kayit.js?v=deff032e';
 
                         
                             

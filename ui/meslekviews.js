@@ -1,9 +1,9 @@
 // Meslek Gibi Oku ekranları: kurulum, sıra, meslek kartı, teleprompter, hızlı puanlama, tur sonucu, final. Yalnız tek telefon.
                                                                  
                                      
-import { avatar, boundsBlock, boundsLine, doneStrip, esc, finalHero, fmt1, gen, loc, PERSON_COLORS, primary, qvHead, qvProgress, quickVoteRows, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper } from './common.js?v=ce8e3dc9';
-import { MESLEK_BY_ID } from '../data/meslek.js?v=ce8e3dc9';
-import { MESLEK_HIZLAR, MESLEK_HIZ_ETIKET, MESLEK_MAX_PLAYERS, MESLEK_MIN_PLAYERS, MESLEK_ROUNDS_MAX, meslekActorId, meslekPlayer, meslekSayfalar, meslekStandings, meslekSureMs, meslekTotalTurns, meslekTurnScore } from '../engine/meslek.js?v=ce8e3dc9';
+import { avatar, boundsBlock, boundsLine, doneStrip, esc, finalHero, fmt1, gen, loc, PERSON_COLORS, primary, qvHead, qvProgress, quickVoteRows, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper } from './common.js?v=deff032e';
+import { MESLEK_BY_ID } from '../data/meslek.js?v=deff032e';
+import { MESLEK_HIZLAR, MESLEK_HIZ_ETIKET, MESLEK_MAX_PLAYERS, MESLEK_MIN_PLAYERS, MESLEK_ROUNDS_MAX, meslekActorId, meslekPlayer, meslekSayfalar, meslekStandings, meslekSureMs, meslekTotalTurns, meslekTurnScore } from '../engine/meslek.js?v=deff032e';
 
 export const MESLEK_NAME = 'Meslek Gibi Oku';
 export const MESLEK_NOTE = 'Bir meslek kartı çıkar; metni o mesleğin tonuyla yüksek sesle oku, diğerleri puanlar';
@@ -69,7 +69,7 @@ function prevStrip(g            )         {
 }
 
 /** Teleprompter gövdesi: okuma bandı, kayan metin (sayfalara bölünmüş; hareket azaltmada tek sayfa görünür), süre çubuğu. */
-function prompterBody(c            )         {
+export function prompterBody(c                   )         {
   const sayfalar = meslekSayfalar(c.metin)
     .map((p) => `<span class="mp-pg">${esc(p)}</span>`)
     .join(' ');

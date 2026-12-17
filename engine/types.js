@@ -727,3 +727,54 @@
                      
                       
  
+
+// ---------- Ses Bende Mimik Sende ----------
+// Tek telefon. Her turda iki oyuncu eşleşir: SESÇİ telefonu tutup ekranda kayan metni yüksek sesle okur, MİMİKÇİ telefonu görmeden
+// grubun önünde dudak oynatıp canlandırır. Kalanlar ikilinin uyumuna 1-10 puan verir; puan iki oyuncuya da yazılır.
+
+                                                                                                   
+
+/** Veri kaydı: bir mimik kartı. */
+                            
+             
+                                                        
+                   
+                                       
+                
+                                                       
+                
+                                                                                 
+                
+ 
+
+                                
+                                                                        
+                 
+                 
+                             
+ 
+
+                            
+                
+                  
+                  
+                 
+                     
+                    
+                                  
+ 
+
+                            
+                
+             
+              
+                          
+                        
+                    
+                     
+                                                                     
+                 
+                 
+                    
+                      
+ 

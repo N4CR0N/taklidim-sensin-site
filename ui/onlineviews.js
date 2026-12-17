@@ -1,10 +1,10 @@
 // Online ekranlar: oda kur / katıl, lobi, bekleme ekranları ve oyun ekranlarının "bu telefon kim" bağlamı.
                                      
                                                   
-import { MAX_MEMBERS } from '../online/room.js?v=ce8e3dc9';
-import { avatar, changeField, esc, primary, screen, secondary, seg, TEAM_COLORS } from './common.js?v=ce8e3dc9';
-import { scoringOf, turnsPerPlayer, writingOf } from '../engine/rules.js?v=ce8e3dc9';
-import { TONE_ROUNDS_MAX } from '../engine/tone.js?v=ce8e3dc9';
+import { MAX_MEMBERS } from '../online/room.js?v=deff032e';
+import { avatar, changeField, esc, primary, screen, secondary, seg, TEAM_COLORS } from './common.js?v=deff032e';
+import { scoringOf, turnsPerPlayer, writingOf } from '../engine/rules.js?v=deff032e';
+import { TONE_ROUNDS_MAX } from '../engine/tone.js?v=deff032e';
                                           
 
 /** Oyun ekranlarının ihtiyaç duyduğu online bağlam. Tek telefonda null. */

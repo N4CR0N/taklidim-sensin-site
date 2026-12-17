@@ -2,7 +2,7 @@
 // (ui/kuralekrani.ts) ve menüdeki "Nasıl oynanır?" sayfası (ui/setupviews.ts rulesView).
 // Kural: mod başına en çok 5 madde, "sen" dili, ünlem ve emoji yok. `**...**` kalın yazılır (common.ts boldLine).
 
-                                                                                                                     
+                                                                                                                               
 
                              
                  
@@ -14,7 +14,7 @@
 export const KURAL_MAX_MADDE = 5;
 
 /** Menüdeki sıra (rulesView) ve geçerli mod anahtarları. */
-export const KURAL_SIRASI             = ['team', 'solo', 'tone', 'meme', 'emoji', 'ses', 'acil', 'meslek', 'tiyatro', 'quick'];
+export const KURAL_SIRASI             = ['team', 'solo', 'tone', 'meme', 'emoji', 'ses', 'acil', 'meslek', 'mimik', 'tiyatro', 'quick'];
 
 export const KURALLAR                               = {
   team: {
@@ -108,6 +108,17 @@ export const KURALLAR                               = {
       'Diğerleri 1-10 puan verir, en çok puan toplayan kazanır.',
     ],
     ornek: ['MESLEK: Hostes, Kalkış Anonsu.', 'NASIL OKUNUR: Sakin, tatlı ve güler yüzlü.', 'METİN: “Sayın yolcularımız, uçuşumuza hoş geldiniz…”'],
+  },
+  mimik: {
+    baslik: 'Ses Bende Mimik Sende',
+    maddeler: [
+      'Her turda iki oyuncu eşleşir: biri **mimikçi**, sıradaki oyuncu **sesçi** olur.',
+      'Mimikçi karakteri ve ipucunu okur, telefonu sesçiye verir ve telefona bakmadan grubun önüne geçer.',
+      'Sesçi **Başla**’ya basar, kayan metni karakterin sesiyle yüksek sesle okur.',
+      'Mimikçi sesi kendi ağzından çıkıyormuş gibi dudak oynatır ve canlandırır.',
+      'Diğerleri ikiliye 1-10 puan verir; puan iki oyuncuya da yazılır, en çok toplayan kazanır.',
+    ],
+    ornek: ['KARAKTER: Damat Adayı, Kız İsteme Konuşması.', 'MİMİKÇİ: Terli avuçlarla, kaynanaya iyi görünmeye çalış.', 'SESÇİ: “Sayın büyüklerim, ben sizin kızınızı çok seviyorum…”'],
   },
   tiyatro: {
     baslik: 'Tiyatro',
