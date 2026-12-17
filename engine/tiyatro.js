@@ -7,10 +7,10 @@
 // Sahneler bir oyunda tekrar etmez ve oyuncu sayısından fazla rolü olan sahne seçilmez. Roller oyun başında bütün sahneler için
 // dağıtılır: herkes eşit sayıda sahnede oynar (en çok bir fark), aynı sahnede bir oyuncu tek rol.
                                                                                                                                            
-import { shuffle } from './rng.js?v=deff032e';
-import { cleanText } from './kyo.js?v=deff032e';
-import { round1 } from './rules.js?v=deff032e';
-import { TIYATRO_SAHNELER } from '../data/tiyatro.js?v=deff032e';
+import { shuffle } from './rng.js?v=60c2ac83';
+import { cleanText } from './kyo.js?v=60c2ac83';
+import { round1 } from './rules.js?v=60c2ac83';
+import { TIYATRO_SAHNELER } from '../data/tiyatro.js?v=60c2ac83';
 
 export const TIYATRO_MIN_PLAYERS = 2;
 export const TIYATRO_MAX_PLAYERS = 12;

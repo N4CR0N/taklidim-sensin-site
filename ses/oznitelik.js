@@ -1,6 +1,6 @@
 // Ses doğruluğu: öznitelik çıkarma. Saf fonksiyonlar (DOM yok, Float32Array girer).
 // Hem orijinal ses hem oyuncunun taklidi AYNI `analiz` yolundan geçer.
-import { AYAR } from './ayar.js?v=deff032e';
+import { AYAR } from './ayar.js?v=60c2ac83';
 
 /** Çerçeve dizisi özeti; puan.ts yalnız bunu görür. */
                      

@@ -91,3 +91,56 @@ export const MESLEK_KARTLAR               = [
 ];
 
 export const MESLEK_BY_ID                             = Object.fromEntries(MESLEK_KARTLAR.map((k) => [k.id, k]));
+
+// Doğaçlama görevleri: 40 görev, 2026-12-17 Gemini ile yazıldı (her meslekle çalışır; testler sayıya bağlı değil).
+// Sınırlar (test/meslek.test.ts her görev için denetler): 2-9 kelime, nokta ile biter; ünlem, emoji ve köşeli parantez yok;
+// "gibi" ve "konuşarak" geçmez (ekran "<MESLEK> gibi konuşarak:" başlığını kendisi yazar); kimlikler benzersiz.
+                              
+             
+                
+ 
+
+export const MESLEK_GOREVLER                = [
+  { id: "g01", gorev: "Kendini tanıt." },
+  { id: "g02", gorev: "Yemeğini ikram et." },
+  { id: "g03", gorev: "Markette beğendiğin son ürüne indirim iste." },
+  { id: "g04", gorev: "Aylardır beklediğin güzel haberi arkadaşlarına coşkuyla müjdele." },
+  { id: "g05", gorev: "Dünyayı kurtarma planını bütün ayrıntılarıyla anlat." },
+  { id: "g06", gorev: "Gruptan birinin en takdir ettiğin yönünü öv." },
+  { id: "g07", gorev: "Akşam yemeğine çok geç kaldığın için özür dile." },
+  { id: "g08", gorev: "Habersiz gelen misafirleri güler yüzle evde ağırla." },
+  { id: "g09", gorev: "Acil yetişmen gereken yere hemen taksi çağır." },
+  { id: "g10", gorev: "Arkadaşının en sevdiği vazoyu kırdığını nazikçe söyle." },
+  { id: "g11", gorev: "Sihirli lambadan üç ilginç dilek iste." },
+  { id: "g12", gorev: "Gruptaki birine eğlenceli bir görev ver." },
+  { id: "g13", gorev: "Başka şehre taşınırken yakın dostlarına veda et." },
+  { id: "g14", gorev: "Dağınık odanı neden henüz toplamadığını ailene açıkla." },
+  { id: "g15", gorev: "Yanlış gelen kargoyu iade etmek için sebep say." },
+  { id: "g16", gorev: "Sınavı kötü geçen kardeşini güzel sözlerle teselli et." },
+  { id: "g17", gorev: "Zaman makinesi icat ettiğini arkadaşlarına kanıtla." },
+  { id: "g18", gorev: "Bu turda yüksek puanı neden hak ettiğini savun." },
+  { id: "g19", gorev: "Yeni tanıştığın komşuna mahalledeki güzel yerleri öner." },
+  { id: "g20", gorev: "Uyumak istemeyen küçük çocuğu masal anlatarak uyut." },
+  { id: "g21", gorev: "Kaybolan birine en yakın durağa nasıl gideceğini anlat." },
+  { id: "g22", gorev: "Yarışmaya ilk kez katılacak heyecanlı arkadaşını cesaretlendir." },
+  { id: "g23", gorev: "Bir sabah görünmez uyandığında neler yapacağını sırala." },
+  { id: "g24", gorev: "Gruptan birini gecenin yıldızı ilan et." },
+  { id: "g25", gorev: "Yıllar sonra karşılaştığın eski arkadaşına kendini hatırlat." },
+  { id: "g26", gorev: "Doğum günü pastasını kesip herkese pay dağıt." },
+  { id: "g27", gorev: "Kayıp kedinin rengini ve huylarını etraftakilere tarif et." },
+  { id: "g28", gorev: "Çocukluğunun en mutlu yaz gününü özlemle anlat." },
+  { id: "g29", gorev: "Uzaydan gelen meraklı konuklara çayı ve simidi sevdir." },
+  { id: "g30", gorev: "Gruba bu oyunun kurallarını en baştan öğret." },
+  { id: "g31", gorev: "Çekingen arkadaşını hafta sonu pikniğine gelmeye ikna et." },
+  { id: "g32", gorev: "Evde kaybolan televizyon kumandasını bulmak için herkesi yönlendir." },
+  { id: "g33", gorev: "Ay sonunu çıkarmak için arkadaşından borç para iste." },
+  { id: "g34", gorev: "Hayatında başardığın en ilginç şeyi gururla paylaş." },
+  { id: "g35", gorev: "Evdeki eşyaların geceleri canlanıp gezdiğine herkesi inandır." },
+  { id: "g36", gorev: "Bu akşamki oyun gecesinin açılışını neşeyle yap." },
+  { id: "g37", gorev: "Zor gününde yanında olan arkadaşına içtenlikle teşekkür et." },
+  { id: "g38", gorev: "Hafta sonu temizliğini evdekiler arasında paylaştır." },
+  { id: "g39", gorev: "Kullanmadığın telefon aboneliğini iptal ettirmek için ısrar et." },
+  { id: "g40", gorev: "Süper güç kazandığını büyük heyecanla gruba duyur." },
+];
+
+export const MESLEK_GOREV_BY_ID                              = Object.fromEntries(MESLEK_GOREVLER.map((g) => [g.id, g]));

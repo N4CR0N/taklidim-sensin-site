@@ -1168,3 +1168,37 @@ strong.line { font-weight: 900; color: var(--coral-ink); }
 .mp-view.mp-rm::before, .mp-view.mp-rm::after, .mp-view.mp-rm .mp-band { display: none; }
 .mp-view.mp-rm .mp-pg[hidden] { display: none; }
 .mp-view.mp-rm .mp-txt { font-size: 30px; }
+
+/* Meslek Gibi Oku: Doğaçlama (çark, görev kartı, süre sayacı). Çarkın kendisi klasik çarkın .wheel kuralları. */
+.ms-wheel .body { justify-content: center; gap: 18px; }
+.ms-sira { text-align: center; font-size: 20px; font-weight: 800; color: var(--ink); }
+.ms-sira b { color: var(--purple); font-weight: 900; }
+.ms-sonuc { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 68px; text-align: center; }
+.ms-sonuc b { font-size: clamp(28px, 9vw, 36px); line-height: 1.1; font-weight: 900; color: var(--purple); overflow-wrap: anywhere; }
+.ms-sonuc p { margin: 0; }
+/* Çark durunca çark küçülür, aynı ekranda meslek, görev ve ton okunur. */
+.ms-done .body { justify-content: flex-start; gap: 10px; padding-top: 14px; }
+.ms-done .wheel-wrap { width: min(34vw, 120px); }
+.ms-done .ms-sonuc { align-items: stretch; text-align: left; min-height: 0; }
+.ms-sonuc-kart { gap: 8px; padding: 14px 14px; }
+.ms-sonuc-kart .ms-doga { margin: 0; font-size: clamp(26px, 8vw, 32px); }
+.ms-sonuc-kart .ms-gibi { font-size: 17px; }
+.ms-sonuc-kart .ms-gorev { padding: 10px 14px; }
+.ms-sonuc-kart .ms-gorev p { font-size: 22px; }
+.ms-sonuc-kart .ms-ton { margin-top: 0; padding: 10px 14px; }
+.ms-sonuc-kart .ms-ton p { font-size: 17px; line-height: 1.3; }
+.ms-doga { font-size: clamp(30px, 9.4vw, 38px); }
+.ms-gibi { display: block; margin-top: 4px; font-size: 20px; font-weight: 800; color: var(--ink); }
+.ms-gorev { padding: 14px 16px; border-radius: 16px; background: var(--purple); color: #fff; }
+.ms-gorev .ms-lbl { color: #E6DDF5; }
+.ms-gorev p { margin: 4px 0 0; font-size: 26px; line-height: 1.2; font-weight: 900; }
+.dg-view { display: flex; align-items: center; justify-content: center; }
+.dg-view::before, .dg-view::after { display: none; }
+.dg-in { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 20px; text-align: center; }
+.dg-meslek { margin: 0; font-size: clamp(26px, 8vw, 32px); line-height: 1.1; font-weight: 900; color: #fff; overflow-wrap: anywhere; }
+.dg-meslek span { display: block; margin-top: 2px; font-size: 18px; font-weight: 800; color: #E6DDF5; }
+.dg-gorev { margin: 4px 0 0; font-size: clamp(26px, 8vw, 32px); line-height: 1.2; font-weight: 900; color: var(--yellow); }
+.dg-sn { margin-top: 10px; font-size: clamp(96px, 30vw, 132px); line-height: 1; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; }
+.dg-snl { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #E6DDF5; }
+.dg-view.mp-paused .dg-sn { opacity: .6; }
+.dg-view.dg-bitti .dg-sn { color: var(--yellow); }

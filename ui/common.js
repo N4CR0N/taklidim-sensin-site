@@ -1,5 +1,5 @@
 // Ortak arayüz yardımcıları: kaçış, sayı biçimi, ekran iskeleti, çark, sayaç halkası, kürsü, Sınır Listesi.
-import { BOUNDARIES, BOUNDARY_ASK } from '../data/boundaries.js?v=deff032e';
+import { BOUNDARIES, BOUNDARY_ASK } from '../data/boundaries.js?v=60c2ac83';
 
 export const esc = (s         )         =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]          );
@@ -272,8 +272,49 @@ export function wheelAngleFor(n        , from        )         {
   return base + 360 * 5 + (360 - center);
 }
 
-/** `subs` = false: başlangıç çarkı ve menü (yalnız rakam; Joker/Zor Rol orada anlamsız). */
-export function wheel(from        , to        , subs = true)         {
+/** Dilim etiketi en çok iki satır: kelime sınırından, en uzun satır en kısa olacak biçimde bölünür. */
+export function wheelLines(label        )           {
+  const w = String(label ?? '').split(/\s+/).filter(Boolean);
+  let best = [w.join(' ')];
+  for (let i = 1; i < w.length; i++) {
+    const cand = [w.slice(0, i).join(' '), w.slice(i).join(' ')];
+    if (Math.max(...cand.map((x) => x.length)) < Math.max(...best.map((x) => x.length))) best = cand;
+  }
+  return best;
+}
+
+/** Etiketli dilim (Doğaçlama çarkı): yazı merkezden dışa, merkez yarısı okunur kalsın diye sol yarıda ters yönde. */
+function wheelLabel(i        , label        , color        )         {
+  const lines = wheelLines(label);
+  const maxLen = Math.max(...lines.map((x) => x.length), 1);
+  // İki satır dilimin dar ucunda (göbeğe yakın) komşu dilime taşar: iki satırlı yazı biraz dışarıdan başlar.
+  const r0 = lines.length === 1 ? 26 : 32;
+  const room = 97 - r0; // yazının merkezden dışa kullanabileceği uzunluk (çark yarıçapı 100)
+  const fs = Math.min(11, Math.max(8.4, room / (0.66 * maxLen)));
+  const theta = i * 45 + 22.5;
+  const rad = (theta * Math.PI) / 180;
+  const left = theta > 180;
+  const phi = left ? theta + 90 : theta - 90;
+  const pr = (phi * Math.PI) / 180;
+  const up                   = [Math.sin(pr), -Math.cos(pr)];
+  const fill = color === '#3B1F6E' || color === '#7B4BC9' ? '#fff' : '#23123F';
+  return lines
+    .map((ln, k) => {
+      const u = (lines.length === 1 ? 0 : k === 0 ? 0.56 : -0.56) * fs;
+      // En küçük yazı boyuna rağmen sığmayan uzun tek kelime (Resepsiyonisti gibi) harfleri sıkıştırılarak dilime sığdırılır.
+      const sigdir = 0.66 * fs * ln.length > room ? ` textLength="${room.toFixed(1)}" lengthAdjust="spacingAndGlyphs"` : '';
+      const x = 110 + r0 * Math.sin(rad) + u * up[0];
+      const y = 110 - r0 * Math.cos(rad) + u * up[1];
+      return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${fill}" font-size="${fs.toFixed(1)}" font-weight="900" text-anchor="${left ? 'end' : 'start'}" dominant-baseline="central"${sigdir} transform="rotate(${phi.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})">${esc(ln)}</text>`;
+    })
+    .join('');
+}
+
+/**
+ * `subs` = false: başlangıç çarkı ve menü (yalnız rakam; Joker/Zor Rol orada anlamsız).
+ * `labels` (8 kısa yazı): rakam yerine bu yazılar dilimlere yazılır (Meslek Doğaçlama çarkı); görünüm ve dönüş aynı.
+ */
+export function wheel(from        , to        , subs = true, labels           )         {
   const r = 100;
   const parts           = [];
   for (let i = 0; i < 8; i++) {
@@ -292,6 +333,10 @@ export function wheel(from        , to        , subs = true)         {
     const rot = i * 45 + 22.5;
     // Koyu dilimde (mor) beyaz, açık dilimlerde koyu yazı.
     const textColor = SLICE_COLORS[i] === '#3B1F6E' || SLICE_COLORS[i] === '#7B4BC9' ? '#fff' : '#23123F';
+    if (labels) {
+      parts.push(`<path d="M110 110 L${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z" fill="${SLICE_COLORS[i]}" stroke="#FFF8EC" stroke-width="2"/>` + wheelLabel(i, labels[i] ?? '', SLICE_COLORS[i]));
+      continue;
+    }
     parts.push(
       `<path d="M110 110 L${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z" fill="${SLICE_COLORS[i]}" stroke="#FFF8EC" stroke-width="2"/>` +
         `<text x="${lx}" y="${ly}" fill="${textColor}" font-size="22" font-weight="900" text-anchor="middle" dominant-baseline="middle" transform="rotate(${rot} ${lx} ${ly})">${i + 1}</text>` +

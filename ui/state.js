@@ -10,12 +10,12 @@
                                                      
                                                          
                                                                    
-import { SURPRIZ_ACIKLAMA, SURPRIZ_BY_ID } from '../data/surpriz.js?v=deff032e';
-import { varsayilanSesKurulum } from '../ses/oyun.js?v=deff032e';
+import { SURPRIZ_ACIKLAMA, SURPRIZ_BY_ID } from '../data/surpriz.js?v=60c2ac83';
+import { varsayilanSesKurulum } from '../ses/oyun.js?v=60c2ac83';
                                                  
                                                                  
-import { CLASSIC } from '../data/classic.js?v=deff032e';
-import { QUICK } from '../data/quick.js?v=deff032e';
+import { CLASSIC } from '../data/classic.js?v=60c2ac83';
+import { QUICK } from '../data/quick.js?v=60c2ac83';
                                                   
                                           
 
@@ -104,6 +104,8 @@ import { QUICK } from '../data/quick.js?v=deff032e';
                     
                   
                     
+                                                                                                                           
+                  
                  
                   
                      
@@ -218,6 +220,7 @@ export function initialUI()     {
     guess: null,
     sheet: null,
     wheelFrom: 0,
+    msWheel: '',
     wheelTo: 0,
     spinUntil: 0,
     prepAt: 0,

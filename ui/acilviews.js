@@ -1,10 +1,10 @@
 // Acil Durum ekranları: kurulum, sıra, kart, sahne (süre), hızlı puanlama, tur sonucu, final. Yalnız tek telefon.
                                                                       
                                      
-import { avatar, boundsBlock, boundsLine, doneStrip, esc, finalHero, fmt1, gen, loc, PERSON_COLORS, primary, qvHead, qvProgress, quickVoteRows, ring, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper } from './common.js?v=deff032e';
-import { ACIL_BY_ID } from '../data/acil.js?v=deff032e';
-import { surprizGiris, surprizRevealView } from './surprizviews.js?v=deff032e';
-import { acilShownCard, ACIL_MAX_PLAYERS, ACIL_MIN_PLAYERS, ACIL_ROUNDS_MAX, ACIL_SEC, acilActorId, acilCardSec, acilPlayer, acilRemainingMs, acilStandings, acilTotalTurns, acilTurnScore } from '../engine/acil.js?v=deff032e';
+import { avatar, boundsBlock, boundsLine, doneStrip, esc, finalHero, fmt1, gen, loc, PERSON_COLORS, primary, qvHead, qvProgress, quickVoteRows, ring, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper } from './common.js?v=60c2ac83';
+import { ACIL_BY_ID } from '../data/acil.js?v=60c2ac83';
+import { surprizGiris, surprizRevealView } from './surprizviews.js?v=60c2ac83';
+import { acilShownCard, ACIL_MAX_PLAYERS, ACIL_MIN_PLAYERS, ACIL_ROUNDS_MAX, ACIL_SEC, acilActorId, acilCardSec, acilPlayer, acilRemainingMs, acilStandings, acilTotalTurns, acilTurnScore } from '../engine/acil.js?v=60c2ac83';
 
 export const ACIL_NAME = 'Acil Durum';
 export const ACIL_NOTE = 'Kartta kim olduğun, kime konuştuğun ve amacın yazar; rolü anında oyna, diğerleri puanlar';

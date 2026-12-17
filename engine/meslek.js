@@ -5,11 +5,18 @@
 // vote (diğer herkes 1-10) -> turnResult ("Gizli, sonda göster"de atlanır) -> ... -> final.
 // Kartlar bir oyunda tekrar etmez: deste karıştırılır; kurulum doğrulaması kart yetmezse oyunu başlatmaz.
 // Kayıttan açılışta `play` evresi karta döner (okuma baştan); kayma konumu kayda girmez.
-                                                                                                                                   
-import { shuffle } from './rng.js?v=deff032e';
-import { cleanText } from './kyo.js?v=deff032e';
-import { round1 } from './rules.js?v=deff032e';
-import { MESLEK_KARTLAR } from '../data/meslek.js?v=deff032e';
+//
+// Doğaçlama türü (settings.tur === 'dogaclama'; eski kayıtta alan yok = 'oku'): tur doğrudan wheel evresinde açılır (sıra
+// ekranı yok; meslek ve görev tur açılırken çekilir, çark yalnız gösterir; çark durunca aynı ekranda meslek + görev + ton
+// çıkar) -> "Başla" wheel'den play'e (süre sayacı, hazır metin yok) -> vote -> ... Tur başına iki dokunuş: Çarkı çevir, Başla.
+// Meslek ve görev ayrı desteden çekilir, oyunda tekrar etmez (kurulum doğrulaması deste yetmezse oyunu başlatmaz).
+// Eski kayıtta kalan turnIntro ve card evreleri yüklenirken wheel'e düşer (çark yeniden çevrilir; sonuç aynıdır).
+                                                                                                                                              
+import { shuffle } from './rng.js?v=60c2ac83';
+import { cleanText } from './kyo.js?v=60c2ac83';
+import { round1 } from './rules.js?v=60c2ac83';
+import { MESLEK_GOREVLER, MESLEK_KARTLAR } from '../data/meslek.js?v=60c2ac83';
+                                                     
 
 export const MESLEK_MIN_PLAYERS = 2;
 export const MESLEK_MAX_PLAYERS = 12;
@@ -20,6 +27,18 @@ export const MESLEK_KELIME_SN = 2.4;
 export const MESLEK_HIZLAR              = ['yavas', 'normal', 'hizli'];
 export const MESLEK_HIZ_CARPAN                            = { yavas: 0.8, normal: 1, hizli: 1.25 };
 export const MESLEK_HIZ_ETIKET                            = { yavas: 'Yavaş', normal: 'Normal', hizli: 'Hızlı' };
+/** Oyun türleri; ilki varsayılan (eski kayıtta alan yok). */
+export const MESLEK_TURLER              = ['oku', 'dogaclama'];
+export const MESLEK_TUR_ETIKET                            = { oku: 'Metni oku', dogaclama: 'Doğaçlama' };
+/** Doğaçlama konuşma süreleri (sn) ve varsayılan. */
+export const MESLEK_SURELER = [20, 30, 45];
+export const MESLEK_SURE_VARSAYILAN = 30;
+/** Çarkın dilim sayısı (klasik çarkla aynı). */
+export const MESLEK_DILIM = 8;
+export const meslekDoga = (s                                        )          => s?.tur === 'dogaclama';
+const cleanSure = (v         )         => (MESLEK_SURELER.includes(Number(v)) ? Number(v) : MESLEK_SURE_VARSAYILAN);
+/** Doğaçlama konuşma süresi (sn); geçersiz ya da eksik süre 30 sayılır. */
+export const meslekSureSn = (s                   )         => cleanSure(s.sure);
 /** Metin bittikten sonra puan ekranına geçmeden önce beklenen süre (ms). */
 export const MESLEK_SON_BEKLEME_MS = 1000;
 /** Hareket azaltma: sayfa başına en çok kelime. */
@@ -64,16 +83,21 @@ export const meslekSayfaNo = (ilerleme        , sayfaSayisi        )         => 
 /** Seçili destedeki kartlar (hepsi). */
 export const meslekPoolOf = (cards               = MESLEK_KARTLAR)               => cards.slice();
 
-export function validateMeslek(s             , cards               = MESLEK_KARTLAR)                {
+export function validateMeslek(s             , cards               = MESLEK_KARTLAR, gorevler                = MESLEK_GOREVLER)                {
   const names = s.names.map((n) => String(n ?? '').trim()).filter(Boolean);
   if (names.length < MESLEK_MIN_PLAYERS) return 'En az 2 oyuncu gerekir.';
   if (names.length > MESLEK_MAX_PLAYERS) return `En fazla ${MESLEK_MAX_PLAYERS} oyuncu.`;
   if (new Set(names.map((n) => n.toLocaleLowerCase('tr'))).size !== names.length) return 'İki oyuncunun adı aynı olamaz.';
   const st = s.settings;
   if (!MESLEK_HIZLAR.includes(st.hiz)) return 'Okuma hızı geçersiz.';
+  if (st.tur !== undefined && !MESLEK_TURLER.includes(st.tur)) return 'Oyun türü geçersiz.';
+  const doga = meslekDoga(st);
+  if (doga && st.sure !== undefined && !MESLEK_SURELER.includes(st.sure)) return 'Süre geçersiz.';
   if (!Number.isInteger(st.rounds) || st.rounds < 1 || st.rounds > MESLEK_ROUNDS_MAX) return `Tur sayısı 1-${MESLEK_ROUNDS_MAX} arası olmalı.`;
   const need = names.length * st.rounds;
   const have = meslekPoolOf(cards).length;
+  // Doğaçlama: her tur bir meslek ve bir görev çeker, ikisi de tekrar etmez; küçük olan deste bağlayıcıdır.
+  if (doga && need > Math.min(have, gorevler.length)) return `Destede ${have} meslek ve ${gorevler.length} görev var, ${need} tur gerekiyor. Tur ya da oyuncu sayısını azalt.`;
   if (need > have) return `Destede ${have} kart var, ${need} gerekiyor. Tur ya da oyuncu sayısını azalt.`;
   return null;
 }
@@ -93,23 +117,29 @@ export function cleanMeslekSetup(raw         )                     {
     settings: {
       rounds: asInt(e.settings.rounds, 1, MESLEK_ROUNDS_MAX, 2),
       hiz: cleanHiz(e.settings.hiz),
+      // Eski taslakta tür yok: Metni oku. Süre, tür Metni oku'ya dönse de taslakta kalır (geri dönünce korunur).
+      ...(e.settings.tur === 'dogaclama' ? { tur: 'dogaclama'          } : {}),
+      ...(e.settings.sure !== undefined ? { sure: cleanSure(e.settings.sure) } : {}),
       ...(e.settings.scores === 'hidden' ? { scores: 'hidden'          } : {}),
     },
   };
 }
 
-export function createMeslekGame(setup             , seed        , cards               = MESLEK_KARTLAR)             {
+export function createMeslekGame(setup             , seed        , cards               = MESLEK_KARTLAR, gorevler                = MESLEK_GOREVLER)             {
   const players               = setup.names
     .map((n) => cleanText(n, 16))
     .filter(Boolean)
     .map((name, i) => ({ id: `p${i}`, name }));
   const pool = meslekPoolOf(cards).map((c) => c.id);
   const [deck, rng] = shuffle(pool, seed);
-  return {
+  const settings                 = { ...setup.settings };
+  delete settings.tur;
+  delete settings.sure;
+  const base             = {
     mode: 'meslek',
     version: 1,
     rng,
-    settings: { ...setup.settings },
+    settings,
     players,
     turnIndex: 0,
     turns: [],
@@ -119,18 +149,26 @@ export function createMeslekGame(setup             , seed        , cards        
     phase: 'turnIntro',
     endedEarly: false,
   };
+  if (!meslekDoga(setup.settings)) return base;
+  // Doğaçlama: ayrı görev destesi; tür ve süre kayda girer.
+  const gorevPool = gorevler.map((x) => x.id);
+  const [gorevDeck, rng2] = shuffle(gorevPool, rng);
+  return meslekCark({ ...base, rng: rng2, settings: { ...settings, tur: 'dogaclama', sure: cleanSure(setup.settings.sure) }, gorevDeck, gorevPool });
 }
 
-const PHASES                = ['turnIntro', 'card', 'play', 'vote', 'turnResult', 'final'];
+const PHASES                = ['turnIntro', 'wheel', 'card', 'play', 'vote', 'turnResult', 'final'];
 
 /**
  * Kayıttan okunan oyunu güvenli şekle getirir. Bozuksa null.
  * Bilinmeyen deste kimlikleri atılır; `play` evresi karta döner (okuma baştan başlar); eksik `hiz` normal olur.
  */
-export function normalizeMeslekGame(g            , cards               = MESLEK_KARTLAR)                    {
+export function normalizeMeslekGame(g            , cards               = MESLEK_KARTLAR, gorevler                = MESLEK_GOREVLER)                    {
   if (!g || g.mode !== 'meslek' || g.version !== 1 || !Array.isArray(g.players) || !g.players.length || !Array.isArray(g.turns)) return null;
   if (!PHASES.includes(g.phase)) return null;
+  const doga = meslekDoga(g.settings);
+  if (g.phase === 'wheel' && !doga) return null; // çark evresi yalnız Doğaçlama'da var
   const known = new Set(cards.map((c) => c.id));
+  const knownGorev = new Set(gorevler.map((x) => x.id));
   const players               = [];
   for (const p of g.players) {
     const name = cleanText(p?.name, 16);
@@ -139,7 +177,7 @@ export function normalizeMeslekGame(g            , cards               = MESLEK_
   }
   if (new Set(players.map((p) => p.id)).size !== players.length) return null;
   const ids = new Set(players.map((p) => p.id));
-  const fixTurn = (t            )                    => {
+  const fixTurn = (t            , siradaki = false)                    => {
     if (!t || !ids.has(t.actorId) || typeof t.cardId !== 'string' || !known.has(t.cardId) || !Array.isArray(t.votes) || !Array.isArray(t.voterIds)) return null;
     if (!t.voterIds.every((v) => ids.has(v))) return null;
     const votes             = [];
@@ -148,13 +186,29 @@ export function normalizeMeslekGame(g            , cards               = MESLEK_
       if (!v || !ids.has(v.voterId) || !(sc >= 1 && sc <= 10)) return null;
       votes.push({ voterId: v.voterId, score: sc });
     }
-    return { index: asInt(t.index, 0, 10_000, 0), actorId: t.actorId, cardId: t.cardId, voterIds: t.voterIds.slice(), votes, endedBy: t.endedBy === 'early' || t.endedBy === 'end' ? t.endedBy : null };
+    const out             = { index: asInt(t.index, 0, 10_000, 0), actorId: t.actorId, cardId: t.cardId, voterIds: t.voterIds.slice(), votes, endedBy: t.endedBy === 'early' || t.endedBy === 'end' ? t.endedBy : null };
+    if (!doga) return out; // Metni oku: Doğaçlama alanları kayıtta olsa da atılır
+    // Doğaçlama: oynanan turda görev bilinmiyorsa kayıt kabul edilir (görev yalnız ekranda gerekir); sıradaki turda bozuktur.
+    // Çark dilimleri bozuksa sonuçtan yeniden kurulur.
+    if (typeof t.gorevId === 'string' && knownGorev.has(t.gorevId)) out.gorevId = t.gorevId;
+    else if (siradaki) return null;
+    const dil = Array.isArray(t.dilimler) ? t.dilimler.map(String) : [];
+    const sonuc = Math.round(Number(t.sonuc));
+    if (dil.length === MESLEK_DILIM && dil.every((id) => known.has(id)) && Number.isInteger(sonuc) && dil[sonuc] === t.cardId) {
+      out.dilimler = dil;
+      out.sonuc = sonuc;
+    } else {
+      out.dilimler = [t.cardId, ...Array.from({ length: MESLEK_DILIM - 1 }, (_, i) => cards[i % cards.length].id)];
+      out.sonuc = 0;
+    }
+    return out;
   };
-  const turns = g.turns.map(fixTurn);
+  const turns = g.turns.map((t) => fixTurn(t));
   if (turns.some((t) => !t)) return null;
   const settings                 = {
     rounds: asInt(g.settings?.rounds, 1, MESLEK_ROUNDS_MAX, 2),
     hiz: cleanHiz(g.settings?.hiz),
+    ...(doga ? { tur: 'dogaclama'         , sure: cleanSure(g.settings?.sure) } : {}),
     ...(g.settings?.scores === 'hidden' ? { scores: 'hidden'          } : {}),
   };
   let pool = (Array.isArray(g.pool) ? g.pool : []).map(String).filter((id) => known.has(id));
@@ -174,12 +228,22 @@ export function normalizeMeslekGame(g            , cards               = MESLEK_
     phase: g.phase,
     endedEarly: g.endedEarly === true,
   };
-  if (g.phase === 'card' || g.phase === 'play' || g.phase === 'vote') {
-    const cur = fixTurn(g.current              );
+  if (doga) {
+    let gorevPool = (Array.isArray(g.gorevPool) ? g.gorevPool : []).map(String).filter((id) => knownGorev.has(id));
+    if (!gorevPool.length) gorevPool = gorevler.map((x) => x.id);
+    base.gorevPool = gorevPool;
+    base.gorevDeck = (Array.isArray(g.gorevDeck) ? g.gorevDeck : []).map(String).filter((id) => gorevPool.includes(id));
+  }
+  if (g.phase === 'wheel' || g.phase === 'card' || g.phase === 'play' || g.phase === 'vote') {
+    const cur = fixTurn(g.current              , true);
     if (!cur) return null;
-    return { ...base, current: g.phase === 'vote' ? cur : { ...cur, endedBy: null }, phase: g.phase === 'play' ? 'card' : g.phase };
+    // Doğaçlamada card ve play evreleri yok: oynanan tur çarka döner (okuma/süre baştan). Metni oku'da play karta döner.
+    const phase = doga && g.phase !== 'vote' ? 'wheel' : g.phase === 'play' ? 'card' : g.phase;
+    return { ...base, current: g.phase === 'vote' ? cur : { ...cur, endedBy: null }, phase };
   }
   if (g.phase === 'turnResult' && !turns.length) return null;
+  // Doğaçlamada sıra ekranı yok: eski kayıttaki turnIntro doğrudan çarka açılır (deste yoksa turnIntro kalır, "Çarkı getir" yeniden dener).
+  if (doga && g.phase === 'turnIntro' && base.turnIndex < meslekTotalTurns(base)) return meslekCark(base);
   return base;
 }
 
@@ -187,8 +251,8 @@ export function normalizeMeslekGame(g            , cards               = MESLEK_
 export const meslekCardOf = (id                    , cards               = MESLEK_KARTLAR)                         => cards.find((c) => c.id === id);
 
                           
-                                                                     
-                                                                  
+                                                                                                                                                
+                                                                                                                                  
                                                                              
                                                                                            
                         
@@ -212,17 +276,39 @@ export function meslekVoters(g            , actorId        )           {
   return out;
 }
 
+/**
+ * Doğaçlama turu açılışı: meslek ve görev ayrı destelerden çekilir, çarkın 8 dilimi kurulur (sonuç + 7 başka meslek, karışık).
+ * Deste biterse havuzdan yeniden karıştırılır (kurulum doğrulaması normalde buna izin vermez; bozuk kayıtta oyun kilitlenmesin).
+ */
+function meslekCark(g            )             {
+  let rng = g.rng;
+  let deck = g.deck;
+  let gorevDeck = g.gorevDeck ?? [];
+  if (!deck.length) [deck, rng] = shuffle(g.pool, rng);
+  if (!gorevDeck.length) [gorevDeck, rng] = shuffle(g.gorevPool ?? [], rng);
+  if (!deck.length || !gorevDeck.length) return g;
+  const [cardId, ...rest] = deck;
+  const [gorevId, ...gorevRest] = gorevDeck;
+  const [others, rng2] = shuffle(g.pool.filter((id) => id !== cardId), rng);
+  const dilim = [cardId, ...others.slice(0, MESLEK_DILIM - 1)];
+  for (let i = 0; dilim.length < MESLEK_DILIM; i++) dilim.push(g.pool[i % g.pool.length]); // havuz 8'den küçükse dilimler tekrar eder
+  const [dilimler, rng3] = shuffle(dilim, rng2);
+  const turn             = { index: g.turnIndex, actorId: meslekActorId(g), cardId, voterIds: [], votes: [], endedBy: null, gorevId, dilimler, sonuc: dilimler.indexOf(cardId) };
+  return { ...g, rng: rng3, deck: rest, gorevDeck: gorevRest, current: turn, phase: 'wheel' };
+}
+
 export function meslekReduce(g            , a              )             {
   const cur = g.current;
   switch (a.type) {
     case 'openCard': {
+      if (g.phase === 'turnIntro' && meslekDoga(g.settings)) return meslekCark(g);
       if (g.phase !== 'turnIntro' || !g.deck.length) return g;
       const [first, ...rest] = g.deck;
       const turn             = { index: g.turnIndex, actorId: meslekActorId(g), cardId: first, voterIds: [], votes: [], endedBy: null };
       return { ...g, deck: rest, current: turn, phase: 'card' };
     }
     case 'start':
-      if (g.phase !== 'card' || !cur) return g;
+      if (!cur || (g.phase !== 'card' && !(g.phase === 'wheel' && meslekDoga(g.settings)))) return g;
       return { ...g, phase: 'play' };
     case 'finish':
       if (g.phase !== 'play' || !cur) return g;
@@ -238,6 +324,10 @@ export function meslekReduce(g            , a              )             {
     case 'nextTurn':
       if (g.phase !== 'turnResult') return g;
       if (g.turnIndex >= meslekTotalTurns(g)) return { ...g, current: null, phase: 'final' };
+      if (meslekDoga(g.settings)) {
+        const acik = meslekCark({ ...g, current: null });
+        if (acik.phase === 'wheel') return acik; // sıra ekranı yok: tur doğrudan çarkta açılır
+      }
       return { ...g, current: null, phase: 'turnIntro' };
     case 'endGame':
       // Yarım kalan tur oynanmamış sayılır; bitmiş turlar korunur.
