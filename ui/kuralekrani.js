@@ -1,6 +1,6 @@
 // Mod ilk açılışında kısa "Nasıl oynanır" ekranı. Saf mantık + HTML; depolama ve görünüm adı dışarıdan gelir (test edilebilir).
-import { boldLine, esc, primary, screen } from './common.js?v=a854c24b';
-import { KURALLAR,               } from '../data/kurallar.js?v=a854c24b';
+import { boldLine, esc, primary, screen } from './common.js?v=e8c6bcf0';
+import { KURALLAR,               } from '../data/kurallar.js?v=e8c6bcf0';
 
 export const KURAL_ANAHTAR_ONEK = 'ts-kural-';
 
@@ -23,6 +23,7 @@ const GIRIS_EKRANI                           = {
   meslekSetup: 'meslek',
   mimikSetup: 'mimik',
   tiyatroSetup: 'tiyatro',
+  akimSetup: 'akim',
 };
 
 /** "Kurallar" bağlantısı olan kurulum ekranları: girişler + Sürpriz kurulumu (Acil Durum'un parçası). */

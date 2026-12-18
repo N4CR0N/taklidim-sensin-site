@@ -1,21 +1,21 @@
 // Takımlı oyun ekranları (s.30-33).
                                                          
                                      
-import { cardOfTurn, roleLine, roleOf, roleTag } from './cards.js?v=a854c24b';
-import { kyoUnfairRow, kyoWriteView } from './kyoviews.js?v=a854c24b';
+import { cardOfTurn, roleLine, roleOf, roleTag } from './cards.js?v=e8c6bcf0';
+import { kyoUnfairRow, kyoWriteView } from './kyoviews.js?v=e8c6bcf0';
 import {
   acc, avatar, boundsBlock, dat, doneStrip, esc, finalHero, fmt1, gen, holdButton, LEVEL_LABEL, lockIcon, PERSON_COLORS, primary, ring, scoreBars, scoresHidden, screen, secondary,
   TEAM_COLORS, upper, wheel,
-} from './common.js?v=a854c24b';
+} from './common.js?v=e8c6bcf0';
                                              
-import { player, totalTurns, upcoming } from '../engine/team.js?v=a854c24b';
-import { CRITERIA, criteriaAverages, formatOf, scoreMax, scoringOf } from '../engine/rules.js?v=a854c24b';
-import { PREP_SEC, PREP_UNTIMED_SEC, sceneTimingFor } from '../engine/timing.js?v=a854c24b';
+import { player, totalTurns, upcoming } from '../engine/team.js?v=e8c6bcf0';
+import { CRITERIA, criteriaAverages, formatOf, scoreMax, scoringOf } from '../engine/rules.js?v=e8c6bcf0';
+import { PREP_SEC, PREP_UNTIMED_SEC, sceneTimingFor } from '../engine/timing.js?v=e8c6bcf0';
                                                   
-import { ctxOf, netBanner, waitScreen } from './onlineviews.js?v=a854c24b';
+import { ctxOf, netBanner, waitScreen } from './onlineviews.js?v=e8c6bcf0';
 import {
   compareStanding, imitationBonus, imitationSuccess, playerTotal, standings, teamScore, teamSizesUnequal, tiedLeaders, titles, turnScore, turnTotal,
-} from '../engine/rules.js?v=a854c24b';
+} from '../engine/rules.js?v=e8c6bcf0';
 
 const nm = (g          , id        )         => player(g, id).name;
 const teamIdx = (g          , teamId        )         => g.teams.findIndex((t) => t.id === teamId);

@@ -1,5 +1,5 @@
 // Arayüz durumu: kurulum taslakları, oyun, geçici seçimler. Oyun kuralları burada değil, engine/'da.
-                                                                                                                            
+                                                                                                                                      
                                                    
                                                          
                                                    
@@ -7,19 +7,20 @@
                                                      
                                                    
                                                        
+                                                   
                                                      
                                                          
                                                                    
-import { SURPRIZ_ACIKLAMA, SURPRIZ_BY_ID } from '../data/surpriz.js?v=a854c24b';
-import { varsayilanSesKurulum } from '../ses/oyun.js?v=a854c24b';
+import { SURPRIZ_ACIKLAMA, SURPRIZ_BY_ID } from '../data/surpriz.js?v=e8c6bcf0';
+import { varsayilanSesKurulum } from '../ses/oyun.js?v=e8c6bcf0';
                                                  
                                                                  
-import { CLASSIC } from '../data/classic.js?v=a854c24b';
-import { QUICK } from '../data/quick.js?v=a854c24b';
+import { CLASSIC } from '../data/classic.js?v=e8c6bcf0';
+import { QUICK } from '../data/quick.js?v=e8c6bcf0';
                                                   
                                           
 
-                                                                                                                                                                                                                                                                                                              
+                                                                                                                                                                                                                                                                                                                            
                                                                                                                                          
 
 /** Online oyunda bu telefonun durumu. `room` sunucudan gelen (süzülmüş) son durumdur. */
@@ -68,6 +69,7 @@ import { QUICK } from '../data/quick.js?v=a854c24b';
                       
                     
                         
+                  
                                                                      
                            
                                                                                
@@ -85,7 +87,7 @@ import { QUICK } from '../data/quick.js?v=a854c24b';
                        
                                                                                                
                              
-                                                                                                        
+                                                                                                                   
                        
                                                                    
                           
@@ -176,6 +178,10 @@ export function defaultMimikSetup()             {
   return { names: ['', '', ''], settings: { rounds: 2, hiz: 'normal' } };
 }
 
+export function defaultAkimSetup()            {
+  return { names: ['', '', ''], settings: { akim: 'karisik', rounds: 2 } };
+}
+
 export function defaultTiyatroSetup()               {
   return { names: ['', '', ''], settings: { scenes: 3 } };
 }
@@ -197,6 +203,7 @@ export function initialUI()     {
     meslek: defaultMeslekSetup(),
     mimik: defaultMimikSetup(),
     tiyatro: defaultTiyatroSetup(),
+    akim: defaultAkimSetup(),
     surprizForm: defaultSurprizForm(),
     sesKur: varsayilanSesKurulum(),
     memeLink: '',

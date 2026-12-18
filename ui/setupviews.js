@@ -1,14 +1,14 @@
 // Kurulum ekranları: ana menü, biçim, oyuncular/takımlar, rol seçimi, ayarlar, Hızlı Rol kurulumu, kurallar.
                                      
-import { boundsBlock, boundsLine, changeField, esc, foldBox, primary, scoresField, screen, seg, TEAM_COLORS, wheel } from './common.js?v=a854c24b';
-import { SOLO_MAX, SOLO_MIN, TEAM_LETTERS } from '../engine/team.js?v=a854c24b';
-import { formatOf, scoringOf, turnsPerPlayer, writingOf } from '../engine/rules.js?v=a854c24b';
-import { TONE_MAX_PLAYERS, TONE_MIN_PLAYERS, TONE_ROUNDS_MAX } from '../engine/tone.js?v=a854c24b';
-import { serverUrl } from './net.js?v=a854c24b';
-import { SES_KAYNAK_SATIRI } from '../data/ses.js?v=a854c24b';
-import { KURALLAR, KURAL_SIRASI,               } from '../data/kurallar.js?v=a854c24b';
-import { kuralMaddeleri } from './kuralekrani.js?v=a854c24b';
-import { GIZLILIK_BASLIK, KALDIRMA_EPOSTA, privacyLink, removalMailto, YASAL_ADRES_YOK, YASAL_BASLIK, YASAL_METIN } from '../data/yasal.js?v=a854c24b';
+import { boundsBlock, boundsLine, changeField, esc, foldBox, primary, scoresField, screen, seg, TEAM_COLORS, wheel } from './common.js?v=e8c6bcf0';
+import { SOLO_MAX, SOLO_MIN, TEAM_LETTERS } from '../engine/team.js?v=e8c6bcf0';
+import { formatOf, scoringOf, turnsPerPlayer, writingOf } from '../engine/rules.js?v=e8c6bcf0';
+import { TONE_MAX_PLAYERS, TONE_MIN_PLAYERS, TONE_ROUNDS_MAX } from '../engine/tone.js?v=e8c6bcf0';
+import { serverUrl } from './net.js?v=e8c6bcf0';
+import { SES_KAYNAK_SATIRI } from '../data/ses.js?v=e8c6bcf0';
+import { KURALLAR, KURAL_SIRASI,               } from '../data/kurallar.js?v=e8c6bcf0';
+import { kuralMaddeleri } from './kuralekrani.js?v=e8c6bcf0';
+import { GIZLILIK_BASLIK, KALDIRMA_EPOSTA, privacyLink, removalMailto, YASAL_ADRES_YOK, YASAL_BASLIK, YASAL_METIN } from '../data/yasal.js?v=e8c6bcf0';
 
 export function menuView(ui    , hasSaved         , build        , deneme = false)         {
   return menuScreen(hasSaved, deneme) + (ui.sheet === 'info' ? infoSheet(build) : '');
@@ -79,6 +79,7 @@ export function formatView()         {
       ${c('pickMeslek', 'M', 'Meslek Gibi Oku', 'Bir meslek kartı çıkar; kayan metni o mesleğin tonuyla oku, diğerleri puanlar', 'DENEME', false, 't-teal')}
       ${c('pickMimik', 'S', 'Ses Bende Mimik Sende', 'İki kişi eşleşir: biri metni okur, öbürü görmeden dudak oynatıp canlandırır; diğerleri ikiliyi puanlar', 'DENEME', false, 't-violet')}
       ${c('pickTiyatro', 'T', 'Tiyatro', 'Klasik oyunlardan kısa komik sahneler; rolünü oku, abart, alkışı topla', 'DENEME', false, 't-violet')}
+      ${c('pickAkim', '#', 'Sosyal Medya Akımları', 'Fiyat tahmini, kör sıralama, ritim, sahtekar ve daha fazlası; biri ya da karışık, tek telefonla', 'DENEME', false, 't-yellow')}
     </div>
     <details class="fold more-formats"><summary>Diğer biçimler</summary><div class="choices">
     ${c('pickSolo', '1', 'Tek Tek', 'Takım yok: herkes kendi adına oynar, en çok puanlı kazanır', '', false, 't-teal')}
@@ -291,6 +292,7 @@ const RULE_ICONS                                     = {
   meslek: ['t-teal', 'M'],
   mimik: ['t-violet', 'S'],
   tiyatro: ['t-violet', 'T'],
+  akim: ['t-yellow', '#'],
   quick: ['t-yellow', '⚡'],
 };
 

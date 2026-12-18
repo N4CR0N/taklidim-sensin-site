@@ -799,3 +799,98 @@
                     
                       
  
+
+// ---------- Sosyal Medya Akımları ----------
+// Tek telefon. Altı akım (20 Liran Var, Kör Sıralama, 5 Saniyede 3 Şey, Ritme Uy, Hangimiz Daha, İçimizdeki Sahtekar); kurulumda biri ya da Karışık.
+// Her tur bir akımdır; İçimizdeki Sahtekar bütün grubun turudur. Kart metinleri data/akim.ts.
+
+                                                                                 
+/** Kurulumdaki akım seçimi: bilinmeyen değer 'karisik'e düşer. */
+                                           
+
+/** Veri kaydı: akıma göre ilgili alanlar dolu (fiyat/bes/hangimiz: soru; kor: baslik + 5 öge; ritim: 8 kelime; sahtekar: kategori + kelime). */
+                           
+             
+                
+                  
+                    
+                       
+                    
+                  
+ 
+
+                       
+             
+             
+                
+                      
+ 
+
+/**
+ * card: kart (fiyat, bes, ritim, hangimiz); timer: 5 sn sayımı ya da ritim oynuyor (süreyi arayüz tutar, kayda girmez);
+ * judge: "başardı mı?" Evet/Hayır; pick: oyuncu seçimi (fiyat: en yakın tahmin, hangimiz: en çok gösterilen); place: Kör Sıralama yerleştirme;
+ * korEnd: Kör Sıralama tam liste; count: 3-2-1 (hangimiz); show: "Gösterin"; secretGate/secretView: sahtekar gizli ekran (kapı, görünüm);
+ * hints: ipucu turu; vote: sahtekar oylaması; reveal: sahtekar açıklaması.
+ */
+                                                                                                                                                                          
+
+                               
+                  
+                                                                       
+                 
+ 
+
+                             
+             
+               
+ 
+
+/** Biten tur. points: oyuncu kimliği -> bu turda aldığı puan (puansız turda boş). */
+                           
+                
+               
+                  
+                 
+                                 
+                                                             
+                          
+                                                               
+                      
+                     
+                  
+ 
+
+/** Süren tur. */
+                              
+               
+                  
+                 
+                                                                                                                                                  
+                  
+                           
+                                                                                                          
+               
+                      
+                                                          
+                     
+                     
+ 
+
+                           
+               
+             
+              
+                         
+                        
+                                        
+                    
+                              
+                                                                                              
+                                  
+                                               
+                          
+                                                                 
+                                
+                   
+                      
+ 
