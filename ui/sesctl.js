@@ -1,20 +1,20 @@
 // "Ses doğruluğu" (Deneme) akışı: kart seç -> orijinali dinle -> 3-2-1 -> kayıt -> puan -> kendi kaydını dinle.
 // Cihaz işleri (mikrofon, çalma) burada; HTML sesviews.ts'de; ölçüm src/ses/'de. Kayıtlar yalnız bellekte.
-import { SES_EFEKT, SES_KARTLARI } from '../data/ses.js?v=a854c24b';
-import { cal, tepeler, yukle } from '../ses/cal.js?v=a854c24b';
+import { SES_EFEKT, SES_KARTLARI } from '../data/ses.js?v=e8c6bcf0';
+import { cal, tepeler, yukle } from '../ses/cal.js?v=e8c6bcf0';
                                                   
-import { ayarOzeti, izinIste, Kaydedici, kayitDestekli, sesBaglaminiAskiyaAl } from '../ses/kayit.js?v=a854c24b';
-import { analiz, gurultuTabani } from '../ses/oznitelik.js?v=a854c24b';
+import { ayarOzeti, izinIste, Kaydedici, kayitDestekli, sesBaglaminiAskiyaAl } from '../ses/kayit.js?v=e8c6bcf0';
+import { analiz, gurultuTabani } from '../ses/oznitelik.js?v=e8c6bcf0';
                                               
-import { etkinAralik, kirpilmis } from '../ses/kirp.js?v=a854c24b';
+import { etkinAralik, kirpilmis } from '../ses/kirp.js?v=e8c6bcf0';
                                              
-import { karsilastir } from '../ses/puan.js?v=a854c24b';
-import { GERI_SAYIM_SN, KAYIT_SN, yeniSes } from './sesviews.js?v=a854c24b';
-import { bitti, hedefSec, kayitHakki, kayitSayildi, meydanMi, siradakiKart, sesKurulumHata, tekrarHakki, turuBitir, yeniSesOyun } from '../ses/oyun.js?v=a854c24b';
-import { rekorOku, rekorYaz } from '../ses/rekor.js?v=a854c24b';
+import { karsilastir } from '../ses/puan.js?v=e8c6bcf0';
+import { GERI_SAYIM_SN, KAYIT_SN, yeniSes } from './sesviews.js?v=e8c6bcf0';
+import { bitti, hedefSec, kayitHakki, kayitSayildi, meydanMi, siradakiKart, sesKurulumHata, tekrarHakki, turuBitir, yeniSesOyun } from '../ses/oyun.js?v=e8c6bcf0';
+import { rekorOku, rekorYaz } from '../ses/rekor.js?v=e8c6bcf0';
                                                  
-import { atisSayaci, sayiGoster } from './geri.js?v=a854c24b';
-import { kameraAcikMi } from '../kamera/durum.js?v=a854c24b';
+import { atisSayaci, sayiGoster } from './geri.js?v=e8c6bcf0';
+import { kameraAcikMi } from '../kamera/durum.js?v=e8c6bcf0';
                                                         
                                               
 

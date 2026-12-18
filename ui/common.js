@@ -1,6 +1,6 @@
 // Ortak arayüz yardımcıları: kaçış, sayı biçimi, ekran iskeleti, çark, sayaç halkası, kürsü, Sınır Listesi.
-import { BOUNDARIES, BOUNDARY_ASK } from '../data/boundaries.js?v=a854c24b';
-import { gorevKirp } from '../kamera/saf.js?v=a854c24b';
+import { BOUNDARIES, BOUNDARY_ASK } from '../data/boundaries.js?v=e8c6bcf0';
+import { gorevKirp } from '../kamera/saf.js?v=e8c6bcf0';
 
 export const esc = (s         )         =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]          );

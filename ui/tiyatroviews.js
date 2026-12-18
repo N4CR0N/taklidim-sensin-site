@@ -2,9 +2,9 @@
 // Sahne metinleri ve kullanıcı adları her yerde esc ile basılır.
                                                                     
                                      
-import { avatar, boundsBlock, boundsLine, doneStrip, esc, finalHero, fmt1, gen, PERSON_COLORS, primary, qvHead, qvProgress, quickVoteRows, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper } from './common.js?v=a854c24b';
-import { TIYATRO_BY_ID } from '../data/tiyatro.js?v=a854c24b';
-import { TIYATRO_MAX_PLAYERS, TIYATRO_MIN_PLAYERS, TIYATRO_SCENES_MAX, tiyatroEligible, tiyatroPlayer, tiyatroSceneScore, tiyatroStandings, tiyatroTotalScenes, tiyatroAudience, tiyatroVoters } from '../engine/tiyatro.js?v=a854c24b';
+import { avatar, boundsBlock, boundsLine, doneStrip, esc, finalHero, fmt1, gen, PERSON_COLORS, primary, qvHead, qvProgress, quickVoteRows, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper } from './common.js?v=e8c6bcf0';
+import { TIYATRO_BY_ID } from '../data/tiyatro.js?v=e8c6bcf0';
+import { TIYATRO_MAX_PLAYERS, TIYATRO_MIN_PLAYERS, TIYATRO_SCENES_MAX, tiyatroEligible, tiyatroPlayer, tiyatroSceneScore, tiyatroStandings, tiyatroTotalScenes, tiyatroAudience, tiyatroVoters } from '../engine/tiyatro.js?v=e8c6bcf0';
 
 export const TIYATRO_NAME = 'Tiyatro';
 export const TIYATRO_NOTE = 'Klasik oyunlardan kısa komik sahneler; rolünü oku, abart, alkışı topla';

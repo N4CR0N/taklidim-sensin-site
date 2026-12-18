@@ -2,7 +2,7 @@
 // (ui/kuralekrani.ts) ve menüdeki "Nasıl oynanır?" sayfası (ui/setupviews.ts rulesView).
 // Kural: mod başına en çok 5 madde, "sen" dili, ünlem ve emoji yok. `**...**` kalın yazılır (common.ts boldLine).
 
-                                                                                                                               
+                                                                                                                                        
 
                              
                  
@@ -14,7 +14,7 @@
 export const KURAL_MAX_MADDE = 5;
 
 /** Menüdeki sıra (rulesView) ve geçerli mod anahtarları. */
-export const KURAL_SIRASI             = ['team', 'solo', 'tone', 'meme', 'emoji', 'ses', 'acil', 'meslek', 'mimik', 'tiyatro', 'quick'];
+export const KURAL_SIRASI             = ['team', 'solo', 'tone', 'meme', 'emoji', 'ses', 'acil', 'meslek', 'mimik', 'tiyatro', 'akim', 'quick'];
 
 export const KURALLAR                               = {
   team: {
@@ -128,6 +128,16 @@ export const KURALLAR                               = {
       'Sahnede rolü olmayanlar, sahnedeki her oyuncuyu 1-10 puanlar.',
       'İzleyen yoksa sahnedekiler birbirini puanlar; kimse kendine puan vermez.',
       'Ortalama puanı en yüksek olan kazanır.',
+    ],
+  },
+  akim: {
+    baslik: 'Sosyal Medya Akımları',
+    maddeler: [
+      'Kurulumda bir **akım** seç ya da **Karışık** de: her tur başka bir akım gelir, art arda aynı akım çıkmaz.',
+      '**20 Liran Var**: fiyat sorusuna herkes sesli tahmin eder, grup en yakını seçer, seçilene 1 puan. **Kör Sıralama**: gelen öğeyi bir sıraya koy, geri alınmaz; puan yok.',
+      '**5 Saniyede 3 Şey**: 5 saniyede üç şey say. **Ritme Uy**: kelimeleri önce yavaş, sonra hızlı vuruşa uydurup söyle. Başarırsan 1 puan.',
+      '**Hangimiz Daha**: 3-2-1 sonra hepiniz aynı anda birini gösterin; en çok gösterileni isteğe bağlı seç, puan yok.',
+      '**İçimizdeki Sahtekar** (en az 3 oyuncu): telefon elden ele, herkes kelimeyi görür, sahtekar yalnız kategoriyi. İpuçlarından sonra oylayın; bulunursa diğerlerine 1, bulunamazsa sahtekara 2 puan.',
     ],
   },
 };
