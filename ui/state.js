@@ -7,20 +7,22 @@
                                                      
                                                    
                                                        
+import { carkVarsayilan } from './carkstore.js?v=4ab5863e';
+                                                
                                                    
                                                      
                                                          
                                                                    
-import { SURPRIZ_ACIKLAMA, SURPRIZ_BY_ID } from '../data/surpriz.js?v=e8c6bcf0';
-import { varsayilanSesKurulum } from '../ses/oyun.js?v=e8c6bcf0';
+import { SURPRIZ_ACIKLAMA, SURPRIZ_BY_ID } from '../data/surpriz.js?v=4ab5863e';
+import { varsayilanSesKurulum } from '../ses/oyun.js?v=4ab5863e';
                                                  
                                                                  
-import { CLASSIC } from '../data/classic.js?v=e8c6bcf0';
-import { QUICK } from '../data/quick.js?v=e8c6bcf0';
+import { CLASSIC } from '../data/classic.js?v=4ab5863e';
+import { QUICK } from '../data/quick.js?v=4ab5863e';
                                                   
                                           
 
-                                                                                                                                                                                                                                                                                                                            
+                                                                                                                                                                                                                                                                                                                                         
                                                                                                                                          
 
 /** Online oyunda bu telefonun durumu. `room` sunucudan gelen (süzülmüş) son durumdur. */
@@ -67,6 +69,11 @@ import { QUICK } from '../data/quick.js?v=e8c6bcf0';
                     
                   
                       
+                                                                                                         
+                  
+                                                                        
+                 
+                   
                     
                         
                   
@@ -201,6 +208,9 @@ export function initialUI()     {
     emoji: defaultEmojiSetup(),
     acil: defaultAcilSetup(),
     meslek: defaultMeslekSetup(),
+    cark: carkVarsayilan(),
+    carkAd: '',
+    carkHata: '',
     mimik: defaultMimikSetup(),
     tiyatro: defaultTiyatroSetup(),
     akim: defaultAkimSetup(),

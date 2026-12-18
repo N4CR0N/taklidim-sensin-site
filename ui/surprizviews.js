@@ -2,9 +2,9 @@
 // Sürpriz yalnız bu telefonda kalır; hiçbir yere gönderilmez. Kullanıcı metni her yerde esc ile basılır.
                                                    
                                      
-import { esc, primary, screen, secondary, seg, upper } from './common.js?v=e8c6bcf0';
-import { SURPRIZ_ACIKLAMA_MAX, SURPRIZ_ALAN_MAX, SURPRIZ_BASLIK_MAX, SURPRIZ_BY_ID, SURPRIZ_SABLONLAR, surprizBosluklari } from '../data/surpriz.js?v=e8c6bcf0';
-import { ACIL_ROUNDS_MAX, validateSurpriz } from '../engine/acil.js?v=e8c6bcf0';
+import { esc, primary, screen, secondary, seg, upper } from './common.js?v=4ab5863e';
+import { SURPRIZ_ACIKLAMA_MAX, SURPRIZ_ALAN_MAX, SURPRIZ_BASLIK_MAX, SURPRIZ_BY_ID, SURPRIZ_SABLONLAR, surprizBosluklari } from '../data/surpriz.js?v=4ab5863e';
+import { ACIL_ROUNDS_MAX, validateSurpriz } from '../engine/acil.js?v=4ab5863e';
 
 const adlar = (ui    )           => ui.acil.names.map((n) => n.trim()).filter(Boolean);
 

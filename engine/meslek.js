@@ -17,13 +17,13 @@
 // "Puanla" wheel'den doğrudan vote'a geçer (finish eylemi; play evresi, sayaç ve 3-2-1 yok). Ters kartlar oyunda tekrar etmez.
 // Tur başına iki dokunuş: Çarkı çevir, Puanla. Bilinmeyen tür Metni oku sayılır.
 // Eski kayıtta kalan turnIntro ve card evreleri yüklenirken wheel'e düşer (çark yeniden çevrilir; sonuç aynıdır).
-                                                                                                                                              
-import { shuffle } from './rng.js?v=e8c6bcf0';
-import { cleanText } from './kyo.js?v=e8c6bcf0';
-import { round1 } from './rules.js?v=e8c6bcf0';
-import { MESLEK_BY_ID, MESLEK_GOREVLER, MESLEK_KARTLAR } from '../data/meslek.js?v=e8c6bcf0';
+                                                                                                                                                             
+import { shuffle } from './rng.js?v=4ab5863e';
+import { cleanText } from './kyo.js?v=4ab5863e';
+import { round1 } from './rules.js?v=4ab5863e';
+import { MESLEK_BY_ID, MESLEK_GOREVLER, MESLEK_KARTLAR } from '../data/meslek.js?v=4ab5863e';
                                                      
-import { MESLEK_USLUPLAR, MESLEK_USLUP_BY_ID, TERS_KARTLAR } from '../data/uslup.js?v=e8c6bcf0';
+import { MESLEK_USLUPLAR, MESLEK_USLUP_BY_ID, TERS_KARTLAR } from '../data/uslup.js?v=4ab5863e';
                                                               
 
 export const MESLEK_MIN_PLAYERS = 2;
@@ -49,6 +49,41 @@ export const meslekTers = (s                                        )          =
 /** Çarklı türler (evre akışı: wheel evresi var). */
 export const meslekCarkli = (s                                        )          => meslekDoga(s) || meslekTers(s);
 
+/** Kendi çarkım: en az seçili rol, en çok özel rol, özel rol adı en çok karakter. */
+export const CARK_MIN = 4;
+export const CARK_OZEL_MAX = 20;
+export const CARK_OZEL_AD_MAX = 24;
+/** Kendi çarkım seçimi: katalogdan seçili kimlikler (m.. ve r..) + seçili özel roller. */
+                              
+                   
+                        
+ 
+/** Kendi çarkım modu: yalnız Doğaçlama'da anlamlıdır. */
+export const meslekKendi = (s                                                       )          => meslekDoga(s) && s?.cark === 'kendi';
+
+/** Özel roller: biçimi bozuk, boş, yinelenen kimlikli olan atılır; ad temizlenir ve kırpılır; en çok CARK_OZEL_MAX. */
+export function cleanOzelRoller(raw         )                  {
+  const out                  = [];
+  if (!Array.isArray(raw)) return out;
+  const gorulen = new Set        ();
+  for (const o of raw                                        ) {
+    const id = typeof o?.id === 'string' && /^o\d{1,6}$/.test(o.id) ? o.id : '';
+    const ad = cleanText(o?.ad, CARK_OZEL_AD_MAX);
+    if (!id || !ad || gorulen.has(id)) continue;
+    gorulen.add(id);
+    out.push({ id, ad });
+    if (out.length >= CARK_OZEL_MAX) break;
+  }
+  return out;
+}
+/** Kendi çarkım havuzu: seçili katalog kimlikleri (bilinmeyen atılır, katalog sırası) + özel roller; havuz kimlikleri bu sırayla. */
+export function meslekKendiHavuz(k                                , cards               = MESLEK_KARTLAR, uslublar                = MESLEK_USLUPLAR)                                           {
+  const secili = new Set(Array.isArray(k?.secili) ? k .secili.map(String) : []);
+  const ozel = cleanOzelRoller(k?.ozel);
+  const ids = [...meslekHavuz(cards, uslublar).map((o) => o.id).filter((id) => secili.has(id)), ...ozel.map((o) => o.id)];
+  return { ids, ozel };
+}
+
 /** Doğaçlama çark havuzu öğesi: meslek kartında ad = meslek, üslupta ad = üslup adı. */
                                  
              
@@ -56,11 +91,14 @@ export const meslekCarkli = (s                                        )         
               
  
 /** Havuz öğesi: `m..` meslek kartı ya da `r..` üslup; bilinmeyen kimlikte undefined. */
-export function meslekOge(id                    , cards               , uslublar                )                             {
+export function meslekOge(id                    , cards               , uslublar                , ozel                  )                             {
   const k = cards ? cards.find((c) => c.id === id) : MESLEK_BY_ID[id ?? ''];
   if (k) return { id: k.id, ad: k.meslek, ton: k.ton };
   const u = uslublar ? uslublar.find((x) => x.id === id) : MESLEK_USLUP_BY_ID[id ?? ''];
-  return u ? { id: u.id, ad: u.ad, ton: u.ton } : undefined;
+  if (u) return { id: u.id, ad: u.ad, ton: u.ton };
+  // Özel rol meslek gibi davranır ama ek bilgisi (ton) yoktur: boş kalır, ekranda boş kutu çizilmez.
+  const o = ozel?.find((x) => x.id === id);
+  return o ? { id: o.id, ad: o.ad, ton: '' } : undefined;
 }
 /** Doğaçlama çarkının havuzu: meslek kartları + üsluplar. */
 export const meslekHavuz = (cards               = MESLEK_KARTLAR, uslublar                = MESLEK_USLUPLAR)                   => [
@@ -78,6 +116,8 @@ export const MESLEK_SAYFA_KELIME = 18;
                               
                   
                            
+                                                                                                                                                   
+                      
  
 
 // ---------- metin ve süre (saf, teleprompter bunları kullanır) ----------
@@ -130,6 +170,13 @@ export function validateMeslek(s             , cards               = MESLEK_KART
   if (meslekTers(st)) return need > tersKartlar.length ? `Destede ${tersKartlar.length} Ters kart var, ${need} gerekiyor. Tur ya da oyuncu sayısını azalt.` : null;
   const have = meslekPoolOf(cards).length;
   // Doğaçlama: her tur bir havuz öğesi (meslek ya da üslup) ve bir görev çeker, ikisi de tekrar etmez; küçük olan deste bağlayıcıdır.
+  if (doga && meslekKendi(st)) {
+    // Kendi çarkım: seçili havuz küçükse kartlar tekrar eder (deste biter, karışır); engel yalnız en az CARK_MIN rol ve görev destesidir.
+    const h = meslekKendiHavuz(s.kendi, cards, uslublar);
+    if (h.ids.length < CARK_MIN) return `Kendi çarkında en az ${CARK_MIN} rol seçili olmalı.`;
+    if (need > gorevler.length) return `Destede ${gorevler.length} görev var, ${need} tur gerekiyor. Tur ya da oyuncu sayısını azalt.`;
+    return null;
+  }
   if (doga) {
     const havuz = have + uslublar.length;
     if (need > Math.min(havuz, gorevler.length)) return `Destede ${uslublar.length ? `${havuz} meslek ve üslup ile` : `${havuz} meslek ve`} ${gorevler.length} görev var, ${need} tur gerekiyor. Tur ya da oyuncu sayısını azalt.`;
@@ -157,6 +204,8 @@ export function cleanMeslekSetup(raw         )                     {
       // Eski taslakta tür yok: Metni oku. Süre, tür Metni oku'ya dönse de taslakta kalır (geri dönünce korunur).
       ...(e.settings.tur === 'dogaclama' || e.settings.tur === 'ters' ? { tur: e.settings.tur } : {}),
       ...(e.settings.sure !== undefined ? { sure: cleanSure(e.settings.sure) } : {}),
+      // Bilinmeyen çark değeri Hepsi sayılır (alan yok).
+      ...(e.settings.cark === 'kendi' ? { cark: 'kendi'          } : {}),
       ...(e.settings.scores === 'hidden' ? { scores: 'hidden'          } : {}),
     },
   };
@@ -170,11 +219,15 @@ export function createMeslekGame(setup             , seed        , cards        
   const ters = meslekTers(setup.settings);
   const doga = meslekDoga(setup.settings);
   // Metni oku: meslek kartları. Doğaçlama: meslek kartları + üsluplar. Ters Üslup: Ters kartlar (çark dilimleri üslup havuzundan).
-  const pool = ters ? tersKartlar.map((k) => k.id) : doga ? meslekHavuz(cards, uslublar).map((o) => o.id) : meslekPoolOf(cards).map((c) => c.id);
+  // Kendi çarkım: havuz yalnız seçili roller; seçim boş çıkarsa (doğrulama bunu engeller) tüm katalog.
+  const kendiH = doga && meslekKendi(setup.settings) ? meslekKendiHavuz(setup.kendi, cards, uslublar) : null;
+  const kendi = !!kendiH && kendiH.ids.length > 0;
+  const pool = ters ? tersKartlar.map((k) => k.id) : kendi ? kendiH .ids : doga ? meslekHavuz(cards, uslublar).map((o) => o.id) : meslekPoolOf(cards).map((c) => c.id);
   const [deck, rng] = shuffle(pool, seed);
   const settings                 = { ...setup.settings };
   delete settings.tur;
   delete settings.sure;
+  delete settings.cark;
   const base             = {
     mode: 'meslek',
     version: 1,
@@ -194,7 +247,7 @@ export function createMeslekGame(setup             , seed        , cards        
   // Doğaçlama: ayrı görev destesi; tür ve süre kayda girer.
   const gorevPool = gorevler.map((x) => x.id);
   const [gorevDeck, rng2] = shuffle(gorevPool, rng);
-  return meslekCark({ ...base, rng: rng2, settings: { ...settings, tur: 'dogaclama', sure: cleanSure(setup.settings.sure) }, gorevDeck, gorevPool });
+  return meslekCark({ ...base, rng: rng2, settings: { ...settings, tur: 'dogaclama', sure: cleanSure(setup.settings.sure), ...(kendi ? { cark: 'kendi'          } : {}) }, gorevDeck, gorevPool, ...(kendi ? { ozel: kendiH .ozel } : {}) });
 }
 
 const PHASES                = ['turnIntro', 'wheel', 'card', 'play', 'vote', 'turnResult', 'final'];
@@ -213,10 +266,16 @@ export function normalizeMeslekGame(g            , cards               = MESLEK_
   if (g.phase === 'wheel' && !cark) return null; // çark evresi yalnız Doğaçlama ve Ters Üslup'ta var
   const havuz = meslekHavuz(cards, uslublar).map((o) => o.id);
   const uslupIds = uslublar.map((u) => u.id);
+  // Kendi çarkım: özel roller kayıtta saklanır (kayıt telefondaki seçimden bağımsız açılır).
+  const kendi = doga && g.settings?.cark === 'kendi';
+  const ozel = kendi ? cleanOzelRoller(g.ozel) : [];
   // Turun kartı: Metni oku meslek kartı, Doğaçlama meslek ya da üslup (eski kayıtta yalnız `m..`), Ters Üslup Ters kart.
-  const known = new Set(ters ? tersKartlar.map((k) => k.id) : doga ? havuz : cards.map((c) => c.id));
+  const known = new Set(ters ? tersKartlar.map((k) => k.id) : doga ? [...havuz, ...ozel.map((o) => o.id)] : cards.map((c) => c.id));
   const knownUslup = new Set(uslupIds);
   const knownGorev = new Set(gorevler.map((x) => x.id));
+  let pool = (Array.isArray(g.pool) ? g.pool : []).map(String).filter((id) => known.has(id));
+  if (!pool.length) pool = [...known];
+  const dolgu = kendi ? pool : havuz; // bozuk dilim yeniden kurulurken doldurulan havuz
   const players               = [];
   for (const p of g.players) {
     const name = cleanText(p?.name, 16);
@@ -257,7 +316,7 @@ export function normalizeMeslekGame(g            , cards               = MESLEK_
       out.dilimler = dil;
       out.sonuc = sonuc;
     } else {
-      out.dilimler = [t.cardId, ...Array.from({ length: MESLEK_DILIM - 1 }, (_, i) => havuz[i % havuz.length])];
+      out.dilimler = [t.cardId, ...Array.from({ length: MESLEK_DILIM - 1 }, (_, i) => dolgu[i % dolgu.length])];
       out.sonuc = 0;
     }
     return out;
@@ -267,11 +326,9 @@ export function normalizeMeslekGame(g            , cards               = MESLEK_
   const settings                 = {
     rounds: asInt(g.settings?.rounds, 1, MESLEK_ROUNDS_MAX, 2),
     hiz: cleanHiz(g.settings?.hiz),
-    ...(doga ? { tur: 'dogaclama'         , sure: cleanSure(g.settings?.sure) } : ters ? { tur: 'ters'          } : {}),
+    ...(doga ? { tur: 'dogaclama'         , sure: cleanSure(g.settings?.sure), ...(kendi ? { cark: 'kendi'          } : {}) } : ters ? { tur: 'ters'          } : {}),
     ...(g.settings?.scores === 'hidden' ? { scores: 'hidden'          } : {}),
   };
-  let pool = (Array.isArray(g.pool) ? g.pool : []).map(String).filter((id) => known.has(id));
-  if (!pool.length) pool = [...known];
   const deck = (Array.isArray(g.deck) ? g.deck : []).map(String).filter((id) => pool.includes(id));
   const base             = {
     mode: 'meslek',
@@ -297,6 +354,7 @@ export function normalizeMeslekGame(g            , cards               = MESLEK_
     if (!gorevPool.length) gorevPool = gorevler.map((x) => x.id);
     base.gorevPool = gorevPool;
     base.gorevDeck = (Array.isArray(g.gorevDeck) ? g.gorevDeck : []).map(String).filter((id) => gorevPool.includes(id));
+    if (kendi) base.ozel = ozel;
   }
   if (g.phase === 'wheel' || g.phase === 'card' || g.phase === 'play' || g.phase === 'vote') {
     const cur = fixTurn(g.current              , true);

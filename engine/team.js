@@ -1,8 +1,8 @@
 // Takımlı oyunun durum makinesi (s.9, s.36). Saf: (oyun, eylem) -> yeni oyun.
 // Zaman gerektiren eylemler `now` (ms) taşır; sayaçları arayüz yürütür.
                                                                                                                               
-import { roll, shuffle } from './rng.js?v=e8c6bcf0';
-import { cleanKyo } from './kyo.js?v=e8c6bcf0';
+import { roll, shuffle } from './rng.js?v=4ab5863e';
+import { cleanKyo } from './kyo.js?v=4ab5863e';
                                          
 import {
   checkVote,
@@ -16,7 +16,7 @@ import {
   turnsPerPlayer,
   votersFor,
   writingOf,
-} from './rules.js?v=e8c6bcf0';
+} from './rules.js?v=4ab5863e';
 
                             
                                                

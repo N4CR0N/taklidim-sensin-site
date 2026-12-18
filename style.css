@@ -1297,3 +1297,27 @@ html.kam-var .kam-dudak { display: block; }
 .ak-secilen ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .ak-secilen li { display: flex; justify-content: space-between; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .ak-cell { transition: none; } .ak-cell.on { transform: none; } }
+
+/* Kendi çarkım (Meslek Gibi Oku > Doğaçlama): kurulum özeti ve düzenleme ekranı. Hedefler en az 44 px, gradyan yok. */
+.cark-ozet { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cark-ozet .btn { width: auto; flex: none; min-height: 48px; padding: 0 18px; border: 2px solid var(--purple); color: var(--purple); }
+.cark-n { font-weight: 800; font-size: 17px; color: var(--ink); }
+.cark-n.az { color: var(--coral-ink); }
+.cark-say { font-size: 17px; color: var(--ink); padding: 4px 2px; }
+.cark-say b { font-size: 26px; color: var(--purple); }
+.cark-say.az b { color: var(--coral-ink); }
+.cark-sifirla, .cark-tum button { min-height: 44px; padding: 0 12px; border-radius: 999px; font-size: 15px; font-weight: 800; color: var(--purple); background: transparent; text-decoration: underline; }
+.cark-bolum { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.cark-bas { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.cark-bas h3 { margin: 0; font-size: 18px; color: var(--ink); }
+.cark-bas h3 span { font-size: 14px; font-weight: 700; color: var(--muted); }
+.cark-tum { display: flex; gap: 4px; }
+.cark-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.cark-chip { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--line); background: #fff; color: var(--muted); font-size: 15px; font-weight: 700; line-height: 1.15; max-width: 100%; overflow-wrap: anywhere; }
+.cark-chip.on { background: var(--purple); border-color: var(--purple); color: #fff; }
+.cark-ozel { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; }
+.cark-sil { min-height: 44px; min-width: 44px; padding: 0 8px; background: transparent; color: var(--coral-ink); font-size: 14px; font-weight: 800; text-decoration: underline; }
+.cark-yaz { display: flex; gap: 8px; align-items: center; }
+.cark-yaz input { flex: 1; min-width: 0; min-height: 48px; border: 2px solid var(--line); border-radius: 14px; padding: 0 14px; background: #fff; font-size: 16px; }
+.cark-yaz .btn { width: auto; flex: none; min-height: 48px; padding: 0 20px; border: 2px solid var(--purple); color: var(--purple); }
+.cark-hata { margin: 0; color: var(--coral-ink); font-size: 14px; font-weight: 700; }

@@ -709,8 +709,16 @@
                   
                                                                           
                 
+                                                                                                                       
+                 
                                                                                                       
                              
+ 
+
+/** Kendi çarkım: oyuncunun yazdığı rol (kimlik o1..o20; çarkta ve tur ekranında adıyla görünür). */
+                                
+             
+             
  
 
                              
@@ -745,6 +753,8 @@
                                                                              
                        
                        
+                                                                                                                    
+                         
                      
                       
  

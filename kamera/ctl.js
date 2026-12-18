@@ -1,13 +1,13 @@
 // Kamera katmanı denetleyicisi: #app'in DIŞINDA, body'ye eklenen tam ekran katman. Oyun evresine, oyunun
 // ekran çizimine ve ağa (net.ts) dokunmaz; kapatınca oyuncu aynı ekrana döner.
-import { KAM_HALKA_C, kameraKatman, kameraUi } from '../ui/kameraviews.js?v=e8c6bcf0';
-import { isNative, keepAwake } from '../ui/platform.js?v=e8c6bcf0';
-import { kameraAcikAyarla, kameraAcikMi } from './durum.js?v=e8c6bcf0';
-import { KameraMotoru, kameraDestekli } from './motor.js?v=e8c6bcf0';
-import { KameraOturumu } from './oturum.js?v=e8c6bcf0';
+import { KAM_HALKA_C, kameraKatman, kameraUi } from '../ui/kameraviews.js?v=4ab5863e';
+import { isNative, keepAwake } from '../ui/platform.js?v=4ab5863e';
+import { kameraAcikAyarla, kameraAcikMi } from './durum.js?v=4ab5863e';
+import { KameraMotoru, kameraDestekli } from './motor.js?v=4ab5863e';
+import { KameraOturumu } from './oturum.js?v=4ab5863e';
                                                            
-import { sureMetni } from './saf.js?v=e8c6bcf0';
-import { galeriyeKaydet, paylasilabilir, paylas } from './yerel.js?v=e8c6bcf0';
+import { sureMetni } from './saf.js?v=4ab5863e';
+import { galeriyeKaydet, paylasilabilir, paylas } from './yerel.js?v=4ab5863e';
 
 export { kameraAcikMi, kameraDestekli };
 

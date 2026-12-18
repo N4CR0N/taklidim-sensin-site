@@ -1,7 +1,7 @@
 // Hızlı Rol (Reels) durum makinesi (s.16-17, s.34). 1v1, çarksız, 5 senaryo x 2 rol = 10 rol.
                                                                       
-import { shuffle } from './rng.js?v=e8c6bcf0';
-import { QUICK_SCENARIOS, quickTotals } from './rules.js?v=e8c6bcf0';
+import { shuffle } from './rng.js?v=4ab5863e';
+import { QUICK_SCENARIOS, quickTotals } from './rules.js?v=4ab5863e';
 
                              
                           

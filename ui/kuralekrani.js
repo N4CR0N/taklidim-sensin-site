@@ -1,6 +1,6 @@
 // Mod ilk açılışında kısa "Nasıl oynanır" ekranı. Saf mantık + HTML; depolama ve görünüm adı dışarıdan gelir (test edilebilir).
-import { boldLine, esc, primary, screen } from './common.js?v=e8c6bcf0';
-import { KURALLAR,               } from '../data/kurallar.js?v=e8c6bcf0';
+import { boldLine, esc, primary, screen } from './common.js?v=4ab5863e';
+import { KURALLAR,               } from '../data/kurallar.js?v=4ab5863e';
 
 export const KURAL_ANAHTAR_ONEK = 'ts-kural-';
 

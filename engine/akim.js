@@ -10,9 +10,9 @@
 // Süreler kayda girmez: yarım kalan sayım kayıttan açılınca (ya da kamera açılınca) `reset` ile karta döner.
 // Kartlar akım başına tekrarsız desteden çekilir; deste bitince karıştırılıp yenilenir.
                                                                                                                           
-import { roll, shuffle } from './rng.js?v=e8c6bcf0';
-import { cleanText } from './kyo.js?v=e8c6bcf0';
-import { AKIM_BY_ID, AKIM_KART_BY_ID, AKIM_SIRASI } from '../data/akim.js?v=e8c6bcf0';
+import { roll, shuffle } from './rng.js?v=4ab5863e';
+import { cleanText } from './kyo.js?v=4ab5863e';
+import { AKIM_BY_ID, AKIM_KART_BY_ID, AKIM_SIRASI } from '../data/akim.js?v=4ab5863e';
 
 export const AKIM_MIN_PLAYERS = 2;
 export const AKIM_MAX_PLAYERS = 12;

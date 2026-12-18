@@ -2,8 +2,8 @@
 // indir / navigator.share yedeği. Eklentiler `registerPlugin` ile adıyla çağrılır: sitede import edilecek paket yoktur,
 // çağrılar `isNative` kontrolüyle atlanır. Hiçbir şey ağa gönderilmez.
 import { registerPlugin } from '@capacitor/core';
-import { isNative } from '../ui/platform.js?v=e8c6bcf0';
-import { dilimle, KAYIT_ON_EK } from './saf.js?v=e8c6bcf0';
+import { isNative } from '../ui/platform.js?v=4ab5863e';
+import { dilimle, KAYIT_ON_EK } from './saf.js?v=4ab5863e';
 
                           
                                                                                                                  
