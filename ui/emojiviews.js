@@ -1,9 +1,9 @@
 // Emoji ekranları: kurulum, sıra, oyun (büyük emoji + ✗/✓), tur sonucu (✓↔✗ düzeltme), final. Yalnız tek telefon.
                                                                
                                      
-import { avatar, boundsBlock, boundsLine, doneStrip, esc, finalHero, loc, PERSON_COLORS, primary, ring, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper } from './common.js?v=b26a2ab3';
-import { EMOJI_BY_ID } from '../data/emoji.js?v=b26a2ab3';
-import { EMOJI_MAX_PLAYERS, EMOJI_MIN_PLAYERS, EMOJI_ROUNDS_MAX, emojiActorId, emojiJudgeId, emojiPlayer, emojiRemainingMs, emojiStandings, emojiTotalTurns, emojiTurnOk } from '../engine/emoji.js?v=b26a2ab3';
+import { avatar, boundsBlock, boundsLine, doneStrip, esc, finalHero, loc, PERSON_COLORS, primary, ring, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper } from './common.js?v=a854c24b';
+import { EMOJI_BY_ID } from '../data/emoji.js?v=a854c24b';
+import { EMOJI_MAX_PLAYERS, EMOJI_MIN_PLAYERS, EMOJI_ROUNDS_MAX, emojiActorId, emojiJudgeId, emojiPlayer, emojiRemainingMs, emojiStandings, emojiTotalTurns, emojiTurnOk } from '../engine/emoji.js?v=a854c24b';
 
 export const EMOJI_NAME = 'Emoji';
 export const EMOJI_NOTE = 'Çıkan emojiyi taklit et; hakem ✓/✗ basar, sürede en çok doğru yapan kazanır.';
@@ -102,6 +102,7 @@ function phaseView(ui    , g           , now        )         {
         back: 'pause',
         help,
         cls: 'emoji-play',
+        kamera: `Mimikle göster: ${c.ad}`,
         body: `<div class="emoji-top">
             ${ring(left, g.settings.durationSec * 1000, 'etime', { text: String(Math.ceil(left / 1000)), cls: 'emoji-ring', warnMs: 10_000 })}
             <div class="emoji-ok" aria-live="polite"><b>${emojiTurnOk(t)}</b><span>✓</span></div>

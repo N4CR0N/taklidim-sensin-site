@@ -1,11 +1,11 @@
 // "Ses doğruluğu" (Deneme) ekranları: HTML üreten saf fonksiyonlar. Akış ve cihaz işleri sesctl.ts'de.
-import { SES_KARTLARI } from '../data/ses.js?v=b26a2ab3';
+import { SES_KARTLARI } from '../data/ses.js?v=a854c24b';
                                             
-import { avatar, boundsLine, esc, finalHero, PERSON_COLORS, primary, scoreBars, scoresField, screen, secondary, seg, upper } from './common.js?v=b26a2ab3';
-import { SES_MAX_OYUNCU, SES_MIN_OYUNCU, SES_TUR_MAX, temizAdlar } from '../ses/oyun.js?v=b26a2ab3';
+import { avatar, boundsLine, esc, finalHero, PERSON_COLORS, primary, scoreBars, scoresField, screen, secondary, seg, upper } from './common.js?v=a854c24b';
+import { SES_MAX_OYUNCU, SES_MIN_OYUNCU, SES_TUR_MAX, temizAdlar } from '../ses/oyun.js?v=a854c24b';
                                      
-import { kacinciTur, meydanMi, meydanTur, siradaki, siralama, tekrarHakki, turSayisi, turuBitir } from '../ses/oyun.js?v=b26a2ab3';
-import { MEYDAN_DENEME_MAX, MEYDAN_HEDEFLER } from '../ses/meydan.js?v=b26a2ab3';
+import { kacinciTur, meydanMi, meydanTur, siradaki, siralama, tekrarHakki, turSayisi, turuBitir } from '../ses/oyun.js?v=a854c24b';
+import { MEYDAN_DENEME_MAX, MEYDAN_HEDEFLER } from '../ses/meydan.js?v=a854c24b';
                                               
 
                                                                                                      
@@ -147,7 +147,8 @@ const sesAdiSatiri = (id               )         => {
 function kartPaneli(s          , kart                               )         {
   return `<div class="card ses-panel"><b>${esc(kart.emoji)} ${esc(kart.ad)}</b>
         <div class="ses-dalga"><canvas data-dalga aria-label="Orijinal sesin dalga formu"></canvas><div class="ses-imlec" id="ses-imlec"></div>${s.yukleniyor ? '<span class="ses-yukleniyor hint">Ses hazırlanıyor…</span>' : ''}</div>
-        <button class="btn outline" data-act="sesDinle" ${s.hazir ? '' : 'disabled'}>${s.caliyor ? 'Durdur' : 'Orijinali dinle'}</button></div>`;
+        <button class="btn outline" data-act="sesDinle" ${s.hazir ? '' : 'disabled'}>${s.caliyor ? 'Durdur' : 'Orijinali dinle'}</button>
+        <button class="btn ghost kam-dudak" data-act="dudakCek" ${s.hazir ? '' : 'disabled'}>Dudak senkronu çek</button></div>`;
 }
 
 const hedefEtiket = (y               )         => (y === null ? 'hedef seçilmedi' : `hedef %${y}`);
@@ -336,7 +337,8 @@ function sesEvreView(s          , destek         , kartlar                     )
   const panel = kart
     ? `<div class="card ses-panel"><b>${esc(kart.emoji)} ${esc(kart.ad)}</b>
         <div class="ses-dalga"><canvas data-dalga aria-label="Orijinal sesin dalga formu"></canvas><div class="ses-imlec" id="ses-imlec"></div>${s.yukleniyor ? '<span class="ses-yukleniyor hint">Ses hazırlanıyor…</span>' : ''}</div>
-        <button class="btn outline" data-act="sesDinle" ${s.hazir ? '' : 'disabled'}>${s.caliyor ? 'Durdur' : 'Orijinali dinle'}</button></div>`
+        <button class="btn outline" data-act="sesDinle" ${s.hazir ? '' : 'disabled'}>${s.caliyor ? 'Durdur' : 'Orijinali dinle'}</button>
+        <button class="btn ghost kam-dudak" data-act="dudakCek" ${s.hazir ? '' : 'disabled'}>Dudak senkronu çek</button></div>`
     : `<p class="hint">Bir kart seçin, orijinal sesi dinleyin, sonra taklit edin.</p>`;
   return screen({
     ...geri('sesGeri'),

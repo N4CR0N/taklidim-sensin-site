@@ -1,10 +1,10 @@
 // Tek Cümle ekranları: bir cümle, 5 ya da 10 ton. Tek telefon ve online aynı görünümleri kullanır.
                                                              
                                      
-import { avatar, boundsBlock, doneStrip, esc, finalHero, fmt1, gen, holdButton, lockIcon, PERSON_COLORS, primary, quickVoteRows, qvHead, qvProgress, ring, scoreBars, scoresHidden, screen, secondary, seg, upper } from './common.js?v=b26a2ab3';
-import { composeError, TONE_SENTENCE_MAX, TONE_TEXT_MAX, toneActorId, toneCanChange, toneChangeMode, toneChangesLeft, toneCounted, tonePlayer, toneStandings, toneTotalTurns, toneTurnScore } from '../engine/tone.js?v=b26a2ab3';
+import { avatar, boundsBlock, doneStrip, esc, finalHero, fmt1, gen, holdButton, lockIcon, PERSON_COLORS, primary, quickVoteRows, qvHead, qvProgress, ring, scoreBars, scoresHidden, screen, secondary, seg, upper } from './common.js?v=a854c24b';
+import { composeError, TONE_SENTENCE_MAX, TONE_TEXT_MAX, toneActorId, toneCanChange, toneChangeMode, toneChangesLeft, toneCounted, tonePlayer, toneStandings, toneTotalTurns, toneTurnScore } from '../engine/tone.js?v=a854c24b';
                                                   
-import { ctxOf, netBanner, waitScreen } from './onlineviews.js?v=b26a2ab3';
+import { ctxOf, netBanner, waitScreen } from './onlineviews.js?v=a854c24b';
 
 const HELP                         = {
   turnIntro: 'Sıradaki oyuncu bir cümle ve tonlar alır. Diğer herkes puanlayıcıdır.',
@@ -170,6 +170,7 @@ function phaseView(ui    , g          , now        , on                  )      
         kind: 'MASA',
         title: upper(nm(g, actor)),
         right: `${t.toneIndex + 1} / ${t.tones.length}`,
+        kamera: cur ? `${cur} tonda söyle: ${t.sentence}` : t.sentence,
         cls: 'stage is-dark',
         back: BACK,
         help,

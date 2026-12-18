@@ -1,25 +1,29 @@
 // "Ses doğruluğu" (Deneme) akışı: kart seç -> orijinali dinle -> 3-2-1 -> kayıt -> puan -> kendi kaydını dinle.
 // Cihaz işleri (mikrofon, çalma) burada; HTML sesviews.ts'de; ölçüm src/ses/'de. Kayıtlar yalnız bellekte.
-import { SES_EFEKT, SES_KARTLARI } from '../data/ses.js?v=b26a2ab3';
-import { cal, tepeler, yukle } from '../ses/cal.js?v=b26a2ab3';
+import { SES_EFEKT, SES_KARTLARI } from '../data/ses.js?v=a854c24b';
+import { cal, tepeler, yukle } from '../ses/cal.js?v=a854c24b';
                                                   
-import { ayarOzeti, izinIste, Kaydedici, kayitDestekli, sesBaglaminiAskiyaAl } from '../ses/kayit.js?v=b26a2ab3';
-import { analiz, gurultuTabani } from '../ses/oznitelik.js?v=b26a2ab3';
+import { ayarOzeti, izinIste, Kaydedici, kayitDestekli, sesBaglaminiAskiyaAl } from '../ses/kayit.js?v=a854c24b';
+import { analiz, gurultuTabani } from '../ses/oznitelik.js?v=a854c24b';
                                               
-import { etkinAralik, kirpilmis } from '../ses/kirp.js?v=b26a2ab3';
+import { etkinAralik, kirpilmis } from '../ses/kirp.js?v=a854c24b';
                                              
-import { karsilastir } from '../ses/puan.js?v=b26a2ab3';
-import { GERI_SAYIM_SN, KAYIT_SN, yeniSes } from './sesviews.js?v=b26a2ab3';
-import { bitti, hedefSec, kayitHakki, kayitSayildi, meydanMi, siradakiKart, sesKurulumHata, tekrarHakki, turuBitir, yeniSesOyun } from '../ses/oyun.js?v=b26a2ab3';
-import { rekorOku, rekorYaz } from '../ses/rekor.js?v=b26a2ab3';
+import { karsilastir } from '../ses/puan.js?v=a854c24b';
+import { GERI_SAYIM_SN, KAYIT_SN, yeniSes } from './sesviews.js?v=a854c24b';
+import { bitti, hedefSec, kayitHakki, kayitSayildi, meydanMi, siradakiKart, sesKurulumHata, tekrarHakki, turuBitir, yeniSesOyun } from '../ses/oyun.js?v=a854c24b';
+import { rekorOku, rekorYaz } from '../ses/rekor.js?v=a854c24b';
                                                  
-import { atisSayaci, sayiGoster } from './geri.js?v=b26a2ab3';
+import { atisSayaci, sayiGoster } from './geri.js?v=a854c24b';
+import { kameraAcikMi } from '../kamera/durum.js?v=a854c24b';
+                                                        
                                               
 
                               
                  
                     
                
+                                                                                           
+                                       
  
 
 export const ses           = yeniSes();
@@ -296,6 +300,7 @@ export function sesHandlers(b             )                                     
   }
 
   async function geriSayim()                {
+    if (kameraAcikMi()) return; // iki kayıt aynı anda mikrofon istemez
     durdurCalan(); // çalarken mikrofon açılmaz
     sesBirakKayit();
     kaydiBirak();
@@ -478,7 +483,18 @@ export function sesHandlers(b             )                                     
       ses.oyun = hedefSec(ses.oyun, Number(d.v));
       b.render();
     },
+    /** Dudak senkronu: klip hoparlörden çalınır ve kameraya kaydedilir; mikrofon açılmaz. */
+    dudakCek: () => {
+      if (ses.evre !== 'kart' || kameraAcikMi()) return;
+      const h = ses.kart ? onbellek.get(ses.kart) : null;
+      const k = SES_KARTLARI.find((x) => x.id === ses.kart);
+      if (!h || !k) return;
+      durdurCalan();
+      sesBirakKayit();
+      b.kamera?.({ gorev: `Dudak senkronu: ${k.ad}`, dudak: { pcm: h.pcm, sr: h.sr, sure: h.pcm.length / h.sr } });
+    },
     sesTaklit: () => {
+      if (kameraAcikMi()) return; // kamera katmanı açıkken mikrofon kaydı başlamaz
       if (ses.oyun && !kayitHakki(ses.oyun)) return; // turda tekrar hakkı bittiyse yeni kayıt başlamaz
       if (!kayitDestekli()) return hata('Bu cihazda ses kaydı desteklenmiyor.');
       durdurCalan();

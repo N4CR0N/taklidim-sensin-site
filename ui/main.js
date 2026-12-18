@@ -4,69 +4,71 @@
                                                           
                                                                
                                                                
-import { createMemeGame, MEME_IMITATIONS, MEME_MAX_PLAYERS, memeApplyRemoved, memeAutoBegin, memeReduce, memeSkipResult, memeVoteAll, normalizeMemeGame, validateMeme } from '../engine/meme.js?v=b26a2ab3';
+import { createMemeGame, MEME_IMITATIONS, MEME_MAX_PLAYERS, memeApplyRemoved, memeAutoBegin, memeReduce, memeSkipResult, memeVoteAll, normalizeMemeGame, validateMeme } from '../engine/meme.js?v=a854c24b';
                                                      
-import { fetchRemoved, readRemovedCache, removedUrl } from '../data/yasal.js?v=b26a2ab3';
-import { MEME_CARDS } from '../data/meme.js?v=b26a2ab3';
+import { fetchRemoved, readRemovedCache, removedUrl } from '../data/yasal.js?v=a854c24b';
+import { MEME_CARDS } from '../data/meme.js?v=a854c24b';
                                                                   
-import { cleanEmojiSetup, createEmojiGame, EMOJI_MAX_PLAYERS, emojiReduce, emojiRemainingMs, emojiSkipResult, normalizeEmojiGame, validateEmoji } from '../engine/emoji.js?v=b26a2ab3';
-import { emojiCountdown, emojiGameView, emojiSetupView } from './emojiviews.js?v=b26a2ab3';
+import { cleanEmojiSetup, createEmojiGame, EMOJI_MAX_PLAYERS, emojiReduce, emojiRemainingMs, emojiSkipResult, normalizeEmojiGame, validateEmoji } from '../engine/emoji.js?v=a854c24b';
+import { emojiCountdown, emojiGameView, emojiSetupView } from './emojiviews.js?v=a854c24b';
                                                                
-import { ACIL_MAX_PLAYERS, acilIsSurpriz, acilReduce, acilRemainingMs, acilSkipResult, cleanAcilSetup, cleanSurprizKur, createAcilGame, normalizeAcilGame, validateAcil, validateSurpriz } from '../engine/acil.js?v=b26a2ab3';
-import { SURPRIZ_ACIKLAMA, SURPRIZ_BY_ID, SURPRIZ_TURLER } from '../data/surpriz.js?v=b26a2ab3';
-import { surprizSetupView } from './surprizviews.js?v=b26a2ab3';
-import { acilGameView, acilSetupView } from './acilviews.js?v=b26a2ab3';
+import { ACIL_MAX_PLAYERS, acilIsSurpriz, acilReduce, acilRemainingMs, acilSkipResult, cleanAcilSetup, cleanSurprizKur, createAcilGame, normalizeAcilGame, validateAcil, validateSurpriz } from '../engine/acil.js?v=a854c24b';
+import { SURPRIZ_ACIKLAMA, SURPRIZ_BY_ID, SURPRIZ_TURLER } from '../data/surpriz.js?v=a854c24b';
+import { surprizSetupView } from './surprizviews.js?v=a854c24b';
+import { acilGameView, acilSetupView } from './acilviews.js?v=a854c24b';
                                                                      
-import { cleanMeslekSetup, createMeslekGame, MESLEK_MAX_PLAYERS, MESLEK_SURELER, meslekDoga, meslekTers, meslekReduce, meslekSkipResult, meslekSureMs, meslekSureSn, normalizeMeslekGame, validateMeslek } from '../engine/meslek.js?v=b26a2ab3';
-import { MESLEK_BY_ID } from '../data/meslek.js?v=b26a2ab3';
-import { meslekCountdown, meslekGameView, meslekSetupView } from './meslekviews.js?v=b26a2ab3';
-import { meslekAttach, meslekDetach, meslekHareketAzalt, meslekReset, meslekToggle } from './meslekctl.js?v=b26a2ab3';
+import { cleanMeslekSetup, createMeslekGame, MESLEK_MAX_PLAYERS, MESLEK_SURELER, meslekDoga, meslekTers, meslekReduce, meslekSkipResult, meslekSureMs, meslekSureSn, normalizeMeslekGame, validateMeslek } from '../engine/meslek.js?v=a854c24b';
+import { MESLEK_BY_ID } from '../data/meslek.js?v=a854c24b';
+import { meslekCountdown, meslekGameView, meslekSetupView } from './meslekviews.js?v=a854c24b';
+import { meslekAttach, meslekDetach, meslekHareketAzalt, meslekReset, meslekToggle } from './meslekctl.js?v=a854c24b';
                                                                   
-import { cleanMimikSetup, createMimikGame, MIMIK_MAX_PLAYERS, MIMIK_MIN_PLAYERS, mimikReduce, mimikSkipResult, mimikSureMs, normalizeMimikGame, validateMimik } from '../engine/mimik.js?v=b26a2ab3';
-import { MIMIK_BY_ID } from '../data/mimik.js?v=b26a2ab3';
-import { mimikCountdown, mimikGameView, mimikSetupView } from './mimikviews.js?v=b26a2ab3';
+import { cleanMimikSetup, createMimikGame, MIMIK_MAX_PLAYERS, MIMIK_MIN_PLAYERS, mimikReduce, mimikSkipResult, mimikSureMs, normalizeMimikGame, validateMimik } from '../engine/mimik.js?v=a854c24b';
+import { MIMIK_BY_ID } from '../data/mimik.js?v=a854c24b';
+import { mimikCountdown, mimikGameView, mimikSetupView } from './mimikviews.js?v=a854c24b';
                                                                         
-import { cleanTiyatroSetup, createTiyatroGame, normalizeTiyatroGame, tiyatroReduce, TIYATRO_MAX_PLAYERS, tiyatroVoters, validateTiyatro } from '../engine/tiyatro.js?v=b26a2ab3';
-import { tiyatroGameView, tiyatroSetupView } from './tiyatroviews.js?v=b26a2ab3';
-import { holdEmbeds, itemFromLink } from './embed.js?v=b26a2ab3';
-import { memeGameView, memeLinkCheck, memePickRows, memeSetupView } from './memeviews.js?v=b26a2ab3';
-import { createTeamGame, normalizeTeamGame, SOLO_MAX, teamReduce, validateSetup } from '../engine/team.js?v=b26a2ab3';
-import { createToneGame, toneAutoBegin, toneReduce, toneSkipResult, toneVoteAll, TONE_MAX_PLAYERS, TONE_SENTENCE_MAX, TONE_TEXT_MAX, validateTone } from '../engine/tone.js?v=b26a2ab3';
-import { cleanKyo, validateKyo } from '../engine/kyo.js?v=b26a2ab3';
-import { scoringOf } from '../engine/rules.js?v=b26a2ab3';
-import { kyoWriteSeconds } from '../engine/timing.js?v=b26a2ab3';
-import { TONES, TONE_SENTENCES } from '../data/tone.js?v=b26a2ab3';
-import { createQuickGame, quickReduce, validateQuick, PREP_SEC as QUICK_PREP_SEC, VOTE_WINDOW_MS } from '../engine/quickrole.js?v=b26a2ab3';
-import { newSeed } from '../engine/rng.js?v=b26a2ab3';
-import { CLASSIC } from '../data/classic.js?v=b26a2ab3';
-import { QUICK } from '../data/quick.js?v=b26a2ab3';
-import { CLASSIC_BY_ID, defaultMemeSetup, defaultSurprizForm, formKart, defaultToneSetup, emptyKyo, initialUI } from './state.js?v=b26a2ab3';
-import { cardOfTurn } from './cards.js?v=b26a2ab3';
-import { addSaved, readSaved } from './kyostore.js?v=b26a2ab3';
-import { kyoInput, refreshKyoForm } from './kyoviews.js?v=b26a2ab3';
-import { toneGameView, toneRemaining } from './toneviews.js?v=b26a2ab3';
+import { cleanTiyatroSetup, createTiyatroGame, normalizeTiyatroGame, tiyatroReduce, TIYATRO_MAX_PLAYERS, tiyatroVoters, validateTiyatro } from '../engine/tiyatro.js?v=a854c24b';
+import { tiyatroGameView, tiyatroSetupView } from './tiyatroviews.js?v=a854c24b';
+import { holdEmbeds, itemFromLink } from './embed.js?v=a854c24b';
+import { memeGameView, memeLinkCheck, memePickRows, memeSetupView } from './memeviews.js?v=a854c24b';
+import { createTeamGame, normalizeTeamGame, SOLO_MAX, teamReduce, validateSetup } from '../engine/team.js?v=a854c24b';
+import { createToneGame, toneAutoBegin, toneReduce, toneSkipResult, toneVoteAll, TONE_MAX_PLAYERS, TONE_SENTENCE_MAX, TONE_TEXT_MAX, validateTone } from '../engine/tone.js?v=a854c24b';
+import { cleanKyo, validateKyo } from '../engine/kyo.js?v=a854c24b';
+import { scoringOf } from '../engine/rules.js?v=a854c24b';
+import { kyoWriteSeconds } from '../engine/timing.js?v=a854c24b';
+import { TONES, TONE_SENTENCES } from '../data/tone.js?v=a854c24b';
+import { createQuickGame, quickReduce, validateQuick, PREP_SEC as QUICK_PREP_SEC, VOTE_WINDOW_MS } from '../engine/quickrole.js?v=a854c24b';
+import { newSeed } from '../engine/rng.js?v=a854c24b';
+import { CLASSIC } from '../data/classic.js?v=a854c24b';
+import { QUICK } from '../data/quick.js?v=a854c24b';
+import { CLASSIC_BY_ID, defaultMemeSetup, defaultSurprizForm, formKart, defaultToneSetup, emptyKyo, initialUI } from './state.js?v=a854c24b';
+import { cardOfTurn } from './cards.js?v=a854c24b';
+import { addSaved, readSaved } from './kyostore.js?v=a854c24b';
+import { kyoInput, refreshKyoForm } from './kyoviews.js?v=a854c24b';
+import { toneGameView, toneRemaining } from './toneviews.js?v=a854c24b';
                                            
-import { skipsResult, wheelAngleFor } from './common.js?v=b26a2ab3';
+import { skipsResult, wheelAngleFor } from './common.js?v=a854c24b';
                                              
-import { gecisYonu, sayiGoster } from './geri.js?v=b26a2ab3';
-import { sesHandlers, sesBirak, sesSonrasi, sesKurulumAyarla, ses as sesDurum } from './sesctl.js?v=b26a2ab3';
-import { bosAdaOdaklan, uyariGoster, uyariKur } from './uyari.js?v=b26a2ab3';
-import { SES_MAX_OYUNCU, sesKurulumHata, temizSesKurulum } from '../ses/oyun.js?v=b26a2ab3';
-import { SES_KARTLARI } from '../data/ses.js?v=b26a2ab3';
-import { sesSetupView, sesView } from './sesviews.js?v=b26a2ab3';
-import { kayitDestekli } from '../ses/kayit.js?v=b26a2ab3';
-import { denemeAcik, denemeDegistir, denemeUrl, denemeYaz, dokunSay } from '../ses/deneme.js?v=b26a2ab3';
+import { gecisYonu, sayiGoster } from './geri.js?v=a854c24b';
+import { sesHandlers, sesBirak, sesSonrasi, sesKurulumAyarla, ses as sesDurum } from './sesctl.js?v=a854c24b';
+import { bosAdaOdaklan, uyariGoster, uyariKur } from './uyari.js?v=a854c24b';
+import { SES_MAX_OYUNCU, sesKurulumHata, temizSesKurulum } from '../ses/oyun.js?v=a854c24b';
+import { SES_KARTLARI } from '../data/ses.js?v=a854c24b';
+import { sesSetupView, sesView } from './sesviews.js?v=a854c24b';
+import { kayitDestekli } from '../ses/kayit.js?v=a854c24b';
+import { denemeAcik, denemeDegistir, denemeUrl, denemeYaz, dokunSay } from '../ses/deneme.js?v=a854c24b';
                                                    
-import { guvenliDepo, kuralBaglantisiEkle, kuralGerekli, kuralGorulduYaz, kuralModuOf, kuralView } from './kuralekrani.js?v=b26a2ab3';
+import { guvenliDepo, kuralBaglantisiEkle, kuralGerekli, kuralGorulduYaz, kuralModuOf, kuralView } from './kuralekrani.js?v=a854c24b';
                                                     
-import { formatView, legalView, menuView, quickSetupView, rulesView, soloPlayersView, teamPlayersView, teamRolesView, teamSettingsView, toneSetupView } from './setupviews.js?v=b26a2ab3';
-import { mmss, PREP_SEC, PREP_UNTIMED_SEC, sceneTiming, teamGameView } from './teamviews.js?v=b26a2ab3';
-import { countdownOverlay, quickGameView, quickSheets } from './quickviews.js?v=b26a2ab3';
-import { keepAwake, onAppActive, onBackButton, vibrate } from './platform.js?v=b26a2ab3';
-import { forgetSeat, Net, savedSeat, serverUrl } from './net.js?v=b26a2ab3';
+import { formatView, legalView, menuView, quickSetupView, rulesView, soloPlayersView, teamPlayersView, teamRolesView, teamSettingsView, toneSetupView } from './setupviews.js?v=a854c24b';
+import { mmss, PREP_SEC, PREP_UNTIMED_SEC, sceneTiming, teamGameView } from './teamviews.js?v=a854c24b';
+import { countdownOverlay, quickGameView, quickSheets } from './quickviews.js?v=a854c24b';
+import { keepAwake, onAppActive, onBackButton, vibrate } from './platform.js?v=a854c24b';
+import { kameraAc, kameraAcikMi, kameraArkaPlan, kameraDestekli, kameraKapat } from '../kamera/ctl.js?v=a854c24b';
+import { eskiKayitlariSil } from '../kamera/yerel.js?v=a854c24b';
+import { forgetSeat, Net, savedSeat, serverUrl } from './net.js?v=a854c24b';
                                           
-import { leaveSheet, lobbyView, onlineHomeView } from './onlineviews.js?v=b26a2ab3';
-import { gameKey, nextDeadline, validCode } from '../online/room.js?v=b26a2ab3';
+import { leaveSheet, lobbyView, onlineHomeView } from './onlineviews.js?v=a854c24b';
+import { gameKey, nextDeadline, validCode } from '../online/room.js?v=a854c24b';
                                                                    
 
 const KEY_GAME = 'taklidim.v1.game';
@@ -786,7 +788,17 @@ function bildirim(msg        )       {
   window.setTimeout(() => el.remove(), 3000);
 }
 
+/** Kamera katmanı kapanınca ekran uyanık tutma, açılmadan önceki duruma döner (oyun ve Deneme ekranı). */
+const kameraKapaninca = ()       => {
+  void keepAwake(ui.view === 'game' || ui.view === 'lobby');
+  // Yalnız kamera duraklattıysa (kamera açılırken oyunuDurakla true döndü) oyun kendiliğinden devam eder; kullanıcı zaten duraklatmışsa duraklı kalır.
+  if (kameraDuraklatti && !ui.online && document.visibilityState === 'visible' && ui.sheet === 'pause') oyunuSurdur();
+  kameraDuraklatti = false;
+};
+let kameraDuraklatti = false;
+
 const sesH = sesHandlers({
+  kamera: (o) => kameraAc({ ...o, kapaninca: kameraKapaninca }),
   render: () => render(),
   menu: () => {
     ui.view = 'menu';
@@ -796,6 +808,12 @@ const sesH = sesHandlers({
 
 const handlers                                    = {
   ...sesH,
+  /** Performans ekranındaki kamera düğmesi: katman oyun evresini değiştirmez; çevrimdışı oyun önce durdurulur (süre sayaçları akmasın). */
+  kameraAc: (d) => {
+    if (kameraAcikMi()) return;
+    kameraDuraklatti = !ui.online && oyunuDurakla();
+    kameraAc({ gorev: root.querySelector('.kam-ac .kam-gorev')?.textContent ?? '', kapaninca: kameraKapaninca });
+  },
   pickSes: () => handlers.go({ v: 'sesSetup' }),
   addSesName: () => {
     if (ui.sesKur.names.length >= SES_MAX_OYUNCU) return;
@@ -1721,13 +1739,7 @@ const handlers                                    = {
     ui.sheet = 'pause';
     render();
   },
-  resumeGame: () => {
-    ui.sheet = null;
-    if (ui.game?.mode === 'team') team({ type: 'resume', now: Date.now() });
-    if (ui.game?.mode === 'emoji') emoji({ type: 'resume', now: Date.now() });
-    if (ui.game?.mode === 'acil') acil({ type: 'resume', now: Date.now() });
-    render();
-  },
+  resumeGame: () => oyunuSurdur(),
   sheet: (d) => {
     ui.sheet = d.v               ;
     render();
@@ -2184,7 +2196,8 @@ function msSayimTik(g                        , now        )       {
 }
 
 function tick()       {
-  if (ui.online) return onlineTick();
+  if (ui.online) return onlineTick(); // online: oda saati ve ağ işleri kamera açıkken de yürür (katman yalnız yereldir)
+  if (kameraAcikMi()) return; // çevrimdışı: kamera katmanı açıkken arkadaki oyun ilerlemez (evre değişmez)
   const g = ui.game;
   if (ui.view !== 'game' || !g) return;
   const now = Date.now();
@@ -2316,6 +2329,10 @@ setInterval(tick, 200);
 // ---------- Android geri tuşu ----------
 
 onBackButton(() => {
+  if (kameraAcikMi()) {
+    kameraKapat(); // kamera katmanı en üstte: önce o kapanır
+    return true;
+  }
   if (Date.now() < swallowClicksUntil) return true;
   const help = root.querySelector('.help.open');
   if (help) {
@@ -2361,9 +2378,59 @@ onBackButton(() => {
 
 // Android'de ayrıca uygulama yaşam döngüsü: WebView'ın visibilitychange'i geciktirmesine karşı sigorta.
 onAppActive((active) => {
+  if (!active) kameraArkaPlan();
   holdEmbeds(document.querySelectorAll                   ('.meme-frame iframe'), !active);
   if (!active && ui.view === 'ses') sesH.sesArka ({});
 });
+
+/** oyunuDurakla'nın karşı parçası: duraklamayı kaldırır; sayaçlar kalan süreden sürer. resumeGame işleyicisi de bunu kullanır. */
+function oyunuSurdur()       {
+  ui.sheet = null;
+  if (ui.game?.mode === 'team') team({ type: 'resume', now: Date.now() });
+  if (ui.game?.mode === 'emoji') emoji({ type: 'resume', now: Date.now() });
+  if (ui.game?.mode === 'acil') acil({ type: 'resume', now: Date.now() });
+  render();
+}
+
+/** Çevrimdışı oyunu durdurur: arka plana geçişte ve kamera katmanı açılırken (sahne sayacı, 3-2-1 ve metin akışı durur; menü açık = duraklı). */
+function oyunuDurakla()          {
+  let durakladi = false;
+  if (ui.game?.mode === 'emoji') {
+    if (eCountAt) {
+      eCountAt = 0; // 3-2-1 iptal; katman kalmasın
+      render();
+    }
+    if (ui.game.phase === 'play' && ui.game.clock.pausedAt === null) {
+      emoji({ type: 'pause', now: Date.now() });
+      ui.sheet = 'pause';
+      durakladi = true;
+      render();
+    }
+  }
+  if (ui.game?.mode === 'meslek' || ui.game?.mode === 'mimik') {
+    if (msCountAt) {
+      msCountAt = 0; // 3-2-1 iptal; katman kalmasın
+      render();
+    } else if (ui.game.phase === 'play' && !ui.sheet) {
+      ui.sheet = 'pause'; // metin durur (menü açık = duraklı)
+      durakladi = true;
+      render();
+    }
+  }
+  if (ui.game?.mode === 'acil' && ui.game.phase === 'play' && ui.game.clock.pausedAt === null) {
+    acil({ type: 'pause', now: Date.now() });
+    ui.sheet = 'pause';
+    durakladi = true;
+    render();
+  }
+  if (ui.game?.mode === 'team' && ui.game.phase === 'scene' && !ui.game.paused) {
+    team({ type: 'pause', now: Date.now() });
+    ui.sheet = 'pause';
+    durakladi = true;
+    render();
+  }
+  return durakladi;
+}
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden' && ui.view === 'ses') sesH.sesArka ({});
@@ -2377,38 +2444,10 @@ document.addEventListener('visibilitychange', () => {
     }
     return;
   }
-  // Arka plana geçince sahne sayacı durur (s.38).
+  // Arka plana geçince sahne sayacı durur (s.38). Kamera kaydı da durur ve atılır.
   if (document.visibilityState === 'hidden') {
-    if (ui.game?.mode === 'emoji') {
-      if (eCountAt) {
-        eCountAt = 0; // 3-2-1 iptal; katman kalmasın
-        render();
-      }
-      if (ui.game.phase === 'play' && ui.game.clock.pausedAt === null) {
-        emoji({ type: 'pause', now: Date.now() });
-        ui.sheet = 'pause';
-        render();
-      }
-    }
-    if (ui.game?.mode === 'meslek' || ui.game?.mode === 'mimik') {
-      if (msCountAt) {
-        msCountAt = 0; // 3-2-1 iptal; katman kalmasın
-        render();
-      } else if (ui.game.phase === 'play' && !ui.sheet) {
-        ui.sheet = 'pause'; // metin durur (menü açık = duraklı)
-        render();
-      }
-    }
-    if (ui.game?.mode === 'acil' && ui.game.phase === 'play' && ui.game.clock.pausedAt === null) {
-      acil({ type: 'pause', now: Date.now() });
-      ui.sheet = 'pause';
-      render();
-    }
-    if (ui.game?.mode === 'team' && ui.game.phase === 'scene' && !ui.game.paused) {
-      team({ type: 'pause', now: Date.now() });
-      ui.sheet = 'pause';
-      render();
-    }
+    kameraArkaPlan();
+    oyunuDurakla();
   } else if (ui.view === 'game') {
     void keepAwake(true);
   }
@@ -2452,6 +2491,10 @@ try {
     }
   }
 }
+
+// Kamera: yalnız destekleyen cihazda düğmeler görünür (CSS html.kam-var). Önceki oturumdan kalmış kayıt dosyaları silinir.
+document.documentElement.classList.toggle('kam-var', kameraDestekli());
+void eskiKayitlariSil();
 
 uyariKur();
 render();

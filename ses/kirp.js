@@ -1,7 +1,7 @@
 // Dalga karşılaştırması için baş ve sondaki sessizliği bulur. YALNIZ ekranda gösterim ve çalma içindir:
 // puanlama (oznitelik.ts, puan.ts) bunu kullanmaz, puan sonucu değişmez.
 // Eşikler puanlamadakilerle aynı sabitlerdir (AYAR.sessizRms, goreliEsik, gurultuKatsayi).
-import { AYAR } from './ayar.js?v=b26a2ab3';
+import { AYAR } from './ayar.js?v=a854c24b';
 
                          
                                          

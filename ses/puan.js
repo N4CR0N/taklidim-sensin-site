@@ -1,8 +1,8 @@
 // Ses doğruluğu: kural tabanlı puan (Aşama 1). Saf fonksiyonlar; sabitler ayar.ts'deki AYAR'da.
 // Orijinal ve taklit aynı `analiz` yolundan geçip buraya `Oz` olarak gelir.
-import { AYAR } from './ayar.js?v=b26a2ab3';
+import { AYAR } from './ayar.js?v=a854c24b';
                                         
-import { analiz } from './oznitelik.js?v=b26a2ab3';
+import { analiz } from './oznitelik.js?v=a854c24b';
                                          
 
 /** Sakoe-Chiba bantlı DTW; yol uzunluğuna bölünmüş ortalama maliyet döner. */
