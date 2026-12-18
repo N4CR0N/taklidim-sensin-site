@@ -4,75 +4,77 @@
                                                           
                                                                
                                                                
-import { createMemeGame, MEME_IMITATIONS, MEME_MAX_PLAYERS, memeApplyRemoved, memeAutoBegin, memeReduce, memeSkipResult, memeVoteAll, normalizeMemeGame, validateMeme } from '../engine/meme.js?v=e8c6bcf0';
+import { createMemeGame, MEME_IMITATIONS, MEME_MAX_PLAYERS, memeApplyRemoved, memeAutoBegin, memeReduce, memeSkipResult, memeVoteAll, normalizeMemeGame, validateMeme } from '../engine/meme.js?v=4ab5863e';
                                                      
-import { fetchRemoved, readRemovedCache, removedUrl } from '../data/yasal.js?v=e8c6bcf0';
-import { MEME_CARDS } from '../data/meme.js?v=e8c6bcf0';
+import { fetchRemoved, readRemovedCache, removedUrl } from '../data/yasal.js?v=4ab5863e';
+import { MEME_CARDS } from '../data/meme.js?v=4ab5863e';
                                                                   
-import { cleanEmojiSetup, createEmojiGame, EMOJI_MAX_PLAYERS, emojiReduce, emojiRemainingMs, emojiSkipResult, normalizeEmojiGame, validateEmoji } from '../engine/emoji.js?v=e8c6bcf0';
-import { emojiCountdown, emojiGameView, emojiSetupView } from './emojiviews.js?v=e8c6bcf0';
+import { cleanEmojiSetup, createEmojiGame, EMOJI_MAX_PLAYERS, emojiReduce, emojiRemainingMs, emojiSkipResult, normalizeEmojiGame, validateEmoji } from '../engine/emoji.js?v=4ab5863e';
+import { emojiCountdown, emojiGameView, emojiSetupView } from './emojiviews.js?v=4ab5863e';
                                                                
-import { ACIL_MAX_PLAYERS, acilIsSurpriz, acilReduce, acilRemainingMs, acilSkipResult, cleanAcilSetup, cleanSurprizKur, createAcilGame, normalizeAcilGame, validateAcil, validateSurpriz } from '../engine/acil.js?v=e8c6bcf0';
-import { SURPRIZ_ACIKLAMA, SURPRIZ_BY_ID, SURPRIZ_TURLER } from '../data/surpriz.js?v=e8c6bcf0';
-import { surprizSetupView } from './surprizviews.js?v=e8c6bcf0';
-import { acilGameView, acilSetupView } from './acilviews.js?v=e8c6bcf0';
+import { ACIL_MAX_PLAYERS, acilIsSurpriz, acilReduce, acilRemainingMs, acilSkipResult, cleanAcilSetup, cleanSurprizKur, createAcilGame, normalizeAcilGame, validateAcil, validateSurpriz } from '../engine/acil.js?v=4ab5863e';
+import { SURPRIZ_ACIKLAMA, SURPRIZ_BY_ID, SURPRIZ_TURLER } from '../data/surpriz.js?v=4ab5863e';
+import { surprizSetupView } from './surprizviews.js?v=4ab5863e';
+import { acilGameView, acilSetupView } from './acilviews.js?v=4ab5863e';
                                                                      
-import { cleanMeslekSetup, createMeslekGame, MESLEK_MAX_PLAYERS, MESLEK_SURELER, meslekDoga, meslekTers, meslekReduce, meslekSkipResult, meslekSureMs, meslekSureSn, normalizeMeslekGame, validateMeslek } from '../engine/meslek.js?v=e8c6bcf0';
-import { MESLEK_BY_ID } from '../data/meslek.js?v=e8c6bcf0';
-import { meslekCountdown, meslekGameView, meslekSetupView } from './meslekviews.js?v=e8c6bcf0';
-import { meslekAttach, meslekDetach, meslekHareketAzalt, meslekReset, meslekToggle } from './meslekctl.js?v=e8c6bcf0';
+import { CARK_MIN, cleanMeslekSetup, createMeslekGame, MESLEK_MAX_PLAYERS, MESLEK_SURELER, meslekDoga, meslekKendi, meslekTers, meslekReduce, meslekSkipResult, meslekSureMs, meslekSureSn, normalizeMeslekGame, validateMeslek } from '../engine/meslek.js?v=4ab5863e';
+import { MESLEK_BY_ID } from '../data/meslek.js?v=4ab5863e';
+import { meslekCountdown, meslekGameView, meslekSetupView } from './meslekviews.js?v=4ab5863e';
+import { meslekAttach, meslekDetach, meslekHareketAzalt, meslekReset, meslekToggle } from './meslekctl.js?v=4ab5863e';
                                                                
-import { AKIM_BES_MS, AKIM_MAX_PLAYERS, AKIM_SAHTEKAR_MIN, AKIM_SAYIM_MS, AKIM_SECIMLER, akimReduce, cleanAkimSetup, createAkimGame, normalizeAkimGame, ritimSureMs, validateAkim } from '../engine/akim.js?v=e8c6bcf0';
-import { akimGameView, akimSetupView } from './akimviews.js?v=e8c6bcf0';
-import { ritimBaslat, ritimDurdur, sahtekarDugmesiniGuncelle } from './akimctl.js?v=e8c6bcf0';
+import { AKIM_BES_MS, AKIM_MAX_PLAYERS, AKIM_SAHTEKAR_MIN, AKIM_SAYIM_MS, AKIM_SECIMLER, akimReduce, cleanAkimSetup, createAkimGame, normalizeAkimGame, ritimSureMs, validateAkim } from '../engine/akim.js?v=4ab5863e';
+import { akimGameView, akimSetupView } from './akimviews.js?v=4ab5863e';
+import { ritimBaslat, ritimDurdur, sahtekarDugmesiniGuncelle } from './akimctl.js?v=4ab5863e';
                                                                   
-import { cleanMimikSetup, createMimikGame, MIMIK_MAX_PLAYERS, MIMIK_MIN_PLAYERS, mimikReduce, mimikSkipResult, mimikSureMs, normalizeMimikGame, validateMimik } from '../engine/mimik.js?v=e8c6bcf0';
-import { MIMIK_BY_ID } from '../data/mimik.js?v=e8c6bcf0';
-import { mimikCountdown, mimikGameView, mimikSetupView } from './mimikviews.js?v=e8c6bcf0';
+import { cleanMimikSetup, createMimikGame, MIMIK_MAX_PLAYERS, MIMIK_MIN_PLAYERS, mimikReduce, mimikSkipResult, mimikSureMs, normalizeMimikGame, validateMimik } from '../engine/mimik.js?v=4ab5863e';
+import { MIMIK_BY_ID } from '../data/mimik.js?v=4ab5863e';
+import { mimikCountdown, mimikGameView, mimikSetupView } from './mimikviews.js?v=4ab5863e';
                                                                         
-import { cleanTiyatroSetup, createTiyatroGame, normalizeTiyatroGame, tiyatroReduce, TIYATRO_MAX_PLAYERS, tiyatroVoters, validateTiyatro } from '../engine/tiyatro.js?v=e8c6bcf0';
-import { tiyatroGameView, tiyatroSetupView } from './tiyatroviews.js?v=e8c6bcf0';
-import { holdEmbeds, itemFromLink } from './embed.js?v=e8c6bcf0';
-import { memeGameView, memeLinkCheck, memePickRows, memeSetupView } from './memeviews.js?v=e8c6bcf0';
-import { createTeamGame, normalizeTeamGame, SOLO_MAX, teamReduce, validateSetup } from '../engine/team.js?v=e8c6bcf0';
-import { createToneGame, toneAutoBegin, toneReduce, toneSkipResult, toneVoteAll, TONE_MAX_PLAYERS, TONE_SENTENCE_MAX, TONE_TEXT_MAX, validateTone } from '../engine/tone.js?v=e8c6bcf0';
-import { cleanKyo, validateKyo } from '../engine/kyo.js?v=e8c6bcf0';
-import { scoringOf } from '../engine/rules.js?v=e8c6bcf0';
-import { kyoWriteSeconds } from '../engine/timing.js?v=e8c6bcf0';
-import { TONES, TONE_SENTENCES } from '../data/tone.js?v=e8c6bcf0';
-import { createQuickGame, quickReduce, validateQuick, PREP_SEC as QUICK_PREP_SEC, VOTE_WINDOW_MS } from '../engine/quickrole.js?v=e8c6bcf0';
-import { newSeed } from '../engine/rng.js?v=e8c6bcf0';
-import { CLASSIC } from '../data/classic.js?v=e8c6bcf0';
-import { QUICK } from '../data/quick.js?v=e8c6bcf0';
-import { CLASSIC_BY_ID, defaultMemeSetup, defaultSurprizForm, formKart, defaultToneSetup, emptyKyo, initialUI } from './state.js?v=e8c6bcf0';
-import { cardOfTurn } from './cards.js?v=e8c6bcf0';
-import { addSaved, readSaved } from './kyostore.js?v=e8c6bcf0';
-import { kyoInput, refreshKyoForm } from './kyoviews.js?v=e8c6bcf0';
-import { toneGameView, toneRemaining } from './toneviews.js?v=e8c6bcf0';
+import { cleanTiyatroSetup, createTiyatroGame, normalizeTiyatroGame, tiyatroReduce, TIYATRO_MAX_PLAYERS, tiyatroVoters, validateTiyatro } from '../engine/tiyatro.js?v=4ab5863e';
+import { tiyatroGameView, tiyatroSetupView } from './tiyatroviews.js?v=4ab5863e';
+import { holdEmbeds, itemFromLink } from './embed.js?v=4ab5863e';
+import { memeGameView, memeLinkCheck, memePickRows, memeSetupView } from './memeviews.js?v=4ab5863e';
+import { createTeamGame, normalizeTeamGame, SOLO_MAX, teamReduce, validateSetup } from '../engine/team.js?v=4ab5863e';
+import { createToneGame, toneAutoBegin, toneReduce, toneSkipResult, toneVoteAll, TONE_MAX_PLAYERS, TONE_SENTENCE_MAX, TONE_TEXT_MAX, validateTone } from '../engine/tone.js?v=4ab5863e';
+import { cleanKyo, validateKyo } from '../engine/kyo.js?v=4ab5863e';
+import { scoringOf } from '../engine/rules.js?v=4ab5863e';
+import { kyoWriteSeconds } from '../engine/timing.js?v=4ab5863e';
+import { TONES, TONE_SENTENCES } from '../data/tone.js?v=4ab5863e';
+import { createQuickGame, quickReduce, validateQuick, PREP_SEC as QUICK_PREP_SEC, VOTE_WINDOW_MS } from '../engine/quickrole.js?v=4ab5863e';
+import { newSeed } from '../engine/rng.js?v=4ab5863e';
+import { CLASSIC } from '../data/classic.js?v=4ab5863e';
+import { QUICK } from '../data/quick.js?v=4ab5863e';
+import { CLASSIC_BY_ID, defaultMemeSetup, defaultSurprizForm, formKart, defaultToneSetup, emptyKyo, initialUI } from './state.js?v=4ab5863e';
+import { cardOfTurn } from './cards.js?v=4ab5863e';
+import { addSaved, readSaved } from './kyostore.js?v=4ab5863e';
+import { carkBolum, carkEkleAdim, carkEnterEkler, carkHepsiniSec, carkKendi, carkOzelSil, carkSayi, carkToggle, readCark, writeCark } from './carkstore.js?v=4ab5863e';
+import { carkEditView } from './carkviews.js?v=4ab5863e';
+import { kyoInput, refreshKyoForm } from './kyoviews.js?v=4ab5863e';
+import { toneGameView, toneRemaining } from './toneviews.js?v=4ab5863e';
                                            
-import { skipsResult, wheelAngleFor } from './common.js?v=e8c6bcf0';
+import { skipsResult, wheelAngleFor } from './common.js?v=4ab5863e';
                                              
-import { gecisYonu, sayiGoster } from './geri.js?v=e8c6bcf0';
-import { sesHandlers, sesBirak, sesSonrasi, sesKurulumAyarla, ses as sesDurum } from './sesctl.js?v=e8c6bcf0';
-import { bosAdaOdaklan, uyariGoster, uyariKur } from './uyari.js?v=e8c6bcf0';
-import { SES_MAX_OYUNCU, sesKurulumHata, temizSesKurulum } from '../ses/oyun.js?v=e8c6bcf0';
-import { SES_KARTLARI } from '../data/ses.js?v=e8c6bcf0';
-import { sesSetupView, sesView } from './sesviews.js?v=e8c6bcf0';
-import { kayitDestekli } from '../ses/kayit.js?v=e8c6bcf0';
-import { denemeAcik, denemeDegistir, denemeUrl, denemeYaz, dokunSay } from '../ses/deneme.js?v=e8c6bcf0';
+import { gecisYonu, sayiGoster } from './geri.js?v=4ab5863e';
+import { sesHandlers, sesBirak, sesSonrasi, sesKurulumAyarla, ses as sesDurum } from './sesctl.js?v=4ab5863e';
+import { bosAdaOdaklan, uyariGoster, uyariKur } from './uyari.js?v=4ab5863e';
+import { SES_MAX_OYUNCU, sesKurulumHata, temizSesKurulum } from '../ses/oyun.js?v=4ab5863e';
+import { SES_KARTLARI } from '../data/ses.js?v=4ab5863e';
+import { sesSetupView, sesView } from './sesviews.js?v=4ab5863e';
+import { kayitDestekli } from '../ses/kayit.js?v=4ab5863e';
+import { denemeAcik, denemeDegistir, denemeUrl, denemeYaz, dokunSay } from '../ses/deneme.js?v=4ab5863e';
                                                    
-import { guvenliDepo, kuralBaglantisiEkle, kuralGerekli, kuralGorulduYaz, kuralModuOf, kuralView } from './kuralekrani.js?v=e8c6bcf0';
+import { guvenliDepo, kuralBaglantisiEkle, kuralGerekli, kuralGorulduYaz, kuralModuOf, kuralView } from './kuralekrani.js?v=4ab5863e';
                                                     
-import { formatView, legalView, menuView, quickSetupView, rulesView, soloPlayersView, teamPlayersView, teamRolesView, teamSettingsView, toneSetupView } from './setupviews.js?v=e8c6bcf0';
-import { mmss, PREP_SEC, PREP_UNTIMED_SEC, sceneTiming, teamGameView } from './teamviews.js?v=e8c6bcf0';
-import { countdownOverlay, quickGameView, quickSheets } from './quickviews.js?v=e8c6bcf0';
-import { keepAwake, onAppActive, onBackButton, vibrate } from './platform.js?v=e8c6bcf0';
-import { kameraAc, kameraAcikMi, kameraArkaPlan, kameraDestekli, kameraKapat } from '../kamera/ctl.js?v=e8c6bcf0';
-import { eskiKayitlariSil } from '../kamera/yerel.js?v=e8c6bcf0';
-import { forgetSeat, Net, savedSeat, serverUrl } from './net.js?v=e8c6bcf0';
+import { formatView, legalView, menuView, quickSetupView, rulesView, soloPlayersView, teamPlayersView, teamRolesView, teamSettingsView, toneSetupView } from './setupviews.js?v=4ab5863e';
+import { mmss, PREP_SEC, PREP_UNTIMED_SEC, sceneTiming, teamGameView } from './teamviews.js?v=4ab5863e';
+import { countdownOverlay, quickGameView, quickSheets } from './quickviews.js?v=4ab5863e';
+import { keepAwake, onAppActive, onBackButton, vibrate } from './platform.js?v=4ab5863e';
+import { kameraAc, kameraAcikMi, kameraArkaPlan, kameraDestekli, kameraKapat } from '../kamera/ctl.js?v=4ab5863e';
+import { eskiKayitlariSil } from '../kamera/yerel.js?v=4ab5863e';
+import { forgetSeat, Net, savedSeat, serverUrl } from './net.js?v=4ab5863e';
                                           
-import { leaveSheet, lobbyView, onlineHomeView } from './onlineviews.js?v=e8c6bcf0';
-import { gameKey, nextDeadline, validCode } from '../online/room.js?v=e8c6bcf0';
+import { leaveSheet, lobbyView, onlineHomeView } from './onlineviews.js?v=4ab5863e';
+import { gameKey, nextDeadline, validCode } from '../online/room.js?v=4ab5863e';
                                                                    
 
 const KEY_GAME = 'taklidim.v1.game';
@@ -400,6 +402,7 @@ if (draft) {
   // Eski taslakta `meslek` yok: varsayılan kalır.
   const ms = cleanMeslekSetup(draft?.meslek);
   if (ms) ui.meslek = ms;
+  ui.cark = readCark(); // Kendi çarkım seçimi taslaktan ayrı, kendi anahtarında durur
   const mm = cleanMimikSetup(draft?.mimik);
   if (mm) ui.mimik = mm;
   // Eski taslakta `tiyatro` yok: varsayılan kalır.
@@ -466,6 +469,7 @@ function render()       {
       emojiSetup: () => emojiSetupView(ui),
       acilSetup: () => acilSetupView(ui),
       meslekSetup: () => meslekSetupView(ui),
+      carkEdit: () => carkEditView(ui),
       mimikSetup: () => mimikSetupView(ui),
       tiyatroSetup: () => tiyatroSetupView(ui),
       akimSetup: () => akimSetupView(ui),
@@ -636,6 +640,14 @@ function acil(a            )       {
   next = acilSkip(next); // "Gizli, sonda göster": sonuç ekranı atlanır
   ui.game = next;
   afterChange(prev, next);
+  render();
+}
+
+/** Kendi çarkım seçimi değişti: telefona yaz, uyarıyı güncelle, çiz. */
+function carkDegis(c                , hata = '')       {
+  ui.cark = c;
+  ui.carkHata = hata;
+  writeCark(c);
   render();
 }
 
@@ -927,6 +939,7 @@ const handlers                                    = {
     if (ui.sheet === 'info') ui.sheet = null;
     ui.view = d.v        ;
     ui.error = null;
+    ui.carkHata = '';
     render();
   },
   /** Kural ekranı: "Anladım" modu görüldü yazar ve kurulum ekranına döner. */
@@ -1191,13 +1204,40 @@ const handlers                                    = {
       if (d.v === 'dogaclama' || d.v === 'ters') s.tur = d.v;
       else delete s.tur;
     } else if (d.k === 'sure') s.sure = MESLEK_SURELER.includes(Number(d.v)) ? Number(d.v) : 30;
-    else if (d.k === 'rounds') s.rounds = Number(d.v);
+    else if (d.k === 'cark') {
+      // Hepsi varsayılandır: alan kaydedilmez. Seçim (taklidim.v1.cark) Hepsi'ye dönünce de korunur.
+      if (d.v === 'kendi') s.cark = 'kendi';
+      else delete s.cark;
+    } else if (d.k === 'rounds') s.rounds = Number(d.v);
     else if (d.k === 'scores') s.scores = d.v === 'hidden' ? 'hidden' : 'open';
     saveDraft();
     render();
   },
+  /** Kendi çarkım düzenleme ekranı: seçimi değiştirir, telefona yazar, yeniden çizer (kaydırma korunur). */
+  carkTog: (d) => carkDegis(carkToggle(ui.cark, String(d.id))),
+  carkBolum: (d) => carkDegis(carkBolum(ui.cark, d.g === 'uslup' ? 'uslup' : 'meslek', d.s === '1')),
+  carkDefault: () => carkDegis(carkHepsiniSec(ui.cark)),
+  carkSil: (d) => carkDegis(carkOzelSil(ui.cark, String(d.id))),
+  carkEkle: () => {
+    // Kutudaki canlı yazı esas alınır (klavye "Bitti"si input olayından önce gelebilir).
+    const kutu = root.querySelector                  ('input[data-in="carkad"]');
+    if (kutu) ui.carkAd = kutu.value;
+    const r = carkEkleAdim(ui.cark, ui.carkAd);
+    ui.carkAd = r.ad;
+    carkDegis(r.c, r.hata);
+    // Çizim kutuyu yeniden kurar: odak geri verilir ki art arda yazılabilsin (klavye açık kalır).
+    const yeni = root.querySelector                  ('input[data-in="carkad"]');
+    if (yeni) {
+      yeni.focus();
+      yeni.setSelectionRange(yeni.value.length, yeni.value.length);
+    }
+  },
+  carkTamam: () => {
+    if (carkSayi(ui.cark) < CARK_MIN) return;
+    handlers.go({ v: 'meslekSetup' });
+  },
   startMeslek: () => {
-    const setup              = { names: ui.meslek.names.map((n) => n.trim()).filter(Boolean), settings: { ...ui.meslek.settings } };
+    const setup              = { names: ui.meslek.names.map((n) => n.trim()).filter(Boolean), settings: { ...ui.meslek.settings }, ...(meslekKendi(ui.meslek.settings) ? { kendi: carkKendi(ui.cark) } : {}) };
     const err = validateMeslek(setup);
     ui.error = err;
     if (err) {
@@ -2127,6 +2167,14 @@ root.addEventListener('input', (e) => {
   else if (kind === 'ename') ui.emoji.names[Number(el.dataset.i)] = el.value;
   else if (kind === 'aname') ui.acil.names[Number(el.dataset.i)] = el.value;
   else if (kind === 'msname') ui.meslek.names[Number(el.dataset.i)] = el.value;
+  else if (kind === 'carkad') {
+    ui.carkAd = el.value; // yazarken yeniden çizim yok (odak bozulmasın)
+    if (ui.carkHata) {
+      ui.carkHata = ''; // yazmaya başlayınca uyarı kalkar
+      const u = root.querySelector             ('.cark-hata');
+      if (u) u.textContent = '';
+    }
+  }
   else if (kind === 'mmname') ui.mimik.names[Number(el.dataset.i)] = el.value;
   else if (kind === 'tyname') ui.tiyatro.names[Number(el.dataset.i)] = el.value;
   else if (kind === 'akname') {
@@ -2192,6 +2240,10 @@ root.addEventListener('change', (e) => {
 
 root.addEventListener('keydown', (e) => {
   const el = e.target                    ;
+  if (carkEnterEkler(e.key, el.dataset.in, e.isComposing)) {
+    e.preventDefault();
+    return handlers.carkEkle({});
+  }
   if (e.key === 'Enter' && el.dataset.in === 'ocode') return handlers.onlineJoin({});
   if (e.key === 'Enter' && (el.dataset.in === 'oname' || el.dataset.in === 'lteam')) return el.blur();
   if (e.key === 'Enter' && el.dataset.in === 'toneEdit') return handlers.toneEditOk({});

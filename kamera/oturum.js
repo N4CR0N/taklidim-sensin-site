@@ -1,6 +1,6 @@
 // Kamera kaydı oturumu: durum makinesi (izin -> hazır -> geri sayım -> kayıt -> sonuç -> sil). Cihaz işleri `Cihaz`
 // arayüzünün arkasında (motor.ts gerçek, testlerde sahte); zamanlayıcı da dışarıdan verilir. Oyun evresine dokunmaz.
-import { GERI_SAYIM_SN, kayitPlani } from './saf.js?v=e8c6bcf0';
+import { GERI_SAYIM_SN, kayitPlani } from './saf.js?v=4ab5863e';
 
                                                                                    
 
