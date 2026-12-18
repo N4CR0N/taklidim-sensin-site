@@ -1,14 +1,14 @@
 // Hızlı Rol ekranları (s.34).
                                                     
                                      
-import { QUICK_BY_ID } from './state.js?v=b26a2ab3';
-import { avatar, doneStrip, esc, finalHero, fmt1, gen, holdButton, lockIcon, primary, ring, scoreBars, scoresHidden, screen, secondary, upper } from './common.js?v=b26a2ab3';
-import { currentVoter, PREP_SEC, VOTE_WINDOW_MS } from '../engine/quickrole.js?v=b26a2ab3';
-import { QUICK_SCENARIOS, quickAverages, quickTotals, quickWinner } from '../engine/rules.js?v=b26a2ab3';
+import { QUICK_BY_ID } from './state.js?v=a854c24b';
+import { avatar, doneStrip, esc, finalHero, fmt1, gen, holdButton, lockIcon, primary, ring, scoreBars, scoresHidden, screen, secondary, upper } from './common.js?v=a854c24b';
+import { currentVoter, PREP_SEC, VOTE_WINDOW_MS } from '../engine/quickrole.js?v=a854c24b';
+import { QUICK_SCENARIOS, quickAverages, quickTotals, quickWinner } from '../engine/rules.js?v=a854c24b';
 
 /** Hızlı Rol iki oyuncu: mercan ve turkuaz (senaryo kartındaki taraf renkleri). */
 const SIDE_COLORS = ['#FF5A5F', '#17B8A6'];
-import { ctxOf, netBanner, waitScreen } from './onlineviews.js?v=b26a2ab3';
+import { ctxOf, netBanner, waitScreen } from './onlineviews.js?v=a854c24b';
 
 const REL                         = { ebeveyn: 'Ebeveyn ↔ Evlat', arkadas: 'Arkadaş ↔ Arkadaş', partner: 'Partner ↔ Partner' };
 
@@ -118,7 +118,7 @@ function quickPhaseView(ui    , g           , now        )         {
             <div>${ring(left, PREP_SEC * 1000, 'qprep')}</div></div>
           <p class="scenario-mini"><b>${esc(card.title)}:</b> ${esc(card.situation)}</p>
           ${roleList(g)}
-          <p class="hint center">${g.imitation ? 'Karşındakinin konuşmasını, ses tonunu, jestlerini düşün. ' : ''}Sahne ${g.durationSec} sn · Kamerayı başka bir telefondan aç; uygulama kayıt yapmaz.</p>`,
+          <p class="hint center">${g.imitation ? 'Karşındakinin konuşmasını, ses tonunu, jestlerini düşün. ' : ''}Sahne ${g.durationSec} sn · Uygulama kendiliğinden kayıt yapmaz; kamera yalnız sen kamera düğmesine basarsan açılır ve video telefonunda kalır.</p>`,
         footer: primary('3, 2, 1 … Başlat', 'qStart'),
       });
     }
@@ -133,6 +133,7 @@ function quickPhaseView(ui    , g           , now        )         {
           ${ring(left, g.durationSec * 1000, 'qscene', { text: String(Math.max(0, Math.ceil(left / 1000))), cls: 'stage-ring q', warnMs: QUICK_WARN_MS, sub: 'saniye' })}
           ${roleList(g)}
           <p class="hint center q-hint">Süre bitince puanlamaya geçilir. Erken biterse “Sahne bitti”ye basın.</p>`,
+        kamera: `${card.title}: ${card.situation}`,
         footer: `${primary('Sahne bitti', 'q', 'data-a="sceneEnd"')}<button class="btn danger red-card" data-act="qCancel">Kırmızı Kart</button>`,
       });
     }

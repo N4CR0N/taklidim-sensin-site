@@ -1,5 +1,5 @@
 // Ses dosyası çözme, çalma ve dalga formu tepeleri (tarayıcı/WebView; Node'da çağrılmaz).
-import { sesBaglami } from './kayit.js?v=b26a2ab3';
+import { sesBaglami } from './kayit.js?v=a854c24b';
 
                         
                             
@@ -29,7 +29,7 @@ export async function yukle(url        )                 {
  
 
 /** Mono PCM'i çalar; bitince `bitti` çağrılır (durdur() ile kesilince de). */
-export function cal(pcm              , sr        , bitti            )        {
+export function cal(pcm              , sr        , bitti            , ek            )        {
   const ctx = sesBaglami();
   if (ctx.state === 'suspended') void ctx.resume();
   const buf = ctx.createBuffer(1, pcm.length, sr);
@@ -37,6 +37,7 @@ export function cal(pcm              , sr        , bitti            )        {
   const kaynak = ctx.createBufferSource();
   kaynak.buffer = buf;
   kaynak.connect(ctx.destination);
+  if (ek) kaynak.connect(ek); // kamera kaydı: klip hem hoparlöre hem kayda gider
   const t0 = ctx.currentTime;
   let son = false;
   const bit = ()       => {

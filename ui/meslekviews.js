@@ -1,10 +1,10 @@
 // Meslek Gibi Oku ekranları: kurulum, sıra, meslek kartı, teleprompter, hızlı puanlama, tur sonucu, final. Yalnız tek telefon.
                                                                  
                                      
-import { avatar, boundsBlock, boundsLine, doneStrip, esc, finalHero, fmt1, gen, loc, PERSON_COLORS, primary, qvHead, qvProgress, quickVoteRows, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper, wheel } from './common.js?v=b26a2ab3';
-import { MESLEK_BY_ID, MESLEK_GOREV_BY_ID } from '../data/meslek.js?v=b26a2ab3';
-import { MESLEK_USLUP_BY_ID, TERS_BY_ID } from '../data/uslup.js?v=b26a2ab3';
-import { MESLEK_HIZLAR, MESLEK_HIZ_ETIKET, MESLEK_MAX_PLAYERS, MESLEK_MIN_PLAYERS, MESLEK_ROUNDS_MAX, MESLEK_SURELER, MESLEK_TURLER, MESLEK_TUR_ETIKET, meslekActorId, meslekDoga, meslekKelimeSayisi, meslekOge, meslekTers, meslekSureSn, meslekPlayer, meslekSayfalar, meslekStandings, meslekSureMs, meslekTotalTurns, meslekTurnScore } from '../engine/meslek.js?v=b26a2ab3';
+import { avatar, boundsBlock, boundsLine, doneStrip, esc, finalHero, fmt1, gen, loc, PERSON_COLORS, primary, qvHead, qvProgress, quickVoteRows, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper, wheel } from './common.js?v=a854c24b';
+import { MESLEK_BY_ID, MESLEK_GOREV_BY_ID } from '../data/meslek.js?v=a854c24b';
+import { MESLEK_USLUP_BY_ID, TERS_BY_ID } from '../data/uslup.js?v=a854c24b';
+import { MESLEK_HIZLAR, MESLEK_HIZ_ETIKET, MESLEK_MAX_PLAYERS, MESLEK_MIN_PLAYERS, MESLEK_ROUNDS_MAX, MESLEK_SURELER, MESLEK_TURLER, MESLEK_TUR_ETIKET, meslekActorId, meslekDoga, meslekKelimeSayisi, meslekOge, meslekTers, meslekSureSn, meslekPlayer, meslekSayfalar, meslekStandings, meslekSureMs, meslekTotalTurns, meslekTurnScore } from '../engine/meslek.js?v=a854c24b';
 
 export const MESLEK_NAME = 'Meslek Gibi Oku';
 export const MESLEK_NOTE = 'Bir meslek kartı çıkar; metni o mesleğin tonuyla yüksek sesle oku, diğerleri puanlar';
@@ -180,6 +180,7 @@ function phaseView(ui    , g            )         {
         back: 'pause',
         help,
         cls: `ms-screen ms-wheel${bitti ? ' ms-done' : ''}${ters ? ' ms-ters' : ''}`,
+        kamera: bitti ? (ters ? `${c.ad} gibi söyle: ${tersOf(t.cardId).cumle}` : `${c.ad} gibi konuşarak: ${gorevOf(t.gorevId)}`) : undefined,
         body: `${bitti ? '' : `${prevStrip(g)}<div class="ms-sira">Sıra <b>${esc(loc(nm(g, t.actorId)))}</b>, telefonu ona ver</div>`}${wheel(ui.wheelFrom, ui.wheelTo, false, dilimYazilari(t.dilimler ?? []))}
           <div class="ms-sonuc" role="status" aria-live="polite">${sonuc}</div>`,
         footer: bitti ? (ters ? primary('Puanla', 'tersPuanla') : `${primary('Başla', 'meslekStart')}<p class="hint center">Hazır metin yok. Süre ${meslekSureSn(g.settings)} saniye</p>`) : `<button class="btn primary" data-act="meslekSpin" ${durum === 'doner' ? 'disabled' : ''}>${durum === 'doner' ? 'Dönüyor…' : 'Çarkı çevir'}</button>`,
@@ -213,6 +214,7 @@ function phaseView(ui    , g            )         {
         back: 'pause',
         help,
         body: doga ? dogaBody({ ad: oge(t.cardId).ad, etiket: t.cardId.startsWith('r') ? 'ÜSLUP' : 'MESLEK' }, gorevOf(t.gorevId), meslekSureSn(g.settings)) : prompterBody(c),
+        kamera: doga ? `${oge(t.cardId).ad} gibi konuşarak: ${gorevOf(t.gorevId)}` : `${card(t.cardId).meslek} gibi oku: ${card(t.cardId).baslik}`,
         footer: primary('Bitti', 'meslekBitti'),
       });
     }

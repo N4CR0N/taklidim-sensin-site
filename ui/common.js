@@ -1,5 +1,6 @@
 // Ortak arayüz yardımcıları: kaçış, sayı biçimi, ekran iskeleti, çark, sayaç halkası, kürsü, Sınır Listesi.
-import { BOUNDARIES, BOUNDARY_ASK } from '../data/boundaries.js?v=b26a2ab3';
+import { BOUNDARIES, BOUNDARY_ASK } from '../data/boundaries.js?v=a854c24b';
+import { gorevKirp } from '../kamera/saf.js?v=a854c24b';
 
 export const esc = (s         )         =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]          );
@@ -46,7 +47,13 @@ export const upper = (s        )         => s.toLocaleUpperCase('tr');
                
                                                                           
                   
+                                                                                                                                     
+                  
  
+
+/** Kamera düğmesi (görev metni gizli bir <span> içinde: öznitelikte olsaydı sürpriz turunun iskelet karşılaştırması bozulurdu): 44x44, altbilginin sağ üst köşesinde mutlak konumlu (CSS .kam-ac); yalnız cihazda kamera varsa görünür (html.kam-var). */
+export const kameraDugmesi = (gorev        )         =>
+  `<button class="kam-ac" data-act="kameraAc" aria-label="Kendini kaydet"><span class="kam-gorev" hidden>${esc(gorevKirp(gorev))}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.6-2h6.8L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>`;
 
 /** Her ekran: üst çubuk (geri, başlık, ?), gövde, altta sabit ana buton alanı (s.26). */
 export function screen(o            )         {
@@ -60,7 +67,7 @@ export function screen(o            )         {
     </header>
     ${o.help ? `<div class="help" role="note"><b>Kural</b> ${o.help}${boundsBlock()}</div>` : ''}
     <main class="body">${o.body}</main>
-    ${o.footer ? `<footer class="foot">${o.footer}</footer>` : ''}
+    ${o.footer ? `<footer class="foot">${o.kamera ? kameraDugmesi(o.kamera) : ''}${o.footer}</footer>` : ''}
     ${o.noTag ? '' : `<div class="kind-tag">${o.kind}</div>`}
   </div>`;
 }

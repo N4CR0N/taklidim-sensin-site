@@ -1208,3 +1208,45 @@ strong.line { font-weight: 900; color: var(--coral-ink); }
 .dg-snl { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #E6DDF5; }
 .dg-view.mp-paused .dg-sn { opacity: .6; }
 .dg-view.dg-bitti .dg-sn { color: var(--yellow); }
+
+/* ---- Kamera: kendini kaydet (katman, giriş düğmeleri) ---- */
+/* Giriş düğmesi: altbilginin (sticky = konum kabı) sağ üst köşesinde mutlak; altbilgideki düğmelerin üstünde, onlarla çakışmaz. */
+.kam-ac, .kam-dudak { display: none; }
+html.kam-var .kam-ac { display: grid; }
+html.kam-var .kam-dudak { display: block; }
+.kam-ac { position: absolute; right: 12px; top: -52px; width: 44px; height: 44px; padding: 0; border-radius: 50%; place-items: center; background: rgba(35,18,63,.84); color: #fff; border: 1px solid rgba(255,255,255,.5); box-shadow: 0 2px 6px rgba(0,0,0,.25); z-index: 6; }
+.kam-ac svg { width: 24px; height: 24px; }
+.kam-ac:active { background: rgba(35,18,63,.95); }
+
+#kamera-katman { position: fixed; inset: 0; z-index: 90; background: #000; color: #fff; }
+.kam { position: absolute; inset: 0; }
+.kam-sahne { position: absolute; inset: 0; display: grid; place-items: center; background: #000; }
+.kam-sahne canvas, .kam-sahne video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+.kam-sahne canvas[hidden], .kam-sahne video[hidden] { display: none; }
+.kam-ui { position: absolute; inset: 0; pointer-events: none; }
+.kam-ui > *, .kam-ui .kam-kart > * { pointer-events: auto; }
+.kam-kapat { position: absolute; top: calc(12px + var(--safe-t)); right: 12px; width: 44px; height: 44px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 30px; line-height: 1; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.4); }
+.kam-orta { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; pointer-events: none; }
+.kam-kart { width: min(100%, 360px); background: #FFF8EC; color: var(--ink); border-radius: 22px; padding: 20px 18px; display: flex; flex-direction: column; gap: 10px; text-align: center; }
+.kam-kart > b { font-size: 20px; }
+.kam-kart p { margin: 0; font-size: 16px; line-height: 1.4; }
+.kam-gizli { font-weight: 800; }
+.kam-yazi { font-size: 18px; font-weight: 800; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+.kam-sayi { font-size: clamp(96px, 34vw, 160px); font-weight: 900; line-height: 1; text-shadow: 0 2px 12px rgba(0,0,0,.7); font-variant-numeric: tabular-nums; }
+.kam-alt { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 16px calc(20px + var(--safe-b)); display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.kam-ipucu, .kam-sure { margin: 0; font-size: 16px; font-weight: 800; text-shadow: 0 1px 4px rgba(0,0,0,.8); font-variant-numeric: tabular-nums; text-align: center; }
+.kam-not { position: absolute; left: 16px; right: 72px; top: calc(12px + var(--safe-t)); margin: 0; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.65); font-size: 15px; line-height: 1.35; }
+.kam-kayit { position: relative; width: 80px; height: 80px; border-radius: 50%; border: 4px solid #fff; background: rgba(0,0,0,.25); display: grid; place-items: center; padding: 0; }
+.kam-kayit.canli { border-color: transparent; }
+.kam-nokta { width: 56px; height: 56px; border-radius: 50%; background: var(--coral-btn); }
+.kam-kare { width: 28px; height: 28px; border-radius: 6px; background: var(--coral-btn); }
+.kam-halka { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.kam-halka circle { fill: none; stroke-width: 5; }
+.kam-halka .iz { stroke: rgba(255,255,255,.35); }
+.kam-halka .ilerle { stroke: var(--yellow); stroke-linecap: round; }
+.kam-sonuc { background: linear-gradient(to top, rgba(0,0,0,.82) 60%, rgba(0,0,0,0)); padding-top: 48px; }
+.kam-durum { margin: 0; min-height: 20px; font-size: 15px; font-weight: 700; text-align: center; }
+.kam-dugmeler { width: 100%; max-width: 420px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.kam-dugmeler .btn { min-height: 48px; font-size: 16px; padding: 0 10px; }
+.kam-dugmeler .btn.primary { grid-column: 1 / -1; }
+.kam-dugmeler .btn.ghost { color: #fff; }

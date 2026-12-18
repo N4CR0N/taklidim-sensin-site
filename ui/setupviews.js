@@ -1,14 +1,14 @@
 // Kurulum ekranları: ana menü, biçim, oyuncular/takımlar, rol seçimi, ayarlar, Hızlı Rol kurulumu, kurallar.
                                      
-import { boundsBlock, boundsLine, changeField, esc, foldBox, primary, scoresField, screen, seg, TEAM_COLORS, wheel } from './common.js?v=b26a2ab3';
-import { SOLO_MAX, SOLO_MIN, TEAM_LETTERS } from '../engine/team.js?v=b26a2ab3';
-import { formatOf, scoringOf, turnsPerPlayer, writingOf } from '../engine/rules.js?v=b26a2ab3';
-import { TONE_MAX_PLAYERS, TONE_MIN_PLAYERS, TONE_ROUNDS_MAX } from '../engine/tone.js?v=b26a2ab3';
-import { serverUrl } from './net.js?v=b26a2ab3';
-import { SES_KAYNAK_SATIRI } from '../data/ses.js?v=b26a2ab3';
-import { KURALLAR, KURAL_SIRASI,               } from '../data/kurallar.js?v=b26a2ab3';
-import { kuralMaddeleri } from './kuralekrani.js?v=b26a2ab3';
-import { GIZLILIK_BASLIK, KALDIRMA_EPOSTA, privacyLink, removalMailto, YASAL_ADRES_YOK, YASAL_BASLIK, YASAL_METIN } from '../data/yasal.js?v=b26a2ab3';
+import { boundsBlock, boundsLine, changeField, esc, foldBox, primary, scoresField, screen, seg, TEAM_COLORS, wheel } from './common.js?v=a854c24b';
+import { SOLO_MAX, SOLO_MIN, TEAM_LETTERS } from '../engine/team.js?v=a854c24b';
+import { formatOf, scoringOf, turnsPerPlayer, writingOf } from '../engine/rules.js?v=a854c24b';
+import { TONE_MAX_PLAYERS, TONE_MIN_PLAYERS, TONE_ROUNDS_MAX } from '../engine/tone.js?v=a854c24b';
+import { serverUrl } from './net.js?v=a854c24b';
+import { SES_KAYNAK_SATIRI } from '../data/ses.js?v=a854c24b';
+import { KURALLAR, KURAL_SIRASI,               } from '../data/kurallar.js?v=a854c24b';
+import { kuralMaddeleri } from './kuralekrani.js?v=a854c24b';
+import { GIZLILIK_BASLIK, KALDIRMA_EPOSTA, privacyLink, removalMailto, YASAL_ADRES_YOK, YASAL_BASLIK, YASAL_METIN } from '../data/yasal.js?v=a854c24b';
 
 export function menuView(ui    , hasSaved         , build        , deneme = false)         {
   return menuScreen(hasSaved, deneme) + (ui.sheet === 'info' ? infoSheet(build) : '');
@@ -23,7 +23,7 @@ function privacyRow()         {
 /** "Bilgi": ana menünün üstüne açılan alt sayfa (menüdeki kartları örtmez, kapatma düğmesi var). */
 function infoSheet(build        )         {
   return `<div class="overlay" data-act="closeSheet"><div class="sheet" data-stop><h2>Bilgi</h2>${boundsBlock()}
-    <p class="hint">Mikrofon yalnız Ses Doğruluğu oyununda, siz kayıt başlatınca açılır. Kayıt yalnız cihazın belleğinde kalır ve hiçbir yere gönderilmez. Titreşim ve hareket azaltma cihazın kendi ayarlarına uyar.</p>
+    <p class="hint">Mikrofon yalnız Ses Doğruluğu oyununda, siz kayıt başlatınca açılır. Kayıt yalnız cihazın belleğinde kalır ve hiçbir yere gönderilmez. Kamera yalnız Kendini kaydet düğmesine basınca açılır; video yalnız bu telefonda kalır, Kapat dediğinizde silinir, galeriye yalnız siz isterseniz kaydedilir. Titreşim ve hareket azaltma cihazın kendi ayarlarına uyar.</p>
     <button class="btn outline legal-row" data-act="go" data-v="legal">${YASAL_BASLIK}<span aria-hidden="true">›</span></button>
     ${privacyRow()}
     <p class="hint">${esc(SES_KAYNAK_SATIRI)}</p>
