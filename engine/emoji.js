@@ -10,9 +10,9 @@
 // Online için: işaret `{ emojiId, ok }`; çoklu hakem oyu sonra işarete `votes` eklenerek getirilebilir (motor `ok`u oyların
 // çoğunluğundan türetir). Şimdi yalnız tek telefon.
                                                                                                                      
-import { shuffle } from './rng.js?v=5f85dc0c';
-import { cleanText } from './kyo.js?v=5f85dc0c';
-import { EMOJI } from '../data/emoji.js?v=5f85dc0c';
+import { shuffle } from './rng.js?v=5194ec1e';
+import { cleanText } from './kyo.js?v=5194ec1e';
+import { EMOJI } from '../data/emoji.js?v=5194ec1e';
 
 export const EMOJI_MIN_PLAYERS = 2;
 export const EMOJI_MAX_PLAYERS = 12;

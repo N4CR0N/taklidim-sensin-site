@@ -1,10 +1,10 @@
 // Viral Videolar (iç kimlik: meme) ekranları: kurulum, izle (gömülü video + tarif), sahne, gizli oy, sonuç. Yalnız tek telefon.
                                                                        
                                      
-import { avatar, boldLine, boundsBlock, boundsLine, doneStrip, esc, finalHero, fmt1, foldBox, gen, holdButton, lockIcon, PERSON_COLORS, primary, quickVoteRows, qvHead, qvProgress, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper } from './common.js?v=5f85dc0c';
-import { MEME_MAX_PLAYERS, MEME_MIN_PLAYERS, MEME_ROUNDS_MAX, MEME_TARIF_MAX, memeActorId, memeCounted, memeImitation, memeIsDuo, memeKind, memeNeedsPartner, memePlayable, memePlayer, memeStandings, memeTotalTurns, memeTurnPartnerId, memeTurnScore } from '../engine/meme.js?v=5f85dc0c';
-import { classifyLink, embedHtml, PLATFORM_LABEL, watchLinkHtml } from './embed.js?v=5f85dc0c';
-import { removalMailto, YASAL_ADRES_YOK } from '../data/yasal.js?v=5f85dc0c';
+import { avatar, boldLine, boundsBlock, boundsLine, doneStrip, esc, finalHero, fmt1, foldBox, gen, holdButton, lockIcon, PERSON_COLORS, primary, quickVoteRows, qvHead, qvProgress, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper } from './common.js?v=5194ec1e';
+import { MEME_MAX_PLAYERS, MEME_MIN_PLAYERS, MEME_ROUNDS_MAX, MEME_TARIF_MAX, memeActorId, memeCounted, memeImitation, memeIsDuo, memeKind, memeNeedsPartner, memePlayable, memePlayer, memeStandings, memeTotalTurns, memeTurnPartnerId, memeTurnScore } from '../engine/meme.js?v=5194ec1e';
+import { classifyLink, embedHtml, PLATFORM_LABEL, watchLinkHtml } from './embed.js?v=5194ec1e';
+import { removalMailto, YASAL_ADRES_YOK } from '../data/yasal.js?v=5194ec1e';
 
 /** Oyunun görünen adı (iç kimlik `meme` değişmez). */
 export const MEME_NAME = 'Viral Videolar';

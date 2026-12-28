@@ -1,10 +1,10 @@
 // Online ekranlar: oda kur / katıl, lobi, bekleme ekranları ve oyun ekranlarının "bu telefon kim" bağlamı.
                                      
                                                   
-import { MAX_MEMBERS } from '../online/room.js?v=5f85dc0c';
-import { avatar, changeField, esc, primary, screen, secondary, seg, TEAM_COLORS } from './common.js?v=5f85dc0c';
-import { scoringOf, turnsPerPlayer, writingOf } from '../engine/rules.js?v=5f85dc0c';
-import { TONE_ROUNDS_MAX } from '../engine/tone.js?v=5f85dc0c';
+import { MAX_MEMBERS } from '../online/room.js?v=5194ec1e';
+import { avatar, changeField, esc, primary, screen, secondary, seg, TEAM_COLORS } from './common.js?v=5194ec1e';
+import { scoringOf, turnsPerPlayer, writingOf } from '../engine/rules.js?v=5194ec1e';
+import { TONE_ROUNDS_MAX } from '../engine/tone.js?v=5194ec1e';
                                           
 
 /** Oyun ekranlarının ihtiyaç duyduğu online bağlam. Tek telefonda null. */
@@ -86,7 +86,7 @@ export function onlineHomeView(ui    , saved                  , hasServer       
     kind: 'KURULUM',
     title: 'Online oyna',
     back: 'onlineBack',
-    help: 'Herkes kendi telefonundan (uygulama ya da internet sitesi) aynı odaya katılır. Gizli oylar ve taklit seçimi yalnız sahibinin ekranında görünür.',
+    help: 'Herkes kendi telefonuyla taklidimsensin.app adresinden aynı odaya katılır. Gizli oylar ve taklit seçimi yalnız sahibinin ekranında görünür.',
     body: `${!hasServer ? '<div class="error">Oda sunucusu bu sürümde ayarlı değil. Şimdilik tek telefonla oynayabilirsin.</div>' : ''}
       ${saved ? `<div class="card"><b>${esc(saved.code)} odasına geri dön</b><p class="hint">${esc(saved.name)} olarak katılmıştın.</p>
         <div class="row" style="margin-top:10px">${primary('Odaya dön', 'onlineRejoin')}</div>

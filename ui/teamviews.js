@@ -1,21 +1,21 @@
 // Takımlı oyun ekranları (s.30-33).
                                                          
                                      
-import { cardOfTurn, roleLine, roleOf, roleTag } from './cards.js?v=5f85dc0c';
-import { kyoUnfairRow, kyoWriteView } from './kyoviews.js?v=5f85dc0c';
+import { cardOfTurn, roleLine, roleOf, roleTag } from './cards.js?v=5194ec1e';
+import { kyoUnfairRow, kyoWriteView } from './kyoviews.js?v=5194ec1e';
 import {
   acc, avatar, boundsBlock, dat, doneStrip, esc, finalHero, fmt1, gen, holdButton, LEVEL_LABEL, lockIcon, PERSON_COLORS, primary, ring, scoreBars, scoresHidden, screen, secondary,
   TEAM_COLORS, upper, wheel,
-} from './common.js?v=5f85dc0c';
+} from './common.js?v=5194ec1e';
                                              
-import { player, totalTurns, upcoming } from '../engine/team.js?v=5f85dc0c';
-import { CRITERIA, criteriaAverages, formatOf, scoreMax, scoringOf } from '../engine/rules.js?v=5f85dc0c';
-import { PREP_SEC, PREP_UNTIMED_SEC, sceneTimingFor } from '../engine/timing.js?v=5f85dc0c';
+import { player, totalTurns, upcoming } from '../engine/team.js?v=5194ec1e';
+import { CRITERIA, criteriaAverages, formatOf, scoreMax, scoringOf } from '../engine/rules.js?v=5194ec1e';
+import { PREP_SEC, PREP_UNTIMED_SEC, sceneTimingFor } from '../engine/timing.js?v=5194ec1e';
                                                   
-import { ctxOf, netBanner, waitScreen } from './onlineviews.js?v=5f85dc0c';
+import { ctxOf, netBanner, waitScreen } from './onlineviews.js?v=5194ec1e';
 import {
   compareStanding, imitationBonus, imitationSuccess, playerTotal, standings, teamScore, teamSizesUnequal, tiedLeaders, titles, turnScore, turnTotal,
-} from '../engine/rules.js?v=5f85dc0c';
+} from '../engine/rules.js?v=5194ec1e';
 
 const nm = (g          , id        )         => player(g, id).name;
 const teamIdx = (g          , teamId        )         => g.teams.findIndex((t) => t.id === teamId);
@@ -552,7 +552,7 @@ function roleView(ui    , g          , spinning         , help        , on      
       if (r.wheel === 7) body += pickList('7 · JOKER: rolünü sen seç');
       else if (r.wheel === 8) body += pickList(`8 · ZOR ROL: rakipler (${rivalsTeams}) senin için seçer`);
       else body += `<div class="card result rn-card"><span class="rn">${r.wheel}</span><span class="rn-tx"><span class="lbl">ROL</span><span class="val">${esc(roleText(t, r.roleNumber))}</span></span></div>`;
-      if (mode === 'wheel' && me.vetoLeft > 0) {
+      if (mode === 'wheel' && me.vetoLeft > 0 && canA) {
         body += `<div class="row"><button class="btn outline small" data-act="team" data-a="veto" data-w="respin">Veto: yeniden çevir</button>
           <button class="btn outline small" data-act="team" data-a="veto" data-w="card">Veto: kartı değiştir</button></div>
           <p class="hint center">Veto jetonu: 1 hak · yalnızca şimdi</p>`;

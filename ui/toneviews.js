@@ -1,10 +1,10 @@
 // Tek Cümle ekranları: bir cümle, 5 ya da 10 ton. Tek telefon ve online aynı görünümleri kullanır.
                                                              
                                      
-import { avatar, boundsBlock, doneStrip, esc, finalHero, fmt1, gen, holdButton, lockIcon, PERSON_COLORS, primary, quickVoteRows, qvHead, qvProgress, ring, scoreBars, scoresHidden, screen, secondary, seg, upper } from './common.js?v=5f85dc0c';
-import { composeError, TONE_SENTENCE_MAX, TONE_TEXT_MAX, toneActorId, toneCanChange, toneChangeMode, toneChangesLeft, toneCounted, tonePlayer, toneStandings, toneTotalTurns, toneTurnScore } from '../engine/tone.js?v=5f85dc0c';
+import { avatar, boundsBlock, doneStrip, esc, finalHero, fmt1, gen, holdButton, lockIcon, PERSON_COLORS, primary, quickVoteRows, qvHead, qvProgress, ring, scoreBars, scoresHidden, screen, secondary, seg, upper } from './common.js?v=5194ec1e';
+import { composeError, TONE_SENTENCE_MAX, TONE_TEXT_MAX, toneActorId, toneCanChange, toneChangeMode, toneChangesLeft, toneCounted, tonePlayer, toneStandings, toneTotalTurns, toneTurnScore } from '../engine/tone.js?v=5194ec1e';
                                                   
-import { ctxOf, netBanner, waitScreen } from './onlineviews.js?v=5f85dc0c';
+import { ctxOf, netBanner, waitScreen } from './onlineviews.js?v=5194ec1e';
 
 const HELP                         = {
   turnIntro: 'Sıradaki oyuncu bir cümle ve tonlar alır. Diğer herkes puanlayıcıdır.',
@@ -354,7 +354,7 @@ function sheets(ui    , g          , on                  )         {
         ${primary('Devam et', 'closeSheet')}
         <div class="card"><b>Kural</b><p class="hint">${HELP[g.phase] ?? ''}</p></div>
         ${boundsBlock()}
-        ${g.current && ['compose', 'scene'].includes(g.phase) ? `<button class="btn outline" data-act="sheet" data-v="confirmCancel">Turu iptal et (yeni cümle)</button>` : ''}
+        ${g.current && ['compose', 'scene'].includes(g.phase) && actsFor(on, g.current.actorId) ? `<button class="btn outline" data-act="sheet" data-v="confirmCancel">Turu iptal et (yeni cümle)</button>` : ''}
         ${on || !scoresHidden(g.settings) ? `<button class="btn outline" data-act="sheet" data-v="scores">Skor tablosu</button>` : ''}
         ${!on || on.priv ? `<button class="btn danger" data-act="sheet" data-v="confirmEnd">Oyunu bitir</button>` : ''}
         ${on ? `<button class="btn ghost" data-act="sheet" data-v="onlineLeave">Ana menüye dön (oyun sürer)</button>` : `<button class="btn ghost" data-act="quitToMenu">Ana menüye dön (oyun kayıtlı kalır)</button>`}`);
