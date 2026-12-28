@@ -1,6 +1,6 @@
 // Online bağlantı: WebSocket, yeniden bağlanma, canlılık yoklaması, oda jetonunun saklanması.
                                                              
-import { PROTO } from '../online/room.js?v=4ab5863e';
+import { PROTO } from '../online/room.js?v=5f85dc0c';
 
                                                                       
 
@@ -45,21 +45,27 @@ export function forgetSeat()       {
   storeSeat(null);
 }
 
-/** Sunucu adresi: derlemede gömülü; geliştirmede `?sunucu=ws://...` ile değiştirilebilir (kalıcı). */
+/**
+ * Sunucu adresi. Derlemede gömülüyse yalnız odur: bağlantıyla gelen ya da eskiden saklanmış yabancı adres silinir.
+ * Gömülü değilse (geliştirme, deneme derlemesi) `?sunucu=ws://...` ile verilir ve kalır.
+ */
 export function serverUrl()         {
+  const raw = (globalThis                           ).__SERVER__ ?? '';
+  const built = raw.startsWith('%') ? '' : raw;
   try {
+    if (built) {
+      localStorage.removeItem('taklidim.v1.server');
+      return built;
+    }
     const q = new URLSearchParams(location.search).get('sunucu');
     if (q !== null) {
       if (q) localStorage.setItem('taklidim.v1.server', q);
       else localStorage.removeItem('taklidim.v1.server');
     }
-    const over = localStorage.getItem('taklidim.v1.server');
-    if (over) return over;
+    return localStorage.getItem('taklidim.v1.server') ?? '';
   } catch {
-    /* yok */
+    return built; // depo kapalı
   }
-  const built = (globalThis                           ).__SERVER__ ?? '';
-  return built.startsWith('%') ? '' : built;
 }
 
 export class Net {

@@ -1,10 +1,10 @@
 // Online ekranlar: oda kur / katıl, lobi, bekleme ekranları ve oyun ekranlarının "bu telefon kim" bağlamı.
                                      
                                                   
-import { MAX_MEMBERS } from '../online/room.js?v=4ab5863e';
-import { avatar, changeField, esc, primary, screen, secondary, seg, TEAM_COLORS } from './common.js?v=4ab5863e';
-import { scoringOf, turnsPerPlayer, writingOf } from '../engine/rules.js?v=4ab5863e';
-import { TONE_ROUNDS_MAX } from '../engine/tone.js?v=4ab5863e';
+import { MAX_MEMBERS } from '../online/room.js?v=5f85dc0c';
+import { avatar, changeField, esc, primary, screen, secondary, seg, TEAM_COLORS } from './common.js?v=5f85dc0c';
+import { scoringOf, turnsPerPlayer, writingOf } from '../engine/rules.js?v=5f85dc0c';
+import { TONE_ROUNDS_MAX } from '../engine/tone.js?v=5f85dc0c';
                                           
 
 /** Oyun ekranlarının ihtiyaç duyduğu online bağlam. Tek telefonda null. */
@@ -52,8 +52,34 @@ export function netBanner(ui    )         {
   return `<div class="net-banner ${s}">${esc(STATUS_TEXT[s] ?? '')}</div>`;
 }
 
+/** Kopan oyuncunun yerini jetonsuz isteyen kişinin beklediği ekran. Oda hakkında hiçbir şey göstermez. */
+export function onayBekleView(ad        )         {
+  return screen({
+    kind: 'KURULUM',
+    title: 'Onay bekleniyor',
+    back: 'istekVazgec',
+    cls: 'is-dark',
+    body: `<div class="gate"><div class="who sm">${esc(ad)}</div><div class="dots"><span></span><span></span><span></span></div>
+      <p>Bu ad odada kayıtlı. Odadakilerden biri kabul edince yerine geçersin.</p><p class="hint">2 dakika içinde yanıt gelmezse istek düşer.</p></div>`,
+    footer: '<button class="btn outline" data-act="istekVazgec">Vazgeç</button>',
+  });
+}
+
+/**
+ * Yetkiliye giden yer isteği. Ekranın üst çubuğunun üstünde durur: sahne, sayaç ve oy düğmeleri çubukta olmadığından örtülmez,
+ * sayfa akışına girmediğinden hiçbir şey kaymaz. Geri düğmesi açıkta kalır.
+ */
+export function yerIstegi(ui    )         {
+  const [q, ...diger] = ui.online?.status === 'open' ? (ui.online.room?.joinRequests ?? []) : [];
+  if (!q) return '';
+  const dugme = (ok        , ad        )         => `<button class="${ok ? 'evet' : ''}" data-act="istekYanit" data-id="${esc(q.id)}" data-ok="${ok}">${ad}</button>`;
+  return `<div class="yer-istegi ${ui.view === 'lobby' ? 'sabit' : ''}" role="status">
+    <p><b>${esc(q.name)}</b><span>olarak girmek isteyen var${diger.length ? ` (+${diger.length})` : ''}</span></p>${dugme('1', 'Kabul et')}${dugme('', 'Reddet')}</div>`;
+}
+
 export function onlineHomeView(ui    , saved                  , hasServer         )         {
   const f = ui.form;
+  if (ui.online?.waiting) return onayBekleView(f.name.trim());
   const err = ui.online?.error ?? null;
   const busy = !!ui.online && !ui.online.room && ui.online.status !== 'closed';
   return screen({

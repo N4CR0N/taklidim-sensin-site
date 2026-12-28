@@ -1,12 +1,12 @@
 // Kamera kaydı motoru (tarayıcı/WebView): ön kamera -> canvas (aynalı kare + görev şeridi + filigran) -> captureStream ->
 // MediaRecorder. Ses: normal kayıtta mikrofon; dudak senkronunda mikrofon AÇILMAZ, klip ortak AudioContext üzerinden
 // hem hoparlöre hem MediaStreamAudioDestinationNode'a gider. Ortak AudioContext kapatılmaz.
-import { cal } from '../ses/cal.js?v=4ab5863e';
+import { cal } from '../ses/cal.js?v=5f85dc0c';
                                            
-import { sesBaglami } from '../ses/kayit.js?v=4ab5863e';
+import { sesBaglami } from '../ses/kayit.js?v=5f85dc0c';
                                                                   
-import { onbellekSil } from './yerel.js?v=4ab5863e';
-import { dosyaAdi, filigranYerlesim, gorevKirp, kareKirp, mimeSec, mimeTemel, PROFIL_YUKSEK, profilSec, satirlaraBol, seritYerlesim, uzantiOf } from './saf.js?v=4ab5863e';
+import { onbellekSil } from './yerel.js?v=5f85dc0c';
+import { dosyaAdi, filigranYerlesim, gorevKirp, kareKirp, mimeSec, mimeTemel, PROFIL_YUKSEK, profilSec, satirlaraBol, seritYerlesim, uzantiOf } from './saf.js?v=5f85dc0c';
                                        
 
 /** Bu cihazda kamerayla kayıt yapılabilir mi? (Node ve eski WebView'da false.) */

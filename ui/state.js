@@ -7,18 +7,18 @@
                                                      
                                                    
                                                        
-import { carkVarsayilan } from './carkstore.js?v=4ab5863e';
+import { carkVarsayilan } from './carkstore.js?v=5f85dc0c';
                                                 
                                                    
                                                      
                                                          
                                                                    
-import { SURPRIZ_ACIKLAMA, SURPRIZ_BY_ID } from '../data/surpriz.js?v=4ab5863e';
-import { varsayilanSesKurulum } from '../ses/oyun.js?v=4ab5863e';
+import { SURPRIZ_ACIKLAMA, SURPRIZ_BY_ID } from '../data/surpriz.js?v=5f85dc0c';
+import { varsayilanSesKurulum } from '../ses/oyun.js?v=5f85dc0c';
                                                  
                                                                  
-import { CLASSIC } from '../data/classic.js?v=4ab5863e';
-import { QUICK } from '../data/quick.js?v=4ab5863e';
+import { CLASSIC } from '../data/classic.js?v=5f85dc0c';
+import { QUICK } from '../data/quick.js?v=5f85dc0c';
                                                   
                                           
 
@@ -39,6 +39,8 @@ import { QUICK } from '../data/quick.js?v=4ab5863e';
                   
                     
                 
+                                                                      
+                    
  
 
 /** Kendin Yaz Oynat yazma formu (yalnız bu telefonda; senaryo gönderilene kadar). */

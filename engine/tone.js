@@ -4,9 +4,9 @@
 // Tek telefonda "sıra ekranı = compose" (turnIntro atlanır, bkz. toneAutoBegin). Akış: turnIntro (sıra kimde) -> compose (cümle + tonlar; rastgele gelir, oyuncu değiştirebilir)
 // -> scene (tonlar arka arkaya, sıradaki ton gösterilir) -> voteGate/voteInput (herkes 1-10) -> turnResult -> ... -> final.
                                                                                                      
-import { shuffle } from './rng.js?v=4ab5863e';
-import { cleanText } from './kyo.js?v=4ab5863e';
-import { round1 } from './rules.js?v=4ab5863e';
+import { shuffle } from './rng.js?v=5f85dc0c';
+import { cleanText } from './kyo.js?v=5f85dc0c';
+import { round1 } from './rules.js?v=5f85dc0c';
 
 export const TONE_SENTENCE_MAX = 100;
 export const TONE_TEXT_MAX = 30;

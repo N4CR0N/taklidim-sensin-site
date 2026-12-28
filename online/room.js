@@ -3,17 +3,17 @@
 // Kurallar kural motorundan gelir (engine/); burada yalnız oda, izinler, eşzamanlı oy ve gizli bilgi süzgeci var.
 // Gizli oylar ve taklit hedefi yalnız sunucuda durur; her telefona `viewFor` ile kendi görmesi gereken gider.
                                                                                                                                          
-import { createTeamGame, player, teamReduce, validateSetup } from '../engine/team.js?v=4ab5863e';
+import { createTeamGame, player, teamReduce, validateSetup } from '../engine/team.js?v=5f85dc0c';
                                                     
-import { createQuickGame, quickReduce, validateQuick, PREP_SEC as QUICK_PREP_SEC, VOTE_ORDER, VOTE_WINDOW_MS } from '../engine/quickrole.js?v=4ab5863e';
+import { createQuickGame, quickReduce, validateQuick, PREP_SEC as QUICK_PREP_SEC, VOTE_ORDER, VOTE_WINDOW_MS } from '../engine/quickrole.js?v=5f85dc0c';
                                                           
-import { prepSeconds, sceneTimingFor, GRACE_MS } from '../engine/timing.js?v=4ab5863e';
-import { checkVote } from '../engine/rules.js?v=4ab5863e';
-import { createToneGame, toneReduce, validateTone, TONE_ROUNDS_MAX, TONE_SEC_MAX, TONE_SEC_MIN } from '../engine/tone.js?v=4ab5863e';
+import { prepSeconds, sceneTimingFor, GRACE_MS } from '../engine/timing.js?v=5f85dc0c';
+import { checkVote } from '../engine/rules.js?v=5f85dc0c';
+import { createToneGame, toneReduce, validateTone, TONE_ROUNDS_MAX, TONE_SEC_MAX, TONE_SEC_MIN } from '../engine/tone.js?v=5f85dc0c';
                                                     
-import { CLASSIC } from '../data/classic.js?v=4ab5863e';
-import { QUICK } from '../data/quick.js?v=4ab5863e';
-import { TONES, TONE_SENTENCES } from '../data/tone.js?v=4ab5863e';
+import { CLASSIC } from '../data/classic.js?v=5f85dc0c';
+import { QUICK } from '../data/quick.js?v=5f85dc0c';
+import { TONES, TONE_SENTENCES } from '../data/tone.js?v=5f85dc0c';
 
 /**
  * İstemci ile sunucunun konuştuğu dil. Değişirse eski APK "güncelle" ekranı görür.
@@ -27,8 +27,12 @@ export const NAME_MAX = 16;
 export const TEAM_NAME_MAX = 18;
 /** Hızlı Rol oyunda ağ gecikmesi payı (5 sn penceresinin üstüne). */
 export const VOTE_GRACE_MS = 800;
-/** Bu kadar süre kimse dokunmazsa oda silinir. */
+/** Bu kadar süre kimse dokunmazsa oda silinir (açık bağlantı, ping, "tick" ve jetonla dönüş dokunuş sayılmaz). */
 export const ROOM_TTL_MS = 12 * 3600_000;
+/** Kopan oyuncunun yerini jetonsuz isteyen en çok bu kadar bekler. */
+export const REQUEST_MS = 120_000;
+/** Reddedilen koltuk bu süre yeniden istenemez. */
+export const DENY_MS = 30_000;
 export const CODE_CHARS = 'ABCDEFGHJKLMNPRSTUVYZ';
 export const CODE_LEN = 4;
 
@@ -46,6 +50,8 @@ const hasTwist = (t      )          => !t.custom && !!TWIST_BY_CARD[t.cardId];
                
                                                 
                                                                 
+                                                                                                                         
+              
  
 
                              
@@ -86,6 +92,17 @@ const hasTwist = (t      )          => !t.custom && !!TWIST_BY_CARD[t.cardId];
                                                         
                                                                       
                                          
+                              
+                                                              
+                                 
+ 
+
+/** Jetonu olmayan birinin, kopan üyenin yerini isteği. `conn` isteyenin bağlantısıdır; telefonlara gitmez. */
+                              
+             
+                   
+               
+                
  
 
                        
@@ -100,6 +117,7 @@ const hasTwist = (t      )          => !t.custom && !!TWIST_BY_CARD[t.cardId];
                                                                                    
                                                                                  
                                               
+                                            
                   
 
                              
@@ -130,6 +148,8 @@ const hasTwist = (t      )          => !t.custom && !!TWIST_BY_CARD[t.cardId];
                                        
                                                                                               
                             
+                                                                                      
+                                                               
  
 
 // ---------- oda ----------
@@ -152,6 +172,8 @@ export function ensureRoom(r      )       {
   if (!L.tone) L.tone = { toneCount: 5, rounds: 2, toneSec: null };
   if (!L.team.scoring) L.team.scoring = 'free';
   if (!L.team.writing) L.team.writing = 'card';
+  if (!r.joinRequests) r.joinRequests = [];
+  if (!r.denied) r.denied = {};
   return r;
 }
 
@@ -182,6 +204,8 @@ export function createRoom(code        , now        )       {
     voteOpenedAt: null,
     spin: { seq: 0, value: 0 },
     lastAt: now,
+    joinRequests: [],
+    denied: {},
   };
 }
 
@@ -209,6 +233,19 @@ export function privileged(r      , memberId        )          {
   return !host || !host.online;
 }
 
+/**
+ * Yer isteğini yanıtlayabilir ve üye çıkarabilir. Kuran koptuktan sonra giren sayılmaz: yoksa kodu bilen bir yabancı iki
+ * bağlantıyla kuranın yerini kendi kendine onaylardı. Oyunda da geçerlidir (oyunu yabancı da başlatabilir).
+ */
+export function trusted(r      , memberId        )          {
+  return r.hostId === memberId || (privileged(r, memberId) && !memberById(r, memberId)?.late);
+}
+
+/** Kuran bağlandı (ya da yeni kuran belirlendi): odadakiler artık eskiden girmiş sayılır. */
+function hostArrived(r      )       {
+  for (const m of r.members) delete m.late;
+}
+
 /** Üyenin oyundaki kimliği. */
 export function pidOf(r      , memberId        )                {
   for (const [pid, mid] of Object.entries(r.seats)) if (mid === memberId) return pid;
@@ -222,30 +259,32 @@ function touch(r      , now        )       {
 
                                                                                                                     
 
+/** Jetonun sahibi olan üye. */
+export const memberByToken = (r      , token         )                     => (token ? r.members.find((x) => x.token === token) : undefined);
+
 /**
  * Odaya giriş. Jetonu tanıyan üye kendi yerine döner. Yoksa adla girer: lobide yeni üye olur;
- * oyun başladıysa yalnız çevrimdışı bir oyuncunun yerini (aynı adla) alabilir.
+ * kopan bir oyuncunun yerini (aynı adla) ancak odadaki yetkili kabul ederse alır (kod 'wait', bkz. answerRequest).
+ * `conn` isteyen bağlantının kimliğidir; bir bağlantının en çok bir isteği olur.
  */
-export function join(r      , msg                                                  , now        , rand               = Math.random)             {
+export function join(r      , msg                                                  , now        , rand               = Math.random, conn = '')             {
   ensureRoom(r);
   if (msg.proto !== PROTO) return { ok: false, error: 'Uygulama sürümün bu odayla uyuşmuyor. Uygulamayı güncelle.', code: 'proto' };
-  if (msg.token) {
-    const m = r.members.find((x) => x.token === msg.token);
-    if (m) {
-      touch(r, now);
-      return { ok: true, member: m, fresh: false };
-    }
+  const mine = memberByToken(r, msg.token);
+  if (mine) {
+    dropRequest(r, conn);
+    if (mine.id === r.hostId) hostArrived(r);
+    r.rev += 1; // telefon kendiliğinden yeniden bağlanır: oda ömrünü uzatmaz
+    return { ok: true, member: mine, fresh: false };
   }
   const name = cleanName(msg.name);
   if (!name) return { ok: false, error: 'Adını yaz.', code: 'name' };
   const same = r.members.find((x) => sameName(x.name, name));
   if (same) {
     if (same.online) return { ok: false, error: `“${same.name}” adı bu odada kullanılıyor. Başka bir ad yaz.`, code: 'taken' };
-    // Telefonu değişen / uygulamayı silen oyuncu kendi yerine döner.
-    same.token = newToken(rand);
-    touch(r, now);
-    return { ok: true, member: same, fresh: true };
+    return requestSeat(r, same, now, rand, conn);
   }
+  dropRequest(r, conn);
   if (inGame(r)) {
     const off = r.members.filter((m) => !m.online && pidOf(r, m.id)).map((m) => m.name);
     return {
@@ -261,10 +300,72 @@ export function join(r      , msg                                               
   const counts = r.lobby.teamNames.map((_, i) => r.members.filter((m) => m.team === i).length);
   const team = counts.indexOf(Math.min(...counts));
   const m         = { id: `m${r.nextMember++}`, token: newToken(rand), name, team: Math.max(0, team), online: true };
+  const host = memberById(r, r.hostId);
+  if (host && !host.online) m.late = true;
   r.members.push(m);
-  if (!r.hostId || !memberById(r, r.hostId)) r.hostId = m.id;
+  if (!host) {
+    r.hostId = m.id;
+    hostArrived(r);
+  }
   touch(r, now);
   return { ok: true, member: m, fresh: true };
+}
+
+// ---------- kopan oyuncunun yeri ----------
+
+/** Telefonu değişen / uygulamayı silen oyuncu: yerini almak için odadakilerin onayını bekler. */
+function requestSeat(r      , seat        , now        , rand              , conn        )             {
+  const no = (code        , error        )             => ({ ok: false, code, error });
+  const waiting = r.joinRequests.find((q) => q.memberId === seat.id);
+  if (waiting && waiting.conn !== conn) return no('busy', `“${seat.name}” için bekleyen bir istek var. Biraz sonra yeniden dene.`);
+  if (!waiting) {
+    dropRequest(r, conn);
+    if (!r.members.some((m) => m.online && trusted(r, m.id))) return no('nobody', `Odada “${seat.name}” olarak girmeni onaylayacak kimse yok. Odayı kuran ya da o kopmadan önce girmiş biri bağlanınca yeniden dene.`);
+    if ((r.denied[seat.id] ?? 0) > now) return no('denied', `“${seat.name}” olarak girme isteğin reddedildi. Yarım dakika sonra yeniden isteyebilirsin.`);
+    r.joinRequests.push({ id: newToken(rand).slice(0, 12), memberId: seat.id, conn, until: now + REQUEST_MS });
+    r.rev += 1;
+  }
+  return no('wait', `“${seat.name}” olarak girmen için odadakilerin onayı gerekiyor. Bekleme ekranı açılmadıysa uygulamayı güncelle.`);
+}
+
+/** Bağlantının isteğini düşürür (vazgeçti, koptu ya da başka yere girdi). */
+export function dropRequest(r      , conn        )          {
+  const left = r.joinRequests.filter((q) => q.conn !== conn);
+  if (left.length === r.joinRequests.length) return false;
+  r.joinRequests = left;
+  r.rev += 1;
+  return true;
+}
+
+/** Geçerliliği biten istekleri düşürür; her birinin sahibine söylenecek sözle döner. */
+export function sweepRequests(r      , now        )                                                  {
+  const out                                                  = [];
+  for (const [id, until] of Object.entries(r.denied)) if (until <= now) delete r.denied[id];
+  for (const q of [...r.joinRequests]) {
+    const m = memberById(r, q.memberId);
+    if (!m) out.push({ conn: q.conn, code: 'expired', error: 'Girmek istediğin oyuncu odadan çıkarıldı. Odaya yeniden katılmayı dene.' });
+    else if (m.online) out.push({ conn: q.conn, code: 'taken', error: `“${m.name}” kendi telefonundan geri döndü. Başka bir ad yaz.` });
+    else if (q.until <= now) out.push({ conn: q.conn, code: 'expired', error: '2 dakika içinde yanıt gelmedi. Yeniden isteyebilirsin.' });
+    else continue;
+    dropRequest(r, q.conn);
+  }
+  return out;
+}
+
+/** Yetkilinin yanıtı. Kabulde koltuğun jetonu yenilenir. Yetki ya da istek yoksa null. Önce sweepRequests çağrılır. */
+export function answerRequest(r      , memberId        , id         , yes         , now        , rand               = Math.random)                                                                {
+  const q = r.joinRequests.find((x) => x.id === id);
+  const seat = q && memberById(r, q.memberId);
+  if (!q || !seat || !memberById(r, memberId) || !trusted(r, memberId)) return null;
+  dropRequest(r, q.conn);
+  touch(r, now);
+  if (yes) {
+    seat.token = newToken(rand);
+    if (seat.id === r.hostId) hostArrived(r);
+    return { conn: q.conn, member: seat, error: '' };
+  }
+  r.denied[seat.id] = now + DENY_MS;
+  return { conn: q.conn, member: null, error: `“${seat.name}” olarak girme isteğin reddedildi. Yarım dakika sonra yeniden isteyebilirsin.` };
 }
 
 // ---------- oyun ----------
@@ -534,7 +635,6 @@ export function handle(r      , memberId        , msg           , now        , s
   ensureRoom(r);
   const me = memberById(r, memberId);
   if (!me) return 'Odada değilsin.';
-  r.touchedAt = now;
   const err = handleInner(r, me, msg, now, seed);
   advance(r, now);
   return err;
@@ -600,8 +700,14 @@ function handleInner(r      , me        , msg           , now        , seed     
     case 'kick': {
       if (inGame(r)) return 'Oyun sürerken kimse çıkarılamaz.';
       if (!priv) return 'Yalnız odayı kuran çıkarabilir.';
+      if (!trusted(r, me.id)) return 'Odayı kuran bağlı değilken sonradan girenler kimseyi çıkaramaz.';
       if (msg.id === me.id) return null;
       r.members = r.members.filter((m) => m.id !== msg.id);
+      if (r.hostId === msg.id) {
+        // Kuranlık boşta kalırsa odaya ilk giren yabancı kuran olurdu.
+        r.hostId = me.id;
+        hostArrived(r);
+      }
       touch(r, now);
       return null;
     }
@@ -849,5 +955,6 @@ export function viewFor(r      , memberId        , now        )           {
     voteOpenedAt: r.voteOpenedAt,
     spin: r.spin,
     confirmFor,
+    joinRequests: trusted(r, memberId) ? r.joinRequests.map((q) => ({ id: q.id, name: memberById(r, q.memberId)?.name ?? '', until: q.until })) : [],
   };
 }

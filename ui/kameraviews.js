@@ -1,7 +1,7 @@
 // Kamera katmanı görünümü: tam ekran, oyun ekranlarının üstünde; oyun evresi değişmez. Görev şeridi ve filigran
 // videonun içine (canvas) çizilir; burada yalnız düğmeler ve metinler var. Tüm eylemler `data-kam` ile (oyunun data-act'ından ayrı).
-import { esc } from './common.js?v=4ab5863e';
-import { GERI_SAYIM_SN, MAKS_SN, sureMetni } from '../kamera/saf.js?v=4ab5863e';
+import { esc } from './common.js?v=5f85dc0c';
+import { GERI_SAYIM_SN, MAKS_SN, sureMetni } from '../kamera/saf.js?v=5f85dc0c';
                                                        
 
 export const KAM_HALKA_R = 36;
