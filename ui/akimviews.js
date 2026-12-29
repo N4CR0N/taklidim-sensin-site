@@ -2,9 +2,9 @@
 // Zamanlayıcılar (5 sn, 3-2-1, ritim) burada çizilmez: main.ts tick'i ve akimctl.ts işletir; bu dosya yalnız HTML üretir.
                                                            
                                      
-import { avatar, boundsBlock, boundsLine, esc, finalHero, loc, PERSON_COLORS, primary, ring, screen, secondary, seg, upper } from './common.js?v=af35b301';
-import { AKIM_BY_ID, AKIM_KART_BY_ID, AKIM_SIRASI } from '../data/akim.js?v=af35b301';
-import { AKIM_ADI, AKIM_BES_MS, AKIM_KOR_SIRA, AKIM_MAX_PLAYERS, AKIM_MIN_PLAYERS, AKIM_ROUNDS_MAX, AKIM_SAHTEKAR_MIN, akimIpucuSirasi, akimPlayer, akimSecilenler, akimStandings, akimTotalTurns } from '../engine/akim.js?v=af35b301';
+import { avatar, boundsBlock, boundsLine, esc, finalHero, loc, PERSON_COLORS, primary, ring, screen, secondary, seg, upper } from './common.js?v=2a054773';
+import { AKIM_BY_ID, AKIM_KART_BY_ID, AKIM_SIRASI } from '../data/akim.js?v=2a054773';
+import { AKIM_ADI, AKIM_BES_MS, AKIM_KOR_SIRA, AKIM_MAX_PLAYERS, AKIM_MIN_PLAYERS, AKIM_ROUNDS_MAX, AKIM_SAHTEKAR_MIN, akimIpucuSirasi, akimPlayer, akimSecilenler, akimStandings, akimTotalTurns } from '../engine/akim.js?v=2a054773';
 
 export const AKIM_NOTE = 'Sosyal medyada dönen altı akım; biri ya da karışık, tek telefonla';
 const FIYAT_NOT = 'Doğru fiyata grup karar verir.';

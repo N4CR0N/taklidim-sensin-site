@@ -1,14 +1,14 @@
 // Kurulum ekranları: ana menü, biçim, oyuncular/takımlar, rol seçimi, ayarlar, Hızlı Rol kurulumu, kurallar.
                                      
-import { boundsBlock, boundsLine, changeField, esc, foldBox, primary, scoresField, screen, seg, TEAM_COLORS, wheel } from './common.js?v=af35b301';
-import { SOLO_MAX, SOLO_MIN, TEAM_LETTERS } from '../engine/team.js?v=af35b301';
-import { formatOf, scoringOf, turnsPerPlayer, writingOf } from '../engine/rules.js?v=af35b301';
-import { TONE_MAX_PLAYERS, TONE_MIN_PLAYERS, TONE_ROUNDS_MAX } from '../engine/tone.js?v=af35b301';
-import { serverUrl } from './net.js?v=af35b301';
-import { SES_KAYNAK_SATIRI } from '../data/ses.js?v=af35b301';
-import { KURALLAR, KURAL_SIRASI,               } from '../data/kurallar.js?v=af35b301';
-import { kuralMaddeleri } from './kuralekrani.js?v=af35b301';
-import { GIZLILIK_BASLIK, KALDIRMA_EPOSTA, privacyLink, removalMailto, YASAL_ADRES_YOK, YASAL_BASLIK, YASAL_METIN } from '../data/yasal.js?v=af35b301';
+import { boundsBlock, boundsLine, changeField, esc, foldBox, primary, scoresField, screen, seg, TEAM_COLORS, wheel } from './common.js?v=2a054773';
+import { SOLO_MAX, SOLO_MIN, TEAM_LETTERS } from '../engine/team.js?v=2a054773';
+import { formatOf, scoringOf, turnsPerPlayer, writingOf } from '../engine/rules.js?v=2a054773';
+import { TONE_MAX_PLAYERS, TONE_MIN_PLAYERS, TONE_ROUNDS_MAX } from '../engine/tone.js?v=2a054773';
+import { serverUrl } from './net.js?v=2a054773';
+import { SES_KAYNAK_SATIRI } from '../data/ses.js?v=2a054773';
+import { KURALLAR, KURAL_SIRASI,               } from '../data/kurallar.js?v=2a054773';
+import { kuralMaddeleri } from './kuralekrani.js?v=2a054773';
+import { GIZLILIK_BASLIK, KALDIRMA_EPOSTA, privacyLink, removalMailto, YASAL_ADRES_YOK, YASAL_BASLIK, YASAL_METIN } from '../data/yasal.js?v=2a054773';
 
 export function menuView(ui    , hasSaved         , build        , deneme = false)         {
   return menuScreen(hasSaved, deneme) + (ui.sheet === 'info' ? infoSheet(build) : '');
@@ -70,7 +70,7 @@ export function formatView()         {
     kind: 'KURULUM',
     title: 'Oyun biçimi',
     back: 'home',
-    help: 'Takımlıda takımlar yarışır, rakipler puanlar. Tek Tek: takım yok, herkes kendi adına oynar (3-10 kişi). Hızlı Rol iki kişiliktir, çarksızdır, 10 rolde biter. Tek Cümle: bir cümleyi 5 ya da 10 tonda söylersin, herkes puanlar. Emoji: çıkan emojiyi taklit edersin, hakem ✓/✗ basar. Ses Doğruluğu: sesi taklit edersin, sistem yüzde puan verir. Acil Durum: ani bir durumu ya da zor bir seçimi canlandırırsın, diğerleri puanlar. Meslek Gibi Oku: kayan metni o mesleğin tonuyla yüksek sesle okursun; Doğaçlama türünde çarkın verdiği meslek ya da üslupla görevi hazırlıksız yaparsın; Ters Üslup türünde çıkan üslupla kartın cümlesini söylersin; diğerleri puanlar. Ses Bende Mimik Sende: biri kayan metni okur, öbürü görmeden dudak oynatıp canlandırır, kalanlar ikiliyi puanlar. Tiyatro: klasik oyunlardan kısa komik sahnede rolünü okur ve canlandırırsın, rolü olmayanlar puanlar.',
+    help: `Takımlıda takımlar yarışır, rakipler puanlar. Tek Tek: takım yok, herkes kendi adına oynar (${SOLO_MIN}-${SOLO_MAX} kişi). Hızlı Rol iki kişiliktir, çarksızdır, 10 rolde biter. Tek Cümle: bir cümleyi 5 ya da 10 tonda söylersin, herkes puanlar. Emoji: çıkan emojiyi taklit edersin, hakem ✓/✗ basar. Ses Doğruluğu: sesi taklit edersin, sistem yüzde puan verir. Acil Durum: ani bir durumu ya da zor bir seçimi canlandırırsın, diğerleri puanlar. Meslek Gibi Oku: kayan metni o mesleğin tonuyla yüksek sesle okursun; Doğaçlama türünde çarkın verdiği meslek ya da üslupla görevi hazırlıksız yaparsın; Ters Üslup türünde çıkan üslupla kartın cümlesini söylersin; diğerleri puanlar. Ses Bende Mimik Sende: biri kayan metni okur, öbürü görmeden dudak oynatıp canlandırır, kalanlar ikiliyi puanlar; iki kişiyseniz birbirinizi puanlarsınız. Tiyatro: klasik oyunlardan kısa komik sahnede rolünü okur ve canlandırırsın, rolü olmayanlar puanlar.`,
     body: `<div class="choices">
       ${c('pickTeam', 'A·B', 'Takımlı', 'Takımlar yarışır, rakipler gizlice puanlar', '', false, 't-coral')}
       ${c('pickQuick', SIMSEK, 'Hızlı Rol · Reels', '1v1, çarksız, karşılıklı taklit, 10 rolde biter', '', false, 't-yellow')}
@@ -80,7 +80,7 @@ export function formatView()         {
       ${c('pickSes', '♪', 'Ses Doğruluğu', 'Sesi dinle, taklit et; sistem ne kadar yakın olduğuna göre yüzde puan verir', 'DENEME', false, 't-teal')}
       ${c('pickAcil', '!', 'Acil Durum', 'Ani bir durum ya da zor bir seçim; anında oyna, diğerleri puanlar', 'DENEME', false, 't-coral')}
       ${c('pickMeslek', 'M', 'Meslek Gibi Oku', 'Bir meslek kartı çıkar; kayan metni o mesleğin tonuyla oku, diğerleri puanlar', 'DENEME', false, 't-teal')}
-      ${c('pickMimik', 'S', 'Ses Bende Mimik Sende', 'İki kişi eşleşir: biri metni okur, öbürü görmeden dudak oynatıp canlandırır; diğerleri ikiliyi puanlar', 'DENEME', false, 't-violet')}
+      ${c('pickMimik', 'S', 'Ses Bende Mimik Sende', 'İki kişi eşleşir: biri metni okur, öbürü görmeden dudak oynatıp canlandırır; iki kişiyle de oynanır', 'DENEME', false, 't-violet')}
       ${c('pickTiyatro', 'T', 'Tiyatro', 'Klasik oyunlardan kısa komik sahneler; rolünü oku, abart, alkışı topla', 'DENEME', false, 't-violet')}
       ${c('pickAkim', '#', 'Sosyal Medya Akımları', 'Fiyat tahmini, kör sıralama, ritim, sahtekar ve daha fazlası; biri ya da karışık, tek telefonla', 'DENEME', false, 't-yellow')}
     </div>
@@ -202,7 +202,7 @@ export function teamSettingsView(ui    )         {
         <div class="sum-big"><b>${players * per}</b> sahne <span>· tahmini ${mins >= 60 ? `${Math.floor(mins / 60)} sa ${mins % 60 ? `${mins % 60} dk` : ''}` : `${mins} dk`}</span></div>
         <p class="hint">${players} oyuncu × ${per} tur · ${solo ? 'Tek Tek · ' : ''}Arkadaşlarla · ${solo || writingOf(s) === 'card' ? 'Klasik' : writingOf(s) === 'kyo' ? 'Kendin Yaz' : 'Karma'} · Türkçe · ${scoringOf(s) === 'criteria' ? 'Puantajlı (50 üzerinden)' : 'Serbest puan (1-10)'}</p></div>
       ${boundsLine()}
-      ${solo ? (soloN === SOLO_MIN ? `<div class="notice">Tam ${SOLO_MIN} oyuncuyla her sahneyi 2 kişi puanlar (Okuyucu dahil). Ortalama açıklanınca tek oyu ele verebilir; mümkünse daha çok oyuncuyla oynayın.</div>` : '') : fewest <= 2 ? `<div class="notice">Bazı sahneleri yalnız ${fewest} rakip puanlayacak. Ortalama açıklanınca oylar tahmin edilebilir; mümkünse 3 veya daha çok takım kurun.</div>` : ''}`,
+      ${solo ? (soloN === 2 ? '<div class="notice">Tam 2 oyuncuyla her sahneyi öbür oyuncu puanlar; o aynı zamanda Okuyucudur. Tur puanı onun verdiği puandır.</div>' : soloN === 3 ? `<div class="notice">Tam 3 oyuncuyla her sahneyi 2 kişi puanlar (Okuyucu dahil). Ortalama açıklanınca tek oyu ele verebilir; mümkünse daha çok oyuncuyla oynayın.</div>` : '') : fewest <= 2 ? `<div class="notice">Bazı sahneleri yalnız ${fewest} rakip puanlayacak. Ortalama açıklanınca oylar tahmin edilebilir; mümkünse 3 veya daha çok takım kurun.</div>` : ''}`,
     footer: primary('Oyunu başlat', 'startTeam'),
   });
 }

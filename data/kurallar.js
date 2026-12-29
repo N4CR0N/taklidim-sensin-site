@@ -32,7 +32,7 @@ export const KURALLAR                               = {
     maddeler: [
       'Takım yok, herkes kendi adına oynar.',
       'Çark sana bir **rol** verir; istersen gizlice bir arkadaşını **taklit** edersin.',
-      'Sahnedeki dışında herkes 1-10 gizli puan verir.',
+      'Sahnedeki dışında herkes 1-10 gizli puan verir; iki kişiyseniz öbür oyuncu puanlar.',
       'Skorlar kurulumdaki ayara göre turlar arasında ya da oyun sonunda açılır.',
       'En çok puanı toplayan oyuncu kazanır.',
     ],
@@ -116,7 +116,7 @@ export const KURALLAR                               = {
       'Mimikçi karakteri ve ipucunu okur, telefonu sesçiye verir ve telefona bakmadan grubun önüne geçer.',
       'Sesçi **Başla**’ya basar, kayan metni karakterin sesiyle yüksek sesle okur.',
       'Mimikçi sesi kendi ağzından çıkıyormuş gibi dudak oynatır ve canlandırır.',
-      'Diğerleri ikiliye 1-10 puan verir; puan iki oyuncuya da yazılır, en çok toplayan kazanır.',
+      'Diğerleri ikiliye 1-10 puan verir, puan iki oyuncuya da yazılır; iki kişiyseniz birbirinizi puanlarsınız. En çok toplayan kazanır.',
     ],
     ornek: ['KARAKTER: Damat Adayı, Kız İsteme Konuşması.', 'MİMİKÇİ: Terli avuçlarla, kaynanaya iyi görünmeye çalış.', 'SESÇİ: “Sayın büyüklerim, ben sizin kızınızı çok seviyorum…”'],
   },

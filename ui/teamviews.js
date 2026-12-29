@@ -1,21 +1,21 @@
 // Takımlı oyun ekranları (s.30-33).
                                                          
                                      
-import { cardOfTurn, roleLine, roleOf, roleTag } from './cards.js?v=af35b301';
-import { kyoUnfairRow, kyoWriteView } from './kyoviews.js?v=af35b301';
+import { cardOfTurn, roleLine, roleOf, roleTag } from './cards.js?v=2a054773';
+import { kyoUnfairRow, kyoWriteView } from './kyoviews.js?v=2a054773';
 import {
   acc, avatar, boundsBlock, dat, doneStrip, esc, finalHero, fmt1, gen, holdButton, LEVEL_LABEL, lockIcon, PERSON_COLORS, primary, ring, scoreBars, scoresHidden, screen, secondary,
   TEAM_COLORS, upper, wheel,
-} from './common.js?v=af35b301';
+} from './common.js?v=2a054773';
                                              
-import { player, totalTurns, upcoming } from '../engine/team.js?v=af35b301';
-import { CRITERIA, criteriaAverages, formatOf, scoreMax, scoringOf } from '../engine/rules.js?v=af35b301';
-import { PREP_SEC, PREP_UNTIMED_SEC, sceneTimingFor } from '../engine/timing.js?v=af35b301';
+import { player, totalTurns, upcoming } from '../engine/team.js?v=2a054773';
+import { CRITERIA, criteriaAverages, formatOf, scoreMax, scoringOf } from '../engine/rules.js?v=2a054773';
+import { PREP_SEC, PREP_UNTIMED_SEC, sceneTimingFor } from '../engine/timing.js?v=2a054773';
                                                   
-import { ctxOf, netBanner, waitScreen } from './onlineviews.js?v=af35b301';
+import { ctxOf, netBanner, waitScreen } from './onlineviews.js?v=2a054773';
 import {
   compareStanding, imitationBonus, imitationSuccess, playerTotal, standings, teamScore, teamSizesUnequal, tiedLeaders, titles, turnScore, turnTotal,
-} from '../engine/rules.js?v=af35b301';
+} from '../engine/rules.js?v=2a054773';
 
 const nm = (g          , id        )         => player(g, id).name;
 const teamIdx = (g          , teamId        )         => g.teams.findIndex((t) => t.id === teamId);
@@ -79,9 +79,22 @@ const HELP                         = {
   final: 'İttifak ihbarı bu prototipte yok (dosyada Faz 2). Kazanan en çok puanı toplayan takımdır.',
 };
 
+/** İki kişilik Tek Tek: tek puanlayan öbür oyuncudur, ortalama ve gizli oy sözü geçmez. */
+const soloIki = (g          )          => formatOf(g.settings) === 'solo' && g.players.length === 2;
+const SECRET_IKI = 'Taklit gizlidir. Öbür oyuncu doğru tahmin eder ve onaylarsa tur puanının yarısı bonus.';
+
+/** İki kişilik Tek Tek'te rakip tektir: çoğul rakip metni tekile döner. */
+const tekCok = (g          , tek        , cok        )         => (soloIki(g) ? tek : cok);
+
 /** Tek Tek'te Okuyucu ve oy kuralı farklı; "Gizli, sonda göster" seçiliyse ilgili yardım metinleri değişir. */
 function helpFor(g          , hidden         )         {
   const solo = formatOf(g.settings) === 'solo';
+  if (soloIki(g)) {
+    if (g.phase === 'secret') return SECRET_IKI;
+    if (g.phase === 'voteGate') return 'Sahneyi öbür oyuncu puanlar; sahnedeki oyuncu puan verirken ekrana bakmasın.';
+    if (g.phase === 'turnResult' && !hidden) return 'Tur puanı, öbür oyuncunun verdiği puandır.';
+    if (g.phase === 'turnResult') return 'Skorlar oyun sonunda açıklanır.';
+  }
   if (g.phase === 'turnIntro' && solo) return 'Sıradaki oyuncu sahneye çıkar. Okuyucu, oturmada ondan önceki oyuncudur: kartı okur ve o da oy verir.';
   if (g.phase === 'voteGate' && solo) return 'Oylar gizlidir. Sahnedeki dışında herkes puanlar, Okuyucu da. Telefon saat yönünde dolaşır; başkası ekrana bakmasın.';
   if (g.phase === 'turnResult' && hidden) return 'Skorlar oyun sonunda açıklanır. Kimin kaç puan verdiği hiçbir zaman gösterilmez.';
@@ -381,7 +394,7 @@ function phaseView(ui    , g          , now        , on                  )      
         help,
         cls: 'res-screen',
         body: shown
-          ? `<div class="score-hero"><div class="lbl">TUR PUANI</div><div class="big">${fmt1(turnScore(t))}<small class="of">/ ${scoreMax(g.settings)}</small></div><p class="muted">${t.votes.length} rakibin ${scoringOf(g.settings) === 'criteria' ? 'toplam puan ' : ''}ortalaması</p></div>
+          ? `<div class="score-hero"><div class="lbl">TUR PUANI</div><div class="big">${fmt1(turnScore(t))}<small class="of">/ ${scoreMax(g.settings)}</small></div><p class="muted">${soloIki(g) ? `Puanı ${esc(nm(g, t.votes[0]?.voterId ?? t.readerId))} verdi` : `${t.votes.length} rakibin ${scoringOf(g.settings) === 'criteria' ? 'toplam puan ' : ''}ortalaması`}</p></div>
           ${imi}
           ${strip(g)}
           ${critAvgs(t)}`
@@ -419,7 +432,7 @@ function phaseView(ui    , g          , now        , on                  )      
 }
 
 function secretView(g          , on                  )         {
-  const help = HELP.secret;
+  const help = soloIki(g) ? SECRET_IKI : HELP.secret;
   const t = g.current ;
   const me = player(g, t.actorId);
   const canImitate = !t.golden && (me.imitationTokens > 0 || !!t.imitationTargetId);
@@ -437,7 +450,7 @@ function secretView(g          , on                  )         {
     help,
     body: `<div class="card result"><div class="lbl">${t.roleNumber ? `ROL ${t.roleNumber}` : 'SENARYO'}</div><div class="val">${esc(t.roleNumber ? roleText(t, t.roleNumber) : (cardOfTurn(t)?.title ?? ''))}</div></div>
       ${canImitate ? `<h3>Taklit yap? (${me.imitationTokens} jeton)</h3>
-        <p class="hint">Kimi taklit edeceksin? Sadece sen görürsün. Aynı kişiyi oyun boyunca bir kez taklit edebilirsin.</p>
+        <p class="hint">Kimi taklit edeceksin? Sadece sen görürsün. ${others.every((p) => me.usedImitationTargets.includes(p.id)) ? 'Herkesi bir kez taklit ettin; bu turda “Taklit yok” ile devam et.' : 'Aynı kişiyi oyun boyunca bir kez taklit edebilirsin.'}</p>
         <div class="people">${people}<button class="none ${t.imitationTargetId ? '' : 'on'}" data-act="team" data-a="setImitation" data-id="">Taklit yok</button></div>
         ${t.imitationTargetId ? `<p class="center"><b>Taklit edilen: ${esc(nm(g, t.imitationTargetId))}</b> · 1 jeton harcanır</p>` : ''}`
         : `<p class="hint">${t.golden ? 'Altın Turda taklit yok.' : 'Taklit jetonun kalmadı.'}</p>`}`,
@@ -520,7 +533,7 @@ function confirmInputView(g          )         {
 function critAvgs(t      )         {
   const avgs = criteriaAverages(t);
   if (!avgs) return '';
-  return `<details class="card crit-avgs fold"><summary><h3>Kriter ortalamaları</h3></summary>${CRITERIA.map(
+  return `<details class="card crit-avgs fold"><summary><h3>${t.votes.length === 1 ? 'Kriter puanları' : 'Kriter ortalamaları'}</h3></summary>${CRITERIA.map(
     (name, i) => `<div class="ca"><span class="ca-nm">${esc(name)}</span><span class="track"><span class="fill" style="width:${Math.round(avgs[i] * 10)}%"></span></span><b>${fmt1(avgs[i])}</b></div>`,
   ).join('')}</details>`;
 }
@@ -545,12 +558,12 @@ function roleView(ui    , g          , spinning         , help        , on      
     body += wheel(ui.wheelFrom, ui.wheelTo);
     if (r.wheel === null) {
       footer = `<button class="btn primary" data-act="spin" ${spinning ? 'disabled' : ''}>${esc(me.name)}: ÇEVİR</button>`;
-      if (mode === 'rival') footer += `<p class="hint center">Rakipler anlaşamadı: çark çevriliyor.</p>`;
+      if (mode === 'rival') footer += `<p class="hint center">${tekCok(g, 'Rol seçilmedi: çark çevriliyor.', 'Rakipler anlaşamadı: çark çevriliyor.')}</p>`;
     } else if (spinning) {
       footer = `<button class="btn primary" disabled>Dönüyor…</button>`;
     } else {
       if (r.wheel === 7) body += pickList('7 · JOKER: rolünü sen seç');
-      else if (r.wheel === 8) body += pickList(`8 · ZOR ROL: rakipler (${rivalsTeams}) senin için seçer`);
+      else if (r.wheel === 8) body += pickList(tekCok(g, `8 · ZOR ROL: ${rivalsTeams} senin için seçer`, `8 · ZOR ROL: rakipler (${rivalsTeams}) senin için seçer`));
       else body += `<div class="card result rn-card"><span class="rn">${r.wheel}</span><span class="rn-tx"><span class="lbl">ROL</span><span class="val">${esc(roleText(t, r.roleNumber))}</span></span></div>`;
       if (mode === 'wheel' && me.vetoLeft > 0 && canA) {
         body += `<div class="row"><button class="btn outline small" data-act="team" data-a="veto" data-w="respin">Veto: yeniden çevir</button>
@@ -564,15 +577,15 @@ function roleView(ui    , g          , spinning         , help        , on      
     footer = `<button class="btn primary" data-act="team" data-a="roleConfirm" ${r.roleNumber ? '' : 'disabled'}>Bu rolü oynayacağım</button>`;
   } else if (mode === 'rival') {
     if (r.roleNumber === null) {
-      body += pickList(`Rakipler (${rivalsTeams}) ${dat(me.name)} bir rol seçsin`);
+      body += pickList(tekCok(g, `${rivalsTeams}, ${dat(me.name)} bir rol seçsin`, `Rakipler (${rivalsTeams}) ${dat(me.name)} bir rol seçsin`));
       // Çarka geçmeye rakipler karar verir (room.ts teamAllowed): online'da Ana Oyuncu düğme değil durum görür.
       footer = canR
-        ? `<button class="btn outline" data-act="team" data-a="rivalsToWheel">Anlaşamadık, çarka geç</button>`
+        ? `<button class="btn outline" data-act="team" data-a="rivalsToWheel">${tekCok(g, 'Seçemedim, çarka geç', 'Anlaşamadık, çarka geç')}</button>`
         : `<p class="hint center">Rakipler ${esc(dat(me.name))} bir rol seçiyor…</p>`;
     } else {
-      body += pickList(`Rakipler (${rivalsTeams}) ${dat(me.name)} bir rol seçsin`);
+      body += pickList(tekCok(g, `${rivalsTeams}, ${dat(me.name)} bir rol seçsin`, `Rakipler (${rivalsTeams}) ${dat(me.name)} bir rol seçsin`));
       footer = `<button class="btn primary" data-act="team" data-a="roleConfirm">Devam</button>
-        ${me.roleChangeLeft > 0 ? `<button class="btn ghost" data-act="team" data-a="roleChange">Rol değiştir (rakipler yeniden seçer) · ${me.roleChangeLeft} hak</button>` : ''}`;
+        ${me.roleChangeLeft > 0 ? `<button class="btn ghost" data-act="team" data-a="roleChange">Rol değiştir (${tekCok(g, 'rakip', 'rakipler')} yeniden seçer) · ${me.roleChangeLeft} hak</button>` : ''}`;
     }
   } else {
     body += `<div class="card result rn-card"><span class="rn">${r.roleNumber}</span><span class="rn-tx"><span class="lbl">SIRAYLA · ROL</span><span class="val">${esc(roleText(t, r.roleNumber))}</span></span></div>`;
@@ -583,7 +596,7 @@ function roleView(ui    , g          , spinning         , help        , on      
     // Bu telefon Ana Oyuncu değil: onun düğmeleri yerine durum yazısı.
     const rivalsPicking = r.pickBy === 'rivals' && r.roleNumber === null;
     if (rivalsPicking && canR) {
-      footer = `<p class="hint center">Rakipler anlaşıp bir rol seçsin (ilk dokunan seçer).</p>${mode === 'rival' && r.wheel === null ? `<button class="btn outline" data-act="team" data-a="rivalsToWheel">Anlaşamadık, çarka geç</button>` : ''}`;
+      footer = `<p class="hint center">${tekCok(g, 'Rakip bir rol seçsin.', 'Rakipler anlaşıp bir rol seçsin (ilk dokunan seçer).')}</p>${mode === 'rival' && r.wheel === null ? `<button class="btn outline" data-act="team" data-a="rivalsToWheel">${tekCok(g, 'Seçemedim, çarka geç', 'Anlaşamadık, çarka geç')}</button>` : ''}`;
     } else if (rivalsPicking) {
       footer = `<p class="hint center">Rakipler ${esc(dat(me.name))} bir rol seçiyor…</p>`;
     } else if (spinning) {
@@ -723,7 +736,7 @@ function sheets(ui    , g          , on                  )         {
       return wrap(`<h2>Oyunu bitir?</h2><p>Kalan turlar oynanmaz, şimdiki skorla sonuç gösterilir.</p>
         <button class="btn danger" data-act="team" data-a="endGame">Evet, bitir</button>${secondary('Vazgeç', 'closeSheet')}`);
     case 'confirmUzadi':
-      return wrap(`<h2>Uzadı mı?</h2><p>Rakip oyuncuların çoğunluğu (yarısından fazlası) “Uzadı” diyorsa sahne biter.</p>
+      return wrap(`<h2>Uzadı mı?</h2><p>${tekCok(g, 'Öbür oyuncu “Uzadı” diyorsa sahne biter.', 'Rakip oyuncuların çoğunluğu (yarısından fazlası) “Uzadı” diyorsa sahne biter.')}</p>
         <button class="btn primary" data-act="endScene" data-by="uzadi">Evet, çoğunluk uzadı diyor</button>${secondary('Vazgeç', 'closeSheet')}`);
     case 'confirmQuit':
       return wrap(`<h2>Ana menüye dön?</h2><p>Oyun kayıtlı kalır; menüden devam edebilirsin.</p>

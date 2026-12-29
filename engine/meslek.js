@@ -18,12 +18,12 @@
 // Tur başına iki dokunuş: Çarkı çevir, Puanla. Bilinmeyen tür Metni oku sayılır.
 // Eski kayıtta kalan turnIntro ve card evreleri yüklenirken wheel'e düşer (çark yeniden çevrilir; sonuç aynıdır).
                                                                                                                                                              
-import { shuffle } from './rng.js?v=af35b301';
-import { cleanText } from './kyo.js?v=af35b301';
-import { round1 } from './rules.js?v=af35b301';
-import { MESLEK_BY_ID, MESLEK_GOREVLER, MESLEK_KARTLAR } from '../data/meslek.js?v=af35b301';
+import { shuffle } from './rng.js?v=2a054773';
+import { cleanText } from './kyo.js?v=2a054773';
+import { round1 } from './rules.js?v=2a054773';
+import { MESLEK_BY_ID, MESLEK_GOREVLER, MESLEK_KARTLAR } from '../data/meslek.js?v=2a054773';
                                                      
-import { MESLEK_USLUPLAR, MESLEK_USLUP_BY_ID, TERS_KARTLAR } from '../data/uslup.js?v=af35b301';
+import { MESLEK_USLUPLAR, MESLEK_USLUP_BY_ID, TERS_KARTLAR } from '../data/uslup.js?v=2a054773';
                                                               
 
 export const MESLEK_MIN_PLAYERS = 2;

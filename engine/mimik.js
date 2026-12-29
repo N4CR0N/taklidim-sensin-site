@@ -4,18 +4,19 @@
 // Akış: turnIntro (ikili kim) -> mimic (mimikçiye karakter ve ipucu; telefon ondan uzak) -> card (sesçiye karakter, durum, "Başla")
 // -> play (teleprompter; "Bitti" ya da metin sonu) -> vote (ikili dışındaki herkes 1-10) -> turnResult ("Gizli, sonda göster"de
 // atlanır) -> ... -> final. Eşleşme: tur t'de mimikçi oyuncu t mod n, sesçi bir sonraki oyuncu (döngüsel); her turda herkes bir kez
-// mimikçi olur. Puan ikiliye (iki oyuncuya da aynı) yazılır. Kayıttan açılışta `play` evresi karta döner; `mimic` evresi korunur.
+// mimikçi olur. Puan ikiliye (iki oyuncuya da aynı) yazılır. İki kişide izleyici yoktur: ikili birbirini puanlar, herkese öbürünün
+// verdiği puan yazılır. Kayıttan açılışta `play` evresi karta döner; `mimic` evresi korunur.
                                                                                                                    
-import { shuffle } from './rng.js?v=af35b301';
-import { cleanText } from './kyo.js?v=af35b301';
-import { round1 } from './rules.js?v=af35b301';
-import { MIMIK_KARTLAR } from '../data/mimik.js?v=af35b301';
-import { MESLEK_HIZLAR } from './meslek.js?v=af35b301';
+import { shuffle } from './rng.js?v=2a054773';
+import { cleanText } from './kyo.js?v=2a054773';
+import { round1 } from './rules.js?v=2a054773';
+import { MIMIK_KARTLAR } from '../data/mimik.js?v=2a054773';
+import { MESLEK_HIZLAR } from './meslek.js?v=2a054773';
 
 // Teleprompter hesapları ortak: Meslek'in saf işlevleri (süre, ilerleme, kayma, sayfa) burada yeniden dışa verilir.
-export { MESLEK_HIZLAR as MIMIK_HIZLAR, MESLEK_HIZ_ETIKET as MIMIK_HIZ_ETIKET, MESLEK_SON_BEKLEME_MS as MIMIK_SON_BEKLEME_MS, meslekSayfalar as mimikSayfalar, meslekSureMs as mimikSureMs } from './meslek.js?v=af35b301';
+export { MESLEK_HIZLAR as MIMIK_HIZLAR, MESLEK_HIZ_ETIKET as MIMIK_HIZ_ETIKET, MESLEK_SON_BEKLEME_MS as MIMIK_SON_BEKLEME_MS, meslekSayfalar as mimikSayfalar, meslekSureMs as mimikSureMs } from './meslek.js?v=2a054773';
 
-export const MIMIK_MIN_PLAYERS = 3;
+export const MIMIK_MIN_PLAYERS = 2;
 export const MIMIK_MAX_PLAYERS = 12;
 export const MIMIK_ROUNDS_MAX = 4;
 
@@ -28,7 +29,7 @@ export const MIMIK_ROUNDS_MAX = 4;
 
 export function validateMimik(s            , cards              = MIMIK_KARTLAR)                {
   const names = s.names.map((n) => String(n ?? '').trim()).filter(Boolean);
-  if (names.length < MIMIK_MIN_PLAYERS) return 'En az 3 oyuncu gerekir: ikili oynar, geri kalanlar puan verir.';
+  if (names.length < MIMIK_MIN_PLAYERS) return `En az ${MIMIK_MIN_PLAYERS} oyuncu gerekir: biri okur, öbürü canlandırır.`;
   if (names.length > MIMIK_MAX_PLAYERS) return `En fazla ${MIMIK_MAX_PLAYERS} oyuncu.`;
   if (new Set(names.map((n) => n.toLocaleLowerCase('tr'))).size !== names.length) return 'İki oyuncunun adı aynı olamaz.';
   const st = s.settings;
@@ -154,7 +155,7 @@ export const mimikCardOf = (id                    , cards              = MIMIK_K
                                                                 
                                                                   
                                                                              
-                                                                                                       
+                                                                                                 
                         
                         
 
@@ -172,9 +173,10 @@ export function mimikPlayer(g           , id        )             {
   return p;
 }
 
-/** Puanlayıcılar: ikili dışındaki herkes, mimikçiden sonra saat yönünde. */
+/** Puanlayıcılar: ikili dışındaki herkes, mimikçiden sonra saat yönünde. İki kişide ikilinin kendisi: [mimikçi, sesçi]. */
 export function mimikVoters(g           , mimicId        , voiceId        )           {
   const n = g.players.length;
+  if (n === 2) return [mimicId, voiceId];
   const i = g.players.findIndex((p) => p.id === mimicId);
   const out           = [];
   for (let k = 1; k < n; k++) {
@@ -231,6 +233,15 @@ export function mimikTurnScore(t           )         {
   return round1(t.votes.reduce((a, v) => a + v.score, 0) / t.votes.length);
 }
 
+/** İki kişilik tur: ikili birbirini puanladı (izleyici yok). */
+export const mimikMutual = (t           )          => t.voterIds.includes(t.mimicId);
+
+/** Oyuncunun turdan aldığı puan: izleyici varsa ikilinin ortak puanı, iki kişide yalnız öbür oyuncunun verdiği. */
+export function mimikPlayerScore(t           , playerId        )         {
+  if (!mimikMutual(t)) return mimikTurnScore(t);
+  return t.votes.find((v) => v.voterId !== playerId)?.score ?? 0;
+}
+
                            
                    
                 
@@ -239,11 +250,11 @@ export function mimikTurnScore(t           )         {
                                                               
  
 
-/** Sıralama: ikilinin puanı iki oyuncuya da eklenir; eşitlikte tek turdaki en yüksek puan; hâlâ eşitse ortak sıra. */
+/** Sıralama: ikilinin puanı iki oyuncuya da eklenir (iki kişide herkese öbürünün verdiği); eşitlikte tek turdaki en yüksek puan; hâlâ eşitse ortak sıra. */
 export function mimikStandings(g           )             {
   const rows = g.players.map((p) => {
     const ts = g.turns.filter((t) => t.mimicId === p.id || t.voiceId === p.id);
-    const scores = ts.map(mimikTurnScore);
+    const scores = ts.map((t) => mimikPlayerScore(t, p.id));
     return { playerId: p.id, total: round1(scores.reduce((a, b) => a + b, 0)), turns: ts.length, best: scores.length ? Math.max(...scores) : 0, rank: 0 };
   });
   rows.sort((a, b) => b.total - a.total || b.best - a.best);
@@ -254,10 +265,10 @@ export function mimikStandings(g           )             {
   return rows;
 }
 
-/** En yüksek puanlı ikili (eşitte ilk oynanan); hiç tur yoksa ya da hepsi 0 ise null. */
+/** En yüksek puanlı ikili (eşitte ilk oynanan); hiç tur yoksa, hepsi 0 ise ya da iki kişi oynadıysa (tek ikili var) null. */
 export function mimikBestPair(g           )                   {
   let best                   = null;
-  for (const t of g.turns) if (mimikTurnScore(t) > 0 && (!best || mimikTurnScore(t) > mimikTurnScore(best))) best = t;
+  for (const t of g.turns) if (!mimikMutual(t) && mimikTurnScore(t) > 0 && (!best || mimikTurnScore(t) > mimikTurnScore(best))) best = t;
   return best;
 }
 

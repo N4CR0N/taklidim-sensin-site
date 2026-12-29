@@ -2,15 +2,15 @@
 // Yalnız tek telefon. Teleprompter, 3-2-1 sayımı ve kayma denetleyicisi Meslek Gibi Oku'dan ortaktır (meslekviews.ts, meslekctl.ts).
                                                                
                                      
-import { avatar, boundsBlock, boundsLine, dat, doneStrip, esc, finalHero, fmt1, PERSON_COLORS, primary, qvHead, qvProgress, quickVoteRows, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper } from './common.js?v=af35b301';
-import { MIMIK_BY_ID } from '../data/mimik.js?v=af35b301';
-import { MIMIK_HIZLAR, MIMIK_HIZ_ETIKET, MIMIK_MAX_PLAYERS, MIMIK_MIN_PLAYERS, MIMIK_ROUNDS_MAX, mimikBestPair, mimikPairOf, mimikPlayer, mimikStandings, mimikSureMs, mimikTotalTurns, mimikTurnScore } from '../engine/mimik.js?v=af35b301';
-import { prompterBody } from './meslekviews.js?v=af35b301';
+import { acc, avatar, boundsBlock, boundsLine, dat, doneStrip, esc, finalHero, fmt1, PERSON_COLORS, primary, qvHead, qvProgress, quickVoteRows, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper } from './common.js?v=2a054773';
+import { MIMIK_BY_ID } from '../data/mimik.js?v=2a054773';
+import { MIMIK_HIZLAR, MIMIK_HIZ_ETIKET, MIMIK_MAX_PLAYERS, MIMIK_MIN_PLAYERS, MIMIK_ROUNDS_MAX, mimikBestPair, mimikMutual, mimikPairOf, mimikPlayer, mimikPlayerScore, mimikStandings, mimikSureMs, mimikTotalTurns, mimikTurnScore } from '../engine/mimik.js?v=2a054773';
+import { prompterBody } from './meslekviews.js?v=2a054773';
 
-export { meslekCountdown as mimikCountdown } from './meslekviews.js?v=af35b301';
+export { meslekCountdown as mimikCountdown } from './meslekviews.js?v=2a054773';
 
 export const MIMIK_NAME = 'Ses Bende Mimik Sende';
-export const MIMIK_NOTE = 'İki kişi eşleşir: biri telefondaki metni yüksek sesle okur, öbürü görmeden dudak oynatıp canlandırır, diğerleri puanlar';
+export const MIMIK_NOTE = 'İki kişi eşleşir: biri telefondaki metni yüksek sesle okur, öbürü görmeden dudak oynatıp canlandırır. İzleyenler puanlar; iki kişiyseniz birbirinizi puanlarsınız';
 
 const HELP                         = {
   turnIntro: 'Her turda iki oyuncu eşleşir: biri mimikçi, sıradaki oyuncu sesçi. Diğer herkes izleyici ve puanlayıcıdır.',
@@ -21,6 +21,15 @@ const HELP                         = {
   turnResult: 'İkili puanı herkesin verdiği puanın ortalamasıdır; mimikçiye de sesçiye de aynen eklenir.',
   final: 'En çok toplam puanı olan kazanır; eşitlikte tek turdaki en yüksek puan bakılır, yine eşitse ortak sıra.',
 };
+
+/** İki kişilik oyunda izleyici yok; bu evrelerin yardımı değişir. */
+const HELP_IKI                         = {
+  turnIntro: 'Her turda biriniz mimikçi, öbürünüz sesçi olur; sonraki turda yer değişirsiniz. Sahne bitince birbirinizi puanlarsınız.',
+  vote: 'Herkes öbürünün sahnesine 1-10 puan verir; kimse kendini puanlamaz. İki satır da dolunca “Puanla”.',
+  turnResult: 'Tur puanın, öbür oyuncunun sana verdiği puandır.',
+};
+const iki = (g           )          => g.players.length === 2;
+const helpOf = (g           )         => (iki(g) ? HELP_IKI[g.phase] : undefined) ?? HELP[g.phase] ?? '';
 
 const nm = (g           , id        )         => mimikPlayer(g, id).name;
 const colorOf = (g           , id        )         => PERSON_COLORS[Math.max(0, g.players.findIndex((p) => p.id === id)) % PERSON_COLORS.length];
@@ -41,7 +50,7 @@ export function mimikSetupView(ui    )         {
     kind: 'KURULUM',
     title: MIMIK_NAME,
     back: 'go" data-v="format',
-    help: HELP.turnIntro,
+    help: `${HELP.turnIntro} İki kişiyseniz birbirinizi puanlarsınız.`,
     body: `<div class="card acil-tip"><b>Nasıl?</b><p class="hint">${MIMIK_NOTE}.</p></div>
       <div class="field"><label>Oyuncular (en az ${MIMIK_MIN_PLAYERS})</label>${names}
         ${m.names.length < MIMIK_MAX_PLAYERS ? `<button class="add" data-act="addMimikName">+ Oyuncu ekle</button>` : ''}</div>
@@ -51,7 +60,7 @@ export function mimikSetupView(ui    )         {
       ${scoresField(m.settings.scores, 'mmset')}
       <div class="card summary"><h3>Özet</h3>
         <div class="sum-big"><b>${turns}</b> tur <span>· ${players} oyuncu × ${m.settings.rounds}</span></div>
-        <p class="hint">Her turda herkes bir kez mimikçi olur. İkili dışındaki herkes 1-10 puanlar.</p></div>
+        <p class="hint">Her turda herkes bir kez mimikçi olur. İkili dışındaki herkes 1-10 puanlar; iki kişiyseniz birbirinizi puanlarsınız.</p></div>
       ${boundsLine()}`,
     footer: primary('Oyunu başlat', 'startMimik'),
   });
@@ -69,7 +78,7 @@ function prevStrip(g           )         {
 }
 
 function phaseView(ui    , g           )         {
-  const help = HELP[g.phase];
+  const help = helpOf(g);
   const total = mimikTotalTurns(g);
   const head = `TUR ${Math.min(g.turnIndex + 1, total)} / ${total}`;
   switch (g.phase) {
@@ -97,7 +106,7 @@ function phaseView(ui    , g           )         {
         help,
         cls: 'ms-screen',
         body: `<div class="ms-card"><span class="chip ms-chip">MİMİKÇİ: ${esc(upper(nm(g, t.mimicId)))}</span>
-            <p class="ms-baslik">Telefonu sesçiye vermeden önce oku. Sonra grubun önüne geç, telefona bakma.</p>
+            <p class="ms-baslik">Telefonu sesçiye vermeden önce oku. Sonra ${iki(g) ? 'sesçinin karşısına' : 'grubun önüne'} geç, telefona bakma.</p>
             <h2 class="ms-meslek">${esc(c.karakter)}</h2>
             <div class="ms-ton"><span class="ms-lbl">Nasıl canlandırılır:</span><p>${esc(c.ipucu)}</p></div></div>`,
         footer: primary(`Hazırım, telefon ${dat(nm(g, t.voiceId))} geçsin`, 'mimik', 'data-a="toVoice"'),
@@ -145,8 +154,8 @@ function phaseView(ui    , g           )         {
         back: 'pause',
         cls: 'tek',
         help,
-        body: `${qvHead(`${nm(g, t.mimicId)} ve ${nm(g, t.voiceId)} ikilisi`)}
-          ${quickVoteRows(t.voterIds.map((id) => ({ name: nm(g, id), color: colorOf(g, id) })), ui.qscores)}`,
+        body: `${qvHead(mimikMutual(t) ? 'Birbirinizi puanlayın' : `${nm(g, t.mimicId)} ve ${nm(g, t.voiceId)} ikilisi`)}
+          ${quickVoteRows(t.voterIds.map((id) => ({ name: mimikMutual(t) ? `${nm(g, id)}, ${acc(nm(g, id === t.mimicId ? t.voiceId : t.mimicId))} puanlar` : nm(g, id), color: colorOf(g, id) })), ui.qscores)}`,
         footer: `<button class="btn primary" data-act="submitVotes" ${done ? '' : 'disabled'}>Puanla</button>${qvProgress(filled, t.voterIds.length)}`,
       });
     }
@@ -164,9 +173,10 @@ function phaseView(ui    , g           )         {
         help,
         cls: 'tek res-screen',
         body: shown
-          ? `<div class="score-hero"><div class="lbl">İKİLİ PUANI</div><div class="big">${fmt1(mimikTurnScore(t))}<small class="of">/ 10</small></div>
-            <p class="muted">${t.votes.length} oyuncunun ortalaması · iki oyuncuya da yazıldı · ${esc(c.karakter)}</p></div>
-          ${scoreBars('Skor', rows.map((r) => ({ name: nm(g, r.playerId), color: colorOf(g, r.playerId), badge: upper(nm(g, r.playerId).charAt(0) || '?'), value: r.total, shown: fmt1(r.total) })))}`
+          ? `${mimikMutual(t) ? `${scoreBars('Bu turun puanları', [t.mimicId, t.voiceId].map((id) => ({ name: nm(g, id), color: colorOf(g, id), badge: upper(nm(g, id).charAt(0) || '?'), value: mimikPlayerScore(t, id), shown: fmt1(mimikPlayerScore(t, id)) })))}
+            <p class="hint center">Herkesin puanını öbür oyuncu verdi · ${esc(c.karakter)}</p>` : `<div class="score-hero"><div class="lbl">İKİLİ PUANI</div><div class="big">${fmt1(mimikTurnScore(t))}<small class="of">/ 10</small></div>
+            <p class="muted">${t.votes.length} oyuncunun ortalaması · iki oyuncuya da yazıldı · ${esc(c.karakter)}</p></div>`}
+          ${scoreBars(mimikMutual(t) ? 'Toplam' : 'Skor', rows.map((r) => ({ name: nm(g, r.playerId), color: colorOf(g, r.playerId), badge: upper(nm(g, r.playerId).charAt(0) || '?'), value: r.total, shown: fmt1(r.total) })))}`
           : `<div class="score-hero"><div class="lbl">PUANLAR GİZLİ</div><p class="muted">${esc(nm(g, t.mimicId))} ve ${esc(nm(g, t.voiceId))} turu puanlandı. Skorlar oyun sonunda açılır.</p></div>`,
         footer: primary(next, 'mimik', 'data-a="nextTurn"'),
       });
@@ -197,7 +207,7 @@ function finalView(g           , help        )         {
   });
   const log = g.turns
     .map((t, n) => `<li><span class="rl-n">${n + 1}. tur</span><span class="rl-who">${avatar(nm(g, t.mimicId), colorOf(g, t.mimicId), 'xs')}<b>${esc(nm(g, t.mimicId))}</b> + <b>${esc(nm(g, t.voiceId))}</b></span>
-      <span class="rl-what">${esc(card(t.cardId).karakter)}</span><b class="rl-sc">${fmt1(mimikTurnScore(t))}</b></li>`)
+      <span class="rl-what">${esc(card(t.cardId).karakter)}</span><b class="rl-sc">${mimikMutual(t) ? `${fmt1(mimikPlayerScore(t, t.mimicId))} · ${fmt1(mimikPlayerScore(t, t.voiceId))}` : fmt1(mimikTurnScore(t))}</b></li>`)
     .join('');
   return screen({
     kind: 'MASA',
@@ -205,7 +215,7 @@ function finalView(g           , help        )         {
     help,
     cls: 'is-dark final',
     body: `${hero}
-      <div class="card flush"><p class="tcap">Toplam, oyuncunun ikilisiyle aldığı tur puanlarının (her biri 10 üzerinden) toplamıdır.${sameTurns ? '' : ' Oyuncular eşit sayıda tur oynamadı.'}</p>
+      <div class="card flush"><p class="tcap">${iki(g) ? 'Toplam, öbür oyuncunun verdiği tur puanlarının' : 'Toplam, oyuncunun ikilisiyle aldığı tur puanlarının'} (her biri 10 üzerinden) toplamıdır.${sameTurns ? '' : ' Oyuncular eşit sayıda tur oynamadı.'}</p>
         <table class="table"><tr><th>#</th><th>Oyuncu</th><th class="num">Toplam</th><th class="num">Tur</th><th class="num">En iyi</th></tr>${table}</table></div>
       ${log ? `<div class="card round-log"><h3>Tur tur</h3><ol>${log}</ol></div>` : ''}`,
     footer: `${primary('Yeniden oyna', 'replayMimik')}${secondary('Ana menü', 'quitToMenu')}`,
@@ -220,7 +230,7 @@ function sheets(ui    , g           )         {
       return wrap(`<h2>${g.phase === 'play' ? 'Duraklatıldı' : 'Menü'}</h2>
         ${g.phase === 'play' ? '<p class="hint center">Metin durdu.</p>' : ''}
         ${primary('Devam et', 'closeSheet')}
-        <div class="card"><b>Kural</b><p class="hint">${HELP[g.phase] ?? ''}</p></div>
+        <div class="card"><b>Kural</b><p class="hint">${helpOf(g)}</p></div>
         ${boundsBlock()}
         <button class="btn danger" data-act="sheet" data-v="confirmEnd">Oyunu bitir</button>
         <button class="btn ghost" data-act="sheet" data-v="confirmQuit">Ana menüye dön (oyun kayıtlı kalır)</button>`);

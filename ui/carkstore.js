@@ -1,11 +1,11 @@
 // Kendi çarkım (Meslek Gibi Oku, Doğaçlama): oyuncunun katalogdan seçtiği roller ve yazdığı özel roller telefonda kalır.
 // Hesap/sunucu yok; yalnız localStorage (anahtar taklidim.v1.cark). Okunan veri güvenilmez sayılır: biçim denetlenir, bilinmeyen
 // kimlik atılır, adlar temizlenir ve kırpılır, bozuk kayıt boş varsayılana döner. Kyostore ile aynı kalıp.
-import { cleanText } from '../engine/kyo.js?v=af35b301';
-import { CARK_OZEL_AD_MAX, CARK_OZEL_MAX, meslekHavuz } from '../engine/meslek.js?v=af35b301';
+import { cleanText } from '../engine/kyo.js?v=2a054773';
+import { CARK_OZEL_AD_MAX, CARK_OZEL_MAX, meslekHavuz } from '../engine/meslek.js?v=2a054773';
                                                        
-import { MESLEK_KARTLAR } from '../data/meslek.js?v=af35b301';
-import { MESLEK_USLUPLAR } from '../data/uslup.js?v=af35b301';
+import { MESLEK_KARTLAR } from '../data/meslek.js?v=2a054773';
+import { MESLEK_USLUPLAR } from '../data/uslup.js?v=2a054773';
                                                  
 
 export const KEY_CARK = 'taklidim.v1.cark';

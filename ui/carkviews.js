@@ -1,11 +1,11 @@
 // Kendi çarkım düzenleme ekranı (Meslek Gibi Oku > Doğaçlama): katalogdan seçim, kendi rollerin, sayaç. Tek ekran; üst ve alt çubuk sabit.
 // Her ad esc() ile basılır (özel rol adı kullanıcı metnidir).
                                      
-import { esc, screen } from './common.js?v=af35b301';
-import { CARK_MIN, CARK_OZEL_AD_MAX, CARK_OZEL_MAX } from '../engine/meslek.js?v=af35b301';
-import { MESLEK_KARTLAR } from '../data/meslek.js?v=af35b301';
-import { MESLEK_USLUPLAR } from '../data/uslup.js?v=af35b301';
-import { carkSayi } from './carkstore.js?v=af35b301';
+import { esc, screen } from './common.js?v=2a054773';
+import { CARK_MIN, CARK_OZEL_AD_MAX, CARK_OZEL_MAX } from '../engine/meslek.js?v=2a054773';
+import { MESLEK_KARTLAR } from '../data/meslek.js?v=2a054773';
+import { MESLEK_USLUPLAR } from '../data/uslup.js?v=2a054773';
+import { carkSayi } from './carkstore.js?v=2a054773';
                                                 
 
 const chip = (id        , ad        , acik         )         => `<button class="cark-chip${acik ? ' on' : ''}" data-act="carkTog" data-id="${esc(id)}" aria-pressed="${acik}">${esc(ad)}</button>`;

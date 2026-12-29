@@ -1,8 +1,8 @@
 // Takımlı oyunun durum makinesi (s.9, s.36). Saf: (oyun, eylem) -> yeni oyun.
 // Zaman gerektiren eylemler `now` (ms) taşır; sayaçları arayüz yürütür.
                                                                                                                               
-import { roll, shuffle } from './rng.js?v=af35b301';
-import { cleanKyo } from './kyo.js?v=af35b301';
+import { roll, shuffle } from './rng.js?v=2a054773';
+import { cleanKyo } from './kyo.js?v=2a054773';
                                          
 import {
   checkVote,
@@ -16,7 +16,7 @@ import {
   turnsPerPlayer,
   votersFor,
   writingOf,
-} from './rules.js?v=af35b301';
+} from './rules.js?v=2a054773';
 
                             
                                                
@@ -25,8 +25,8 @@ import {
 
 export const TEAM_LETTERS = ['A', 'B', 'C', 'D'];
 
-/** Tek Tek (s.15): en az 3, en çok 10 oyuncu; takım yok. */
-export const SOLO_MIN = 3;
+/** Tek Tek (s.15): en az 2, en çok 10 oyuncu; takım yok. İki kişide Okuyucu ve tek puanlayan öbür oyuncudur. */
+export const SOLO_MIN = 2;
 export const SOLO_MAX = 10;
 
 export function validateSetup(setup           )                {
