@@ -7,18 +7,18 @@
                                                      
                                                    
                                                        
-import { carkVarsayilan } from './carkstore.js?v=5194ec1e';
+import { carkVarsayilan } from './carkstore.js?v=c9484674';
                                                 
                                                    
                                                      
                                                          
                                                                    
-import { SURPRIZ_ACIKLAMA, SURPRIZ_BY_ID } from '../data/surpriz.js?v=5194ec1e';
-import { varsayilanSesKurulum } from '../ses/oyun.js?v=5194ec1e';
+import { SURPRIZ_ACIKLAMA, SURPRIZ_BY_ID } from '../data/surpriz.js?v=c9484674';
+import { varsayilanSesKurulum } from '../ses/oyun.js?v=c9484674';
                                                  
                                                                  
-import { CLASSIC } from '../data/classic.js?v=5194ec1e';
-import { QUICK } from '../data/quick.js?v=5194ec1e';
+import { CLASSIC } from '../data/classic.js?v=c9484674';
+import { QUICK } from '../data/quick.js?v=c9484674';
                                                   
                                           
 

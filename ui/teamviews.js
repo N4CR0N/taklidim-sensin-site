@@ -1,21 +1,21 @@
 // Takımlı oyun ekranları (s.30-33).
                                                          
                                      
-import { cardOfTurn, roleLine, roleOf, roleTag } from './cards.js?v=5194ec1e';
-import { kyoUnfairRow, kyoWriteView } from './kyoviews.js?v=5194ec1e';
+import { cardOfTurn, roleLine, roleOf, roleTag } from './cards.js?v=c9484674';
+import { kyoUnfairRow, kyoWriteView } from './kyoviews.js?v=c9484674';
 import {
   acc, avatar, boundsBlock, dat, doneStrip, esc, finalHero, fmt1, gen, holdButton, LEVEL_LABEL, lockIcon, PERSON_COLORS, primary, ring, scoreBars, scoresHidden, screen, secondary,
   TEAM_COLORS, upper, wheel,
-} from './common.js?v=5194ec1e';
+} from './common.js?v=c9484674';
                                              
-import { player, totalTurns, upcoming } from '../engine/team.js?v=5194ec1e';
-import { CRITERIA, criteriaAverages, formatOf, scoreMax, scoringOf } from '../engine/rules.js?v=5194ec1e';
-import { PREP_SEC, PREP_UNTIMED_SEC, sceneTimingFor } from '../engine/timing.js?v=5194ec1e';
+import { player, totalTurns, upcoming } from '../engine/team.js?v=c9484674';
+import { CRITERIA, criteriaAverages, formatOf, scoreMax, scoringOf } from '../engine/rules.js?v=c9484674';
+import { PREP_SEC, PREP_UNTIMED_SEC, sceneTimingFor } from '../engine/timing.js?v=c9484674';
                                                   
-import { ctxOf, netBanner, waitScreen } from './onlineviews.js?v=5194ec1e';
+import { ctxOf, netBanner, waitScreen } from './onlineviews.js?v=c9484674';
 import {
   compareStanding, imitationBonus, imitationSuccess, playerTotal, standings, teamScore, teamSizesUnequal, tiedLeaders, titles, turnScore, turnTotal,
-} from '../engine/rules.js?v=5194ec1e';
+} from '../engine/rules.js?v=c9484674';
 
 const nm = (g          , id        )         => player(g, id).name;
 const teamIdx = (g          , teamId        )         => g.teams.findIndex((t) => t.id === teamId);
@@ -565,7 +565,10 @@ function roleView(ui    , g          , spinning         , help        , on      
   } else if (mode === 'rival') {
     if (r.roleNumber === null) {
       body += pickList(`Rakipler (${rivalsTeams}) ${dat(me.name)} bir rol seçsin`);
-      footer = `<button class="btn outline" data-act="team" data-a="rivalsToWheel">Anlaşamadık, çarka geç</button>`;
+      // Çarka geçmeye rakipler karar verir (room.ts teamAllowed): online'da Ana Oyuncu düğme değil durum görür.
+      footer = canR
+        ? `<button class="btn outline" data-act="team" data-a="rivalsToWheel">Anlaşamadık, çarka geç</button>`
+        : `<p class="hint center">Rakipler ${esc(dat(me.name))} bir rol seçiyor…</p>`;
     } else {
       body += pickList(`Rakipler (${rivalsTeams}) ${dat(me.name)} bir rol seçsin`);
       footer = `<button class="btn primary" data-act="team" data-a="roleConfirm">Devam</button>

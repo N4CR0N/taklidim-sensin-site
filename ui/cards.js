@@ -1,6 +1,6 @@
 // Turun kartını ekran için çözer: klasik kart (cardId) ya da KYO senaryosu (Turn.custom). DOM'a bağlı değil (test edilebilir).
                                                       
-import { CLASSIC } from '../data/classic.js?v=5194ec1e';
+import { CLASSIC } from '../data/classic.js?v=c9484674';
 
 const BY_ID = Object.fromEntries(CLASSIC.map((c) => [c.id, c]));
 
