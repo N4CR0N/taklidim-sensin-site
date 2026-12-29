@@ -1,10 +1,10 @@
 // Online ekranlar: oda kur / katıl, lobi, bekleme ekranları ve oyun ekranlarının "bu telefon kim" bağlamı.
                                      
                                                   
-import { MAX_MEMBERS } from '../online/room.js?v=c9484674';
-import { avatar, changeField, esc, primary, screen, secondary, seg, TEAM_COLORS } from './common.js?v=c9484674';
-import { scoringOf, turnsPerPlayer, writingOf } from '../engine/rules.js?v=c9484674';
-import { TONE_ROUNDS_MAX } from '../engine/tone.js?v=c9484674';
+import { MAX_MEMBERS } from '../online/room.js?v=af35b301';
+import { avatar, changeField, esc, primary, screen, secondary, seg, TEAM_COLORS } from './common.js?v=af35b301';
+import { scoringOf, turnsPerPlayer, writingOf } from '../engine/rules.js?v=af35b301';
+import { TONE_ROUNDS_MAX } from '../engine/tone.js?v=af35b301';
                                           
 
 /** Oyun ekranlarının ihtiyaç duyduğu online bağlam. Tek telefonda null. */
@@ -109,6 +109,15 @@ function shareBlock(r          , link        )         {
     <p class="hint">${esc(link)}</p></div>`;
 }
 
+/** Takımlı seçiliyken oda dört kişiden azsa: neden başlamadığı ve bu kişi sayısıyla oynanan oyunlara tek dokunuş. */
+function azKisi(r          )         {
+  const n = r.members.length;
+  if (r.lobby.mode !== 'team' || n >= 4) return '';
+  const gec = (v        , ad        )         => `<button class="btn outline small" data-act="oset" data-k="mode" data-v="${v}">${ad}</button>`;
+  const dugme = r.you.privileged ? `<div class="row" style="margin-top:10px">${n <= 2 ? gec('quick', 'Hızlı Rol (1’e 1)') : ''}${gec('tone', 'Tek Cümle')}</div>` : '';
+  return `<div class="notice"><b>Takımlı en az 4 kişiyle oynanır; odada ${n} kişi var.</b><br>${n <= 2 ? 'İki kişiyseniz Hızlı Rol ya da Tek Cümle oynayın.' : 'Üç kişiyseniz Tek Cümle oynayın.'}${dugme}</div>`;
+}
+
 export function lobbyView(ui    , link        )         {
   const r = ui.online .room ;
   const L = r.lobby;
@@ -191,6 +200,7 @@ export function lobbyView(ui    , link        )         {
       right: `${r.members.length}/${MAX_MEMBERS}`,
       help: 'Herkes kendi telefonundan katılır. Takımlıda takımını kendin seç; masada takımlar dönüşümlü otursun. Gizli oylar yalnız sunucuda tutulur.',
       body: `${shareBlock(r, link)}
+        ${azKisi(r)}
         ${people}
         ${settings}
         ${err ? `<div class="error">${esc(err)}</div>` : ''}`,

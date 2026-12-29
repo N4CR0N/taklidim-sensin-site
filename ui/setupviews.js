@@ -1,14 +1,14 @@
 // Kurulum ekranları: ana menü, biçim, oyuncular/takımlar, rol seçimi, ayarlar, Hızlı Rol kurulumu, kurallar.
                                      
-import { boundsBlock, boundsLine, changeField, esc, foldBox, primary, scoresField, screen, seg, TEAM_COLORS, wheel } from './common.js?v=c9484674';
-import { SOLO_MAX, SOLO_MIN, TEAM_LETTERS } from '../engine/team.js?v=c9484674';
-import { formatOf, scoringOf, turnsPerPlayer, writingOf } from '../engine/rules.js?v=c9484674';
-import { TONE_MAX_PLAYERS, TONE_MIN_PLAYERS, TONE_ROUNDS_MAX } from '../engine/tone.js?v=c9484674';
-import { serverUrl } from './net.js?v=c9484674';
-import { SES_KAYNAK_SATIRI } from '../data/ses.js?v=c9484674';
-import { KURALLAR, KURAL_SIRASI,               } from '../data/kurallar.js?v=c9484674';
-import { kuralMaddeleri } from './kuralekrani.js?v=c9484674';
-import { GIZLILIK_BASLIK, KALDIRMA_EPOSTA, privacyLink, removalMailto, YASAL_ADRES_YOK, YASAL_BASLIK, YASAL_METIN } from '../data/yasal.js?v=c9484674';
+import { boundsBlock, boundsLine, changeField, esc, foldBox, primary, scoresField, screen, seg, TEAM_COLORS, wheel } from './common.js?v=af35b301';
+import { SOLO_MAX, SOLO_MIN, TEAM_LETTERS } from '../engine/team.js?v=af35b301';
+import { formatOf, scoringOf, turnsPerPlayer, writingOf } from '../engine/rules.js?v=af35b301';
+import { TONE_MAX_PLAYERS, TONE_MIN_PLAYERS, TONE_ROUNDS_MAX } from '../engine/tone.js?v=af35b301';
+import { serverUrl } from './net.js?v=af35b301';
+import { SES_KAYNAK_SATIRI } from '../data/ses.js?v=af35b301';
+import { KURALLAR, KURAL_SIRASI,               } from '../data/kurallar.js?v=af35b301';
+import { kuralMaddeleri } from './kuralekrani.js?v=af35b301';
+import { GIZLILIK_BASLIK, KALDIRMA_EPOSTA, privacyLink, removalMailto, YASAL_ADRES_YOK, YASAL_BASLIK, YASAL_METIN } from '../data/yasal.js?v=af35b301';
 
 export function menuView(ui    , hasSaved         , build        , deneme = false)         {
   return menuScreen(hasSaved, deneme) + (ui.sheet === 'info' ? infoSheet(build) : '');

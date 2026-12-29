@@ -1,7 +1,7 @@
 // Ritme Uy çalışma zamanı: vuruş sesi (paylaşılan AudioContext) ve kelime vurgusu. Plan saf (engine/akim.ts ritimPlani); burada yalnız zamanlayıcılar.
 // Ayrı AudioContext açılmaz ve paylaşılan bağlam kapatılmaz. Ses kullanılamazsa yalnız görsel çalışır.
-import { AKIM_SAHTEKAR_MIN, ritimPlani, ritimSureMs } from '../engine/akim.js?v=c9484674';
-import { sesBaglami } from '../ses/kayit.js?v=c9484674';
+import { AKIM_SAHTEKAR_MIN, ritimPlani, ritimSureMs } from '../engine/akim.js?v=af35b301';
+import { sesBaglami } from '../ses/kayit.js?v=af35b301';
 
 let zamanlayicilar           = [];
 
