@@ -3,8 +3,8 @@
 // Kullanıcı bağlantı yapıştırır => güvensiz girdi: `new URL` + tam ana makine eşleşmesi + sıkı kimlik kalıbı.
 // iframe `src` ve "Uygulamada izle" adresi ASLA ham dizgiden değil, doğrulanmış platform + kimlikten yeniden üretilir.
                                                                  
-import { MEME_ID_RE, MEME_SHORT_TIKTOK_RE, MEME_USER_RE } from '../engine/meme.js?v=2a054773';
-import { esc } from './common.js?v=2a054773';
+import { MEME_ID_RE, MEME_SHORT_TIKTOK_RE, MEME_USER_RE } from '../engine/meme.js?v=ada3a6b2';
+import { esc } from './common.js?v=ada3a6b2';
 
                              
                          

@@ -7,10 +7,10 @@
 // Sahneler bir oyunda tekrar etmez ve oyuncu sayısından fazla rolü olan sahne seçilmez. Roller oyun başında bütün sahneler için
 // dağıtılır: herkes eşit sayıda sahnede oynar (en çok bir fark), aynı sahnede bir oyuncu tek rol.
                                                                                                                                            
-import { shuffle } from './rng.js?v=2a054773';
-import { cleanText } from './kyo.js?v=2a054773';
-import { round1 } from './rules.js?v=2a054773';
-import { TIYATRO_SAHNELER } from '../data/tiyatro.js?v=2a054773';
+import { shuffle } from './rng.js?v=ada3a6b2';
+import { cleanText } from './kyo.js?v=ada3a6b2';
+import { round1 } from './rules.js?v=ada3a6b2';
+import { TIYATRO_SAHNELER } from '../data/tiyatro.js?v=ada3a6b2';
 
 export const TIYATRO_MIN_PLAYERS = 2;
 export const TIYATRO_MAX_PLAYERS = 12;
@@ -35,6 +35,16 @@ export function validateTiyatro(s              , sahneler                 = TIYA
   const have = tiyatroEligible(names.length, sahneler).length;
   if (k > have) return `${names.length} oyuncuya uygun ${have} sahne var, ${k} istendi. Sahne sayısını azalt ya da oyuncu ekle.`;
   return null;
+}
+
+/** Oynanacak sahne sayısı: seçilen sayı, uygun sahne sayısını aşarsa uygun sayı. Oyuncu adları eksikken seçim aynen döner. */
+export const tiyatroSahneSayisi = (players        , secilen        , sahneler                 = TIYATRO_SAHNELER)         =>
+  players < TIYATRO_MIN_PLAYERS ? secilen : Math.min(secilen, tiyatroEligible(players, sahneler).length);
+
+/** Kurulum ekranındaki seçimden oyunun kurulumu: boş adlar atılır, sahne sayısı oyuncuya uyar. Seçimin kendisi değişmez. */
+export function tiyatroOyunKurulumu(s              , sahneler                 = TIYATRO_SAHNELER)               {
+  const names = s.names.map((n) => n.trim()).filter(Boolean);
+  return { names, settings: { ...s.settings, scenes: tiyatroSahneSayisi(names.length, s.settings.scenes, sahneler) } };
 }
 
 /** Kayıtlı kurulum taslağı (localStorage): eksik/bozuk alan varsayılana döner. Taslak yoksa null. */

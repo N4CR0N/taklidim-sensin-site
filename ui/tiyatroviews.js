@@ -2,9 +2,9 @@
 // Sahne metinleri ve kullanıcı adları her yerde esc ile basılır.
                                                                     
                                      
-import { avatar, boundsBlock, boundsLine, doneStrip, esc, finalHero, fmt1, gen, PERSON_COLORS, primary, qvHead, qvProgress, quickVoteRows, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper } from './common.js?v=2a054773';
-import { TIYATRO_BY_ID } from '../data/tiyatro.js?v=2a054773';
-import { TIYATRO_MAX_PLAYERS, TIYATRO_MIN_PLAYERS, TIYATRO_SCENES_MAX, tiyatroEligible, tiyatroPlayer, tiyatroSceneScore, tiyatroStandings, tiyatroTotalScenes, tiyatroAudience, tiyatroVoters } from '../engine/tiyatro.js?v=2a054773';
+import { avatar, boundsBlock, boundsLine, doneStrip, esc, finalHero, fmt1, gen, PERSON_COLORS, primary, qvHead, qvProgress, quickVoteRows, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper } from './common.js?v=ada3a6b2';
+import { TIYATRO_BY_ID } from '../data/tiyatro.js?v=ada3a6b2';
+import { TIYATRO_MAX_PLAYERS, TIYATRO_MIN_PLAYERS, TIYATRO_SCENES_MAX, tiyatroEligible, tiyatroPlayer, tiyatroSahneSayisi, tiyatroSceneScore, tiyatroStandings, tiyatroTotalScenes, tiyatroAudience, tiyatroVoters } from '../engine/tiyatro.js?v=ada3a6b2';
 
 export const TIYATRO_NAME = 'Tiyatro';
 export const TIYATRO_NOTE = 'Klasik oyunlardan kısa komik sahneler; rolünü oku, abart, alkışı topla';
@@ -25,6 +25,33 @@ const sahne = (id                    )               => TIYATRO_BY_ID[id ?? ''] 
 /** Küçük gri kaynak satırı. */
 const kaynak = (s              )         => `<p class="tt-src">${esc(s.eser)}, ${esc(s.yazar)}${s.gelenek ? '' : ' (kamu malı)'} · Taklidim Sensin uyarlaması</p>`;
 
+const oyuncuSayisi = (ui    )         => ui.tiyatro.names.filter((n) => n.trim()).length;
+
+/** Sahne sayısı alanı: oynanacak sayı seçili görünür, uygun sahneden çoğu seçilemez. */
+export function tiyatroSahneAlani(ui    )         {
+  const players = oyuncuSayisi(ui);
+  const yeter = players >= TIYATRO_MIN_PLAYERS;
+  const uygun = tiyatroEligible(players).length;
+  const secenekler = Array.from({ length: TIYATRO_SCENES_MAX }, (_, i) => [String(i + 1), String(i + 1)]                    );
+  return `<div class="field" data-ty="sahne"><label>Sahne sayısı</label>${seg('scenes', secenekler, String(tiyatroSahneSayisi(players, ui.tiyatro.settings.scenes)), 'tyset', (v) => yeter && Number(v) > uygun)}
+        <p class="hint">Sahneler tekrar etmez. ${yeter ? `${players} oyuncuya uygun ${uygun} sahne var.` : 'Oyuncu adlarını yazınca uygun sahne sayısı görünür.'}</p></div>`;
+}
+
+export function tiyatroOzeti(ui    )         {
+  const players = oyuncuSayisi(ui);
+  return `<div class="card summary" data-ty="ozet"><h3>Özet</h3>
+        <div class="sum-big"><b>${tiyatroSahneSayisi(players, ui.tiyatro.settings.scenes)}</b> sahne <span>· ${players} oyuncu</span></div>
+        <p class="hint">Roller dönüşümlü dağıtılır. Sahnede rolü olmayanlar oyuncuları 1-10 puanlar; izleyen yoksa sahnedekiler birbirini puanlar (kendine puan yok).</p></div>`;
+}
+
+/** Ad yazılırken yalnız sahne alanı ve özet yenilenir (yeniden çizim yok, odak bozulmasın). */
+export function tiyatroSayilariniGuncelle(root             , ui    )       {
+  for (const [ad, html] of [['sahne', tiyatroSahneAlani(ui)], ['ozet', tiyatroOzeti(ui)]]) {
+    const e = root.querySelector(`[data-ty="${ad}"]`);
+    if (e) e.outerHTML = html;
+  }
+}
+
 export function tiyatroSetupView(ui    )         {
   const m = ui.tiyatro;
   const names = m.names
@@ -33,9 +60,6 @@ export function tiyatroSetupView(ui    )         {
         ${m.names.length > TIYATRO_MIN_PLAYERS ? `<button class="x" data-act="delTiyatroName" data-i="${i}" aria-label="Sil">×</button>` : ''}</div>`,
     )
     .join('');
-  const players = m.names.filter((n) => n.trim()).length;
-  const uygun = tiyatroEligible(players).length;
-  const k = m.settings.scenes;
   return screen({
     kind: 'KURULUM',
     title: TIYATRO_NAME,
@@ -44,12 +68,9 @@ export function tiyatroSetupView(ui    )         {
     body: `<div class="card acil-tip"><b>Nasıl?</b><p class="hint">${TIYATRO_NOTE}.</p></div>
       <div class="field"><label>Oyuncular</label>${names}
         ${m.names.length < TIYATRO_MAX_PLAYERS ? `<button class="add" data-act="addTiyatroName">+ Oyuncu ekle</button>` : ''}</div>
-      <div class="field"><label>Sahne sayısı</label>${seg('scenes', Array.from({ length: TIYATRO_SCENES_MAX }, (_, i) => [String(i + 1), String(i + 1)]                    ), String(k), 'tyset')}
-        <p class="hint${players >= TIYATRO_MIN_PLAYERS && k > uygun ? ' tt-uyari' : ''}">Sahneler tekrar etmez. ${players >= TIYATRO_MIN_PLAYERS ? `${players} oyuncuya uygun ${uygun} sahne var.` : 'Oyuncu adlarını yazınca uygun sahne sayısı görünür.'}</p></div>
+      ${tiyatroSahneAlani(ui)}
       ${scoresField(m.settings.scores, 'tyset')}
-      <div class="card summary"><h3>Özet</h3>
-        <div class="sum-big"><b>${k}</b> sahne <span>· ${players} oyuncu</span></div>
-        <p class="hint">Roller dönüşümlü dağıtılır. Sahnede rolü olmayanlar oyuncuları 1-10 puanlar; izleyen yoksa sahnedekiler birbirini puanlar (kendine puan yok).</p></div>
+      ${tiyatroOzeti(ui)}
       ${boundsLine()}`,
     footer: primary('Oyunu başlat', 'startTiyatro'),
   });

@@ -2,12 +2,12 @@
 // Yalnız tek telefon. Teleprompter, 3-2-1 sayımı ve kayma denetleyicisi Meslek Gibi Oku'dan ortaktır (meslekviews.ts, meslekctl.ts).
                                                                
                                      
-import { acc, avatar, boundsBlock, boundsLine, dat, doneStrip, esc, finalHero, fmt1, PERSON_COLORS, primary, qvHead, qvProgress, quickVoteRows, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper } from './common.js?v=2a054773';
-import { MIMIK_BY_ID } from '../data/mimik.js?v=2a054773';
-import { MIMIK_HIZLAR, MIMIK_HIZ_ETIKET, MIMIK_MAX_PLAYERS, MIMIK_MIN_PLAYERS, MIMIK_ROUNDS_MAX, mimikBestPair, mimikMutual, mimikPairOf, mimikPlayer, mimikPlayerScore, mimikStandings, mimikSureMs, mimikTotalTurns, mimikTurnScore } from '../engine/mimik.js?v=2a054773';
-import { prompterBody } from './meslekviews.js?v=2a054773';
+import { acc, avatar, boundsBlock, boundsLine, dat, doneStrip, esc, finalHero, fmt1, PERSON_COLORS, primary, qvHead, qvProgress, quickVoteRows, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper, buyukAd } from './common.js?v=ada3a6b2';
+import { MIMIK_BY_ID } from '../data/mimik.js?v=ada3a6b2';
+import { MIMIK_HIZLAR, MIMIK_HIZ_ETIKET, MIMIK_MAX_PLAYERS, MIMIK_MIN_PLAYERS, MIMIK_ROUNDS_MAX, mimikBestPair, mimikMutual, mimikPairOf, mimikPlayer, mimikPlayerScore, mimikStandings, mimikSureMs, mimikTotalTurns, mimikTurnScore } from '../engine/mimik.js?v=ada3a6b2';
+import { prompterBody } from './meslekviews.js?v=ada3a6b2';
 
-export { meslekCountdown as mimikCountdown } from './meslekviews.js?v=2a054773';
+export { meslekCountdown as mimikCountdown } from './meslekviews.js?v=ada3a6b2';
 
 export const MIMIK_NAME = 'Ses Bende Mimik Sende';
 export const MIMIK_NOTE = 'İki kişi eşleşir: biri telefondaki metni yüksek sesle okur, öbürü görmeden dudak oynatıp canlandırır. İzleyenler puanlar; iki kişiyseniz birbirinizi puanlarsınız';
@@ -90,7 +90,7 @@ function phaseView(ui    , g           )         {
         back: 'pause',
         help,
         body: `${prevStrip(g)}<div class="turn-hero"><div class="mm-pair">${avatar(nm(g, mimicId), colorOf(g, mimicId), 'xl')}${avatar(nm(g, voiceId), colorOf(g, voiceId), 'xl')}</div>
-            <div class="big-name mm-names">${esc(nm(g, mimicId))} mimik, ${esc(nm(g, voiceId))} ses</div>
+            ${buyukAd(`${nm(g, mimicId)} mimik, ${nm(g, voiceId)} ses`, 'mm-names')}
             <p class="muted">Telefonu mimikçiye ver</p>
             <div class="hero-chips"><span class="chip kyo">${MIMIK_NAME}</span></div></div>`,
         footer: primary('Kartı aç', 'mimik', 'data-a="openCard"'),

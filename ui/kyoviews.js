@@ -1,14 +1,14 @@
 // Kendin Yaz Oynat (KYO) yazma ekranı ve form yardımcıları (s.14).
                                                    
                                               
-import { avatar, esc, gen, LEVEL_LABEL, primary, screen } from './common.js?v=2a054773';
-import { KYO_DURATION_MIN, KYO_ROLE_MAX, KYO_SITUATION_MAX, KYO_TITLE_MAX, validateKyo } from '../engine/kyo.js?v=2a054773';
+import { avatar, esc, gen, LEVEL_LABEL, primary, screen } from './common.js?v=ada3a6b2';
+import { KYO_DURATION_MIN, KYO_ROLE_MAX, KYO_SITUATION_MAX, KYO_TITLE_MAX, validateKyo } from '../engine/kyo.js?v=ada3a6b2';
                                                  
-import { player, totalTurns } from '../engine/team.js?v=2a054773';
-import { kyoWriteSeconds } from '../engine/timing.js?v=2a054773';
-import { readSaved } from './kyostore.js?v=2a054773';
+import { player, totalTurns } from '../engine/team.js?v=ada3a6b2';
+import { kyoWriteSeconds } from '../engine/timing.js?v=ada3a6b2';
+import { readSaved } from './kyostore.js?v=ada3a6b2';
                                                   
-import { waitScreen } from './onlineviews.js?v=2a054773';
+import { waitScreen } from './onlineviews.js?v=ada3a6b2';
 
 export const KYO_HELP =
   'Takım arkadaşları Ana Oyuncu için bir senaryo yazar: başlık, olay ve (isteğe bağlı) 6 rol; 2 dakika (yeniden yazımda 1 dk). Ana Oyuncu bakmasın. Beğenmezse 1 kez Veto der; rakiplerin çoğu "Haksız" derse de bir kez yeniden yazılır.';
@@ -33,7 +33,7 @@ export function kyoUnfairRow(g          , on                  )         {
   const chips = rivals
     .map((p) => `<button class="btn small ${votes.includes(p.id) ? '' : 'outline'}" data-act="kyoUnfair" data-v="${esc(p.id)}">${votes.includes(p.id) ? '✓ ' : ''}${esc(p.name)}</button>`)
     .join('');
-  return `<div class="row kyo-unfair"><span class="hint">Haksız Senaryo? Rakipler dokunsun (${votes.length}/${rivals.length}, çoğunluk yeniden yazdırır):</span>${chips}</div>`;
+  return `<div class="kyo-unfair"><span class="hint">Haksız Senaryo? Rakipler dokunsun (${votes.length}/${rivals.length}, çoğunluk yeniden yazdırır):</span>${chips}</div>`;
 }
 
 /** Formdan motorun beklediği girdi. Roller kapalıyken hiç gönderilmez (rolsüz senaryo). */

@@ -3,17 +3,17 @@
 // Kurallar kural motorundan gelir (engine/); burada yalnız oda, izinler, eşzamanlı oy ve gizli bilgi süzgeci var.
 // Gizli oylar ve taklit hedefi yalnız sunucuda durur; her telefona `viewFor` ile kendi görmesi gereken gider.
                                                                                                                                          
-import { createTeamGame, player, teamReduce, validateSetup } from '../engine/team.js?v=2a054773';
+import { createTeamGame, player, teamReduce, upcoming, validateSetup } from '../engine/team.js?v=ada3a6b2';
                                                     
-import { createQuickGame, quickReduce, validateQuick, PREP_SEC as QUICK_PREP_SEC, VOTE_ORDER, VOTE_WINDOW_MS } from '../engine/quickrole.js?v=2a054773';
+import { createQuickGame, quickReduce, validateQuick, PREP_SEC as QUICK_PREP_SEC, VOTE_ORDER, VOTE_WINDOW_MS } from '../engine/quickrole.js?v=ada3a6b2';
                                                           
-import { prepSeconds, sceneTimingFor, GRACE_MS } from '../engine/timing.js?v=2a054773';
-import { checkVote } from '../engine/rules.js?v=2a054773';
-import { createToneGame, toneReduce, validateTone, TONE_ROUNDS_MAX, TONE_SEC_MAX, TONE_SEC_MIN } from '../engine/tone.js?v=2a054773';
+import { prepSeconds, sceneTimingFor, GRACE_MS } from '../engine/timing.js?v=ada3a6b2';
+import { checkVote } from '../engine/rules.js?v=ada3a6b2';
+import { createToneGame, toneActorId, toneReduce, validateTone, TONE_ROUNDS_MAX, TONE_SEC_MAX, TONE_SEC_MIN } from '../engine/tone.js?v=ada3a6b2';
                                                     
-import { CLASSIC } from '../data/classic.js?v=2a054773';
-import { QUICK } from '../data/quick.js?v=2a054773';
-import { TONES, TONE_SENTENCES } from '../data/tone.js?v=2a054773';
+import { CLASSIC } from '../data/classic.js?v=ada3a6b2';
+import { QUICK } from '../data/quick.js?v=ada3a6b2';
+import { TONES, TONE_SENTENCES } from '../data/tone.js?v=ada3a6b2';
 
 /**
  * İstemci ile sunucunun konuştuğu dil. Değişirse eski APK "güncelle" ekranı görür.
@@ -590,15 +590,48 @@ function effectivePid(r      , memberId        , as         )                   
   return { pid: as };
 }
 
-const TEAM_ANYONE = new Set(['drawCard', 'cardDone', 'startScene', 'pause', 'resume', 'nextTurn', 'goldenSelect']);
+const TEAM_ANYONE = new Set(['pause', 'resume', 'goldenSelect']);
+/** Sahnedeki oyuncunun takımının işleri; rakip atlayamaz. */
+const TEAM_CREW = new Set(['drawCard', 'cardDone', 'startScene', 'nextTurn']);
+
+/** Takım işi kimin takımının: başlayan, sıradaki, sahnedeki ya da az önce oynayan oyuncu. Evreye uymayan eylemde null (motor zaten yok sayar). */
+function crewOwner(g          , type        )                {
+  if (type === 'drawCard') return g.phase === 'starter' ? g.starter.starterId : g.phase === 'turnIntro' ? upcoming(g).actorId : null;
+  if (type === 'nextTurn') return g.phase === 'turnResult' ? (g.turns[g.turns.length - 1]?.actorId ?? null) : null;
+  return g.current?.actorId ?? null;
+}
+
+/**
+ * Gönderen bu oyunculardan biri mi, ya da hepsi çevrimdışıyken odayı kuran mı? Gönderenin kendi koltuğuna bakılır, `as` ile
+ * verdiği kimliğe değil: yoksa rakip kuran, kopmuş tek bir takım arkadaşının adına bağlı takımı atlardı.
+ */
+function ownsOrRescues(r      , memberId        , pids          )          {
+  const own = pidOf(r, memberId);
+  if (own && pids.includes(own)) return true;
+  return privileged(r, memberId) && pids.every((p) => !memberById(r, r.seats[p] ?? '')?.online);
+}
 const ACTOR_ONLY = new Set(['spin', 'veto', 'kyoVeto', 'roleChange', 'roleConfirm', 'setImitation', 'secretDone']);
 
 function teamAllowed(r      , g          , memberId        , pid               , a            )                {
   const actorId = g.current?.actorId ?? null;
   if (TEAM_ANYONE.has(a.type)) return null;
-  if (a.type === 'endScene') return a.by === 'time' ? 'Süreyi sunucu tutar.' : null;
+  const crewOk = (owner        )          => ownsOrRescues(r, memberId, g.players.filter((p) => p.teamId === player(g, owner).teamId).map((p) => p.id));
+  if (TEAM_CREW.has(a.type)) {
+    const owner = crewOwner(g, a.type);
+    if (!owner || crewOk(owner)) return null;
+    if (a.type === 'nextTurn') return privileged(r, memberId) ? null : 'Bunu az önce oynayan takım ya da odayı kuran yapar.';
+    return 'Bunu sırası gelen takım yapar.';
+  }
+  if (a.type === 'endScene') {
+    if (a.by === 'time') return 'Süreyi sunucu tutar.';
+    if (a.by === 'red') return null; // rahatsız olan herkes sahneyi durdurabilir
+    if (a.by === 'cancel') return !actorId || privileged(r, memberId) || crewOk(actorId) ? null : 'Turu oynayan takım ya da odayı kuran iptal eder.';
+    if (a.by !== 'curtain' && a.by !== 'uzadi') return 'Bu eylem sunucuya ait.';
+    return !actorId || crewOk(actorId) ? null : 'Sahneyi oynayan takım bitirir.';
+  }
   if (a.type === 'endGame') return privileged(r, memberId) ? null : 'Oyunu yalnız odayı kuran bitirebilir.';
   if (a.type === 'starterSpin') return pid && a.playerId === pid ? null : 'Herkes kendi çarkını çevirir.';
+  if (a.type === 'spin' && g.role.pickBy === 'rivals') return 'Rolü rakipler seçer.';
   if (ACTOR_ONLY.has(a.type)) return pid && pid === actorId ? null : 'Bunu Ana Oyuncu yapar.';
   if (a.type === 'pickRole') {
     if (!pid || !actorId) return 'Rol seçilemez.';
@@ -618,11 +651,14 @@ function teamAllowed(r      , g          , memberId        , pid               ,
   return 'Bu eylem sunucuya ait.';
 }
 
-const TONE_ANYONE = new Set(['begin', 'nextTurn']);
 const TONE_ACTOR_ONLY = new Set(['rerollSentence', 'setSentence', 'rerollTones', 'rerollTone', 'setTone', 'setToneCount', 'composeDone', 'startScene', 'nextTone', 'endScene', 'cancelTurn']);
 
 function toneAllowed(r      , g          , memberId        , pid               , a            )                {
-  if (TONE_ANYONE.has(a.type)) return null;
+  if (a.type === 'begin') return g.phase !== 'turnIntro' || ownsOrRescues(r, memberId, [toneActorId(g)]) ? null : 'Bunu sırası gelen oyuncu yapar.';
+  if (a.type === 'nextTurn') {
+    const last = g.phase === 'turnResult' ? g.turns[g.turns.length - 1]?.actorId : undefined;
+    return !last || privileged(r, memberId) || pidOf(r, memberId) === last ? null : 'Bunu az önce oynayan ya da odayı kuran yapar.';
+  }
   if (a.type === 'endGame') return privileged(r, memberId) ? null : 'Oyunu yalnız odayı kuran bitirebilir.';
   if (TONE_ACTOR_ONLY.has(a.type)) return pid && pid === g.current?.actorId ? null : 'Bunu sırası gelen oyuncu yapar.';
   return 'Bu eylem sunucuya ait.';

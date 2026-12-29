@@ -1,10 +1,10 @@
 // Tek Cümle ekranları: bir cümle, 5 ya da 10 ton. Tek telefon ve online aynı görünümleri kullanır.
                                                              
                                      
-import { avatar, boundsBlock, doneStrip, esc, finalHero, fmt1, gen, holdButton, lockIcon, PERSON_COLORS, primary, quickVoteRows, qvHead, qvProgress, ring, scoreBars, scoresHidden, screen, secondary, seg, upper } from './common.js?v=2a054773';
-import { composeError, TONE_SENTENCE_MAX, TONE_TEXT_MAX, toneActorId, toneCanChange, toneChangeMode, toneChangesLeft, toneCounted, tonePlayer, toneStandings, toneTotalTurns, toneTurnScore } from '../engine/tone.js?v=2a054773';
+import { avatar, boundsBlock, doneStrip, esc, finalHero, fmt1, gen, holdButton, lockIcon, PERSON_COLORS, primary, quickVoteRows, qvHead, qvProgress, ring, scoreBars, scoresHidden, screen, secondary, seg, upper, buyukAd } from './common.js?v=ada3a6b2';
+import { composeError, TONE_SENTENCE_MAX, TONE_TEXT_MAX, toneActorId, toneCanChange, toneChangeMode, toneChangesLeft, toneCounted, tonePlayer, toneStandings, toneTotalTurns, toneTurnScore } from '../engine/tone.js?v=ada3a6b2';
                                                   
-import { ctxOf, netBanner, waitScreen } from './onlineviews.js?v=2a054773';
+import { ctxOf, netBanner, waitScreen } from './onlineviews.js?v=ada3a6b2';
 
 const HELP                         = {
   turnIntro: 'Sıradaki oyuncu bir cümle ve tonlar alır. Diğer herkes puanlayıcıdır.',
@@ -77,11 +77,11 @@ function phaseView(ui    , g          , now        , on                  )      
         back: BACK,
         help,
         body: `<div class="turn-hero">${avatar(nm(g, actor), colorOf(g, actor), 'xl')}
-            <div class="big-name">${esc(nm(g, actor))}</div>
+            ${buyukAd(nm(g, actor))}
             <p class="muted">${mine ? 'sahne sırası sende' : 'sahne sırası onda'}</p>
             <div class="hero-chips"><span class="chip kyo">Tek Cümle</span></div></div>
           ${on ? `<div class="push">${strip(g)}</div>` : ''}`,
-        footer: `${primary('Cümleyi çek', 'tone', 'data-a="begin"')}${on ? secondary('Skor tablosu', 'sheet', 'data-v="scores"') : ''}`,
+        footer: `${mine ? primary('Cümleyi çek', 'tone', 'data-a="begin"') : actsFor(on, actor) ? `<button class="btn outline small" data-act="tone" data-a="begin">${esc(nm(g, actor))} bağlı değil: onun yerine cümleyi çek</button>` : `<p class="hint center">Cümleyi ${esc(nm(g, actor))} çeker.</p>`}${on ? secondary('Skor tablosu', 'sheet', 'data-v="scores"') : ''}`,
       });
     }
     case 'compose': {
@@ -261,7 +261,7 @@ function phaseView(ui    , g          , now        , on                  )      
           : // Tek telefon: bu evre normalde atlanır (toneSkipResult); yalnız eski kayıtta kalmış oyun buraya düşer. Puan göstermez.
             `<div class="score-hero"><div class="lbl">PUANLAR GİZLİ</div><p class="muted">${esc(gen(nm(g, t.actorId)))} turu puanlandı. Skorlar oyun sonunda açılır.</p></div>
           <div class="card tone-card"><div class="lbl">CÜMLE</div>${quote(t.sentence)}${resultTones(t)}</div>`,
-        footer: `${primary(done ? (on ? 'Sonuçları gör' : 'Sonuçlar') : on ? 'Sonraki tur' : `Sıradaki: ${nm(g, toneActorId(g))}`, 'tone', 'data-a="nextTurn"')}${on ? secondary('Skor tablosu', 'sheet', 'data-v="scores"') : ''}`,
+        footer: `${on && !on.priv && on.me !== t.actorId ? `<p class="hint center">${done ? 'Sonuçları' : 'Sonraki turu'} ${esc(nm(g, t.actorId))} ya da odayı kuran açar.</p>` : primary(done ? (on ? 'Sonuçları gör' : 'Sonuçlar') : on ? 'Sonraki tur' : `Sıradaki: ${nm(g, toneActorId(g))}`, 'tone', 'data-a="nextTurn"')}${on ? secondary('Skor tablosu', 'sheet', 'data-v="scores"') : ''}`,
       });
     }
     case 'final':

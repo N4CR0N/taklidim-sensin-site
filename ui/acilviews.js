@@ -1,10 +1,10 @@
 // Acil Durum ekranları: kurulum, sıra, kart, sahne (süre), hızlı puanlama, tur sonucu, final. Yalnız tek telefon.
                                                                       
                                      
-import { avatar, boundsBlock, boundsLine, doneStrip, esc, finalHero, fmt1, gen, loc, PERSON_COLORS, primary, qvHead, qvProgress, quickVoteRows, ring, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper } from './common.js?v=2a054773';
-import { ACIL_BY_ID } from '../data/acil.js?v=2a054773';
-import { surprizGiris, surprizRevealView } from './surprizviews.js?v=2a054773';
-import { acilShownCard, ACIL_MAX_PLAYERS, ACIL_MIN_PLAYERS, ACIL_ROUNDS_MAX, ACIL_SEC, acilActorId, acilCardSec, acilPlayer, acilRemainingMs, acilStandings, acilTotalTurns, acilTurnScore } from '../engine/acil.js?v=2a054773';
+import { avatar, boundsBlock, boundsLine, doneStrip, esc, finalHero, fmt1, gen, loc, PERSON_COLORS, primary, qvHead, qvProgress, quickVoteRows, ring, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper, buyukAd } from './common.js?v=ada3a6b2';
+import { ACIL_BY_ID } from '../data/acil.js?v=ada3a6b2';
+import { surprizGiris, surprizRevealView } from './surprizviews.js?v=ada3a6b2';
+import { acilShownCard, ACIL_MAX_PLAYERS, ACIL_MIN_PLAYERS, ACIL_ROUNDS_MAX, ACIL_SEC, acilActorId, acilCardSec, acilPlayer, acilRemainingMs, acilStandings, acilTotalTurns, acilTurnScore } from '../engine/acil.js?v=ada3a6b2';
 
 export const ACIL_NAME = 'Acil Durum';
 export const ACIL_NOTE = 'Kartta kim olduğun, kime konuştuğun ve amacın yazar; rolü anında oyna, diğerleri puanlar';
@@ -26,6 +26,13 @@ const colorOf = (g          , id        )         => PERSON_COLORS[Math.max(0, g
 /** Kayıtta bulunmayan kimlik çökmesin. */
 const card = (id                    )           => ACIL_BY_ID[id ?? ''] ?? { id: '?', tur: 'ani', baslik: 'Bilinmeyen kart', sen: '', karsinda: '', durum: '', amac: '', kurallar: [] };
 
+/** Seçili kart türü ne getirir: tek kısa satır. */
+const KART_NOTU                                                    = {
+  karisik: 'Ani durum ya da ikilem kartı rastgele gelir.',
+  ani: `Ani bir olayı ${ACIL_SEC.ani} saniye canlandırırsın.`,
+  ikilem: `İki seçenekten birini ${ACIL_SEC.ikilem} saniyede savunursun.`,
+};
+
 export function acilSetupView(ui    )         {
   const m = ui.acil;
   const names = m.names
@@ -45,7 +52,7 @@ export function acilSetupView(ui    )         {
       <div class="field"><label>Oyuncular</label>${names}
         ${m.names.length < ACIL_MAX_PLAYERS ? `<button class="add" data-act="addAcilName">+ Oyuncu ekle</button>` : ''}</div>
       <div class="field"><label>Kartlar</label>${seg('kartlar', [['karisik', 'Karışık'], ['ani', 'Ani durum'], ['ikilem', 'İkilem']], m.settings.kartlar, 'aset')}
-        <p class="hint">Ani durum ${ACIL_SEC.ani} sn, İkilem ${ACIL_SEC.ikilem} sn sürer; süre karta göre kendiliğinden gelir.</p></div>
+        <p class="hint">${KART_NOTU[m.settings.kartlar]}</p></div>
       <div class="field"><label>Oyuncu başına tur</label>${seg('rounds', Array.from({ length: ACIL_ROUNDS_MAX }, (_, i) => [String(i + 1), String(i + 1)]                    ), String(m.settings.rounds), 'aset')}</div>
       ${scoresField(m.settings.scores, 'aset')}
       <div class="card summary"><h3>Özet</h3>
@@ -95,7 +102,7 @@ function phaseView(ui    , g          , now        )         {
         back: 'pause',
         help,
         body: `${prevStrip(g)}<div class="turn-hero">${avatar(nm(g, actor), colorOf(g, actor), 'xl')}
-            <div class="big-name">Sıra ${esc(loc(nm(g, actor)))}</div>
+            ${buyukAd(`Sıra ${loc(nm(g, actor))}`)}
             <p class="muted">Telefonu ona ver</p>
             <div class="hero-chips"><span class="chip kyo">${ACIL_NAME}</span></div></div>`,
         footer: primary('Kartı aç', 'acil', 'data-a="openCard"'),

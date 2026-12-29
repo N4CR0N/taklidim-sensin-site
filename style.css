@@ -191,6 +191,7 @@ p { margin: 0; }
 .seg { display: flex; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 4px; gap: 4px; }
 .seg button { flex: 1; min-width: 0; min-height: 48px; border-radius: 999px; font-size: 15px; font-weight: 700; color: var(--muted); padding: 0 6px; line-height: 1.15; overflow-wrap: anywhere; }
 .seg button.on { background: var(--purple); color: #fff; }
+.seg button[disabled] { opacity: .4; cursor: default; }
 .field { display: flex; flex-direction: column; gap: 8px; }
 .field > label { font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .field .row { align-items: center; }
@@ -234,6 +235,7 @@ p { margin: 0; }
 
 /* ---------- sıra ekranı ---------- */
 .big-name { font-size: clamp(34px, 11vw, 46px); font-weight: 900; color: var(--title); text-align: center; line-height: 1.05; overflow-wrap: anywhere; }
+.big-name.uzun { font-size: clamp(26px, 8vw, 38px); }
 .turn-hero { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 8px 0; text-align: center; }
 .hero-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .scorebars { display: flex; flex-direction: column; gap: 10px; }
@@ -784,7 +786,9 @@ strong.line { font-weight: 900; color: var(--coral-ink); }
 .final-hero .hint { margin-top: 8px; }
 .fh-empty { margin: 14px 0 4px; color: var(--muted); font-size: 16px; }
 /* Hafif konfeti: 14 parça bir kez düşer (hareket azaltmada yok). */
-.confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.final-hero { isolation: isolate; }
+/* Yazının arkasında ve yalnız iki kenarda: kazananın adının üstüne gelmez. */
+.confetti { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, #000 12%, transparent 22%, transparent 78%, #000 88%); mask-image: linear-gradient(90deg, #000 12%, transparent 22%, transparent 78%, #000 88%); }
 .confetti i { position: absolute; top: -14px; left: var(--x); width: 7px; height: 12px; border-radius: 2px; background: var(--c); opacity: 0; animation: confetti 2.6s var(--d) ease-in 1 both; }
 @keyframes confetti {
   0% { transform: translateY(0) rotate(var(--r)); opacity: 1; }
@@ -1085,6 +1089,10 @@ strong.line { font-weight: 900; color: var(--coral-ink); }
 .sz-uyari { flex-basis: 100%; color: var(--coral-ink); font-weight: 700; margin: 0 0 4px; }
 .field textarea, .field input#sz-baslik { width: 100%; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--cream); font: inherit; font-size: 17px; line-height: 1.4; color: var(--ink); resize: vertical; }
 .field textarea:focus, .field input#sz-baslik:focus { border-color: var(--violet); outline: none; background: #fff; }
+.field textarea.sz-kisa { field-sizing: content; min-height: 48px; resize: none; }
+.kyo-unfair { display: flex; flex-wrap: wrap; gap: 8px; }
+.kyo-unfair .hint { flex: 1 1 100%; }
+.kyo-unfair .btn.small { flex: 1 1 auto; min-width: 30%; max-width: 100%; }
 .field .count { float: right; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--muted); font-variant-numeric: tabular-nums; }
 .sz-reveal .body { justify-content: center; align-items: center; position: relative; overflow: hidden; }
 .sz-mesaj { position: relative; z-index: 1; text-align: center; padding: 8px 6px; }
@@ -1123,7 +1131,6 @@ strong.line { font-weight: 900; color: var(--coral-ink); }
 .tt-alkis { font-size: clamp(44px, 14vw, 60px); }
 .tt-log li { align-items: flex-start; }
 @media (max-height: 640px) { .tt-verse p { font-size: 19px; } .tt-durum { font-size: 15px; } }
-.hint.tt-uyari { color: var(--coral-ink); font-weight: 700; }
 
 /* Kural ekranı (mod ilk açılışı) ve kurulum çubuğundaki "Kurallar" bağlantısı. */
 .kural-link { min-height: 44px; min-width: 44px; padding: 0 10px; border-radius: 22px; background: rgba(255,255,255,.14); color: #fff; font-size: 14px; font-weight: 800; flex: none; }
@@ -1224,6 +1231,15 @@ strong.line { font-weight: 900; color: var(--coral-ink); }
 html.kam-var .kam-ac { display: grid; }
 html.kam-var .kam-dudak { display: block; }
 .kam-ac { position: absolute; right: 12px; top: -52px; width: 44px; height: 44px; padding: 0; border-radius: 50%; place-items: center; background: rgba(35,18,63,.84); color: #fff; border: 1px solid rgba(255,255,255,.5); box-shadow: 0 2px 6px rgba(0,0,0,.25); z-index: 6; }
+/* Hızlı Rol sahnesi: düğme yazının üstünde yüzmez, altbilgide "Sahne bitti"nin yanında durur. */
+html.kam-var .qscene .foot { flex-flow: row wrap; align-items: center; }
+html.kam-var .qscene .foot .kam-ac { position: static; flex: 0 0 44px; }
+html.kam-var .qscene .foot .btn { flex: 1 1 100%; }
+html.kam-var .qscene .foot .btn.primary { flex: 1 1 0; width: auto; }
+@media (max-height: 700px) {
+  html.kam-var .qscene .foot { flex-wrap: nowrap; gap: 12px; }
+  html.kam-var .qscene .foot .btn { flex: 1 1 0; width: auto; padding: 0 8px; font-size: 17px; }
+}
 .kam-ac svg { width: 24px; height: 24px; }
 .kam-ac:active { background: rgba(35,18,63,.95); }
 
@@ -1330,3 +1346,64 @@ html.kam-var .kam-dudak { display: block; }
 .cark-yaz input { flex: 1; min-width: 0; min-height: 48px; border: 2px solid var(--line); border-radius: 14px; padding: 0 14px; background: #fff; font-size: 16px; }
 .cark-yaz .btn { width: auto; flex: none; min-height: 48px; padding: 0 20px; border: 2px solid var(--purple); color: var(--purple); }
 .cark-hata { margin: 0; color: var(--coral-ink); font-size: 14px; font-weight: 700; }
+
+/* Resimli kılavuz: kural ekranı, online katman ve menüdeki "Nasıl oynanır?". */
+.kilavuz-kat { position: fixed; inset: 0; z-index: 35; max-width: 480px; margin: 0 auto; overflow-y: auto; overscroll-behavior: contain; background: var(--cream); display: flex; flex-direction: column; }
+.kilavuz-kat .screen { flex: 1; min-height: 0; }
+.kilavuz-kat ~ .yer-istegi { position: fixed; z-index: 36; left: calc(max(0px, 50vw - 240px) + 64px); right: calc(max(0px, 50vw - 240px) + 8px); }
+.kl-bas { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.kl-bas p { margin: 0; font-size: 14px; line-height: 1.25; color: var(--muted); }
+.kl-ayrinti { flex: none; min-width: 84px; min-height: 44px; padding: 0 12px; border-radius: 22px; border: 2px solid var(--purple); color: var(--purple); background: #fff; font-size: 15px; font-weight: 800; }
+.kl-adimlar { display: grid; gap: 7px; }
+.kl-adim { position: relative; display: flex; align-items: center; gap: 10px; min-height: 92px; padding: 6px 10px 6px 6px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.kl-resim { flex: none; width: clamp(112px, 38%, 164px); }
+.kl-cizim { display: block; width: 100%; height: auto; border-radius: 9px; }
+.kl-no { position: absolute; z-index: 1; left: -8px; top: -5px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--purple); color: #fff; font-size: 13px; line-height: 1; font-weight: 900; box-shadow: 0 0 0 2px var(--cream); }
+.kl-yazi { min-width: 0; }
+.kl-adim .kl-yazi h3 { margin: 0; font-size: 17px; line-height: 1.2; font-weight: 800; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.kl-tek { white-space: nowrap; }
+.kl-yazi p { margin: 2px 0 4px; font-size: 15px; line-height: 1.25; color: var(--ink); }
+.kl-tel { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.2; font-weight: 700; color: var(--teal-ink); }
+.kl-tel svg { flex: none; width: 10px; height: 15px; }
+.kl-kazanan { display: flex; align-items: center; gap: 10px; margin: 0; padding: 7px 12px; border-radius: 14px; background: #FFF1BF; color: var(--ink); font-size: 15px; line-height: 1.25; }
+.kl-kazanan svg { flex: none; }
+.kl-kazanan b { color: var(--purple); }
+.kl-maddeler { display: grid; gap: 10px; }
+.kl-yardim { display: block; margin-top: 10px; }
+@media (min-height: 760px) {
+  .kl-adimlar { gap: 14px; }
+  .kl-resim { width: 44%; }
+  .kl-adim { padding: 12px 12px 12px 10px; }
+}
+
+/* ---------- Oyun kartları: tek telefonda iki sütun, lobide alt alta yatay ---------- */
+.oy-izgara { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.oy-ekran .body { gap: 10px; padding-top: 14px; }
+.oy-sutun { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.oy-sutun .oy-kart { flex: 1; }
+.oy-bas { font-size: 15px; line-height: 1.25; font-weight: 800; }
+.oy-kart { position: relative; display: grid; min-width: 0; }
+.choice.oy-sec { width: 100%; min-width: 0; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px; }
+.oy-sec .tx { width: 100%; }
+.oy-sec .tx b { font-size: 16px; line-height: 1.2; }
+.oy-sec .tx span { line-height: 1.25; }
+.oy-alt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.oy-kisi { font-size: 13px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.oy-alt .badge { align-self: center; padding: 3px 6px; font-size: 10px; letter-spacing: .03em; }
+.oy-resim { flex: none; width: calc(100% - 40px); max-width: 126px; }
+.oy-resim svg { display: block; width: 100%; height: auto; }
+.oy-soru { position: absolute; top: 2px; right: 2px; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 14px; }
+.oy-soru span { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--purple); background: #fff; color: var(--purple); font-size: 17px; font-weight: 900; }
+.oy-soru:active span { background: #F3EDFB; }
+.oy-yakinda { padding: 2px 4px; }
+.oy-liste { display: grid; gap: 8px; }
+.yatay .choice.oy-sec { flex-direction: row; align-items: center; gap: 12px; min-height: 80px; padding: 8px 56px 8px 12px; }
+.yatay .oy-resim { width: 80px; }
+.yatay .oy-sec .tx .oy-kisi { font-size: 13px; color: var(--ink); white-space: normal; }
+.yatay .oy-sec.uymaz .tx .oy-kisi { color: var(--coral-ink); }
+.yatay .oy-soru { top: 0; bottom: 0; height: auto; }
+.yatay div.oy-sec:active { transform: none; }
+.room-code.kisa { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; padding: 12px 14px; text-align: left; }
+.room-code.kisa .code { display: block; font-size: 38px; letter-spacing: .14em; padding-left: 0; }
+.room-code.kisa .hint { grid-column: 1 / -1; }
+.lobi-neden { color: var(--coral-ink); font-weight: 700; }

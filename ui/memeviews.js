@@ -1,10 +1,10 @@
 // Viral Videolar (iç kimlik: meme) ekranları: kurulum, izle (gömülü video + tarif), sahne, gizli oy, sonuç. Yalnız tek telefon.
                                                                        
                                      
-import { avatar, boldLine, boundsBlock, boundsLine, doneStrip, esc, finalHero, fmt1, foldBox, gen, holdButton, lockIcon, PERSON_COLORS, primary, quickVoteRows, qvHead, qvProgress, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper } from './common.js?v=2a054773';
-import { MEME_MAX_PLAYERS, MEME_MIN_PLAYERS, MEME_ROUNDS_MAX, MEME_TARIF_MAX, memeActorId, memeCounted, memeImitation, memeIsDuo, memeKind, memeNeedsPartner, memePlayable, memePlayer, memeStandings, memeTotalTurns, memeTurnPartnerId, memeTurnScore } from '../engine/meme.js?v=2a054773';
-import { classifyLink, embedHtml, PLATFORM_LABEL, watchLinkHtml } from './embed.js?v=2a054773';
-import { removalMailto, YASAL_ADRES_YOK } from '../data/yasal.js?v=2a054773';
+import { avatar, boldLine, boundsBlock, boundsLine, doneStrip, esc, finalHero, fmt1, foldBox, gen, holdButton, lockIcon, PERSON_COLORS, primary, quickVoteRows, qvHead, qvProgress, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper, buyukAd } from './common.js?v=ada3a6b2';
+import { MEME_MAX_PLAYERS, MEME_MIN_PLAYERS, MEME_ROUNDS_MAX, MEME_TARIF_MAX, memeActorId, memeCounted, memeImitation, memeIsDuo, memeKind, memeNeedsPartner, memePlayable, memePlayer, memeStandings, memeTotalTurns, memeTurnPartnerId, memeTurnScore } from '../engine/meme.js?v=ada3a6b2';
+import { classifyLink, embedHtml, PLATFORM_LABEL, watchLinkHtml } from './embed.js?v=ada3a6b2';
+import { removalMailto, YASAL_ADRES_YOK } from '../data/yasal.js?v=ada3a6b2';
 
 /** Oyunun görünen adı (iç kimlik `meme` değişmez). */
 export const MEME_NAME = 'Viral Videolar';
@@ -260,7 +260,7 @@ function phaseView(ui    , g          )         {
         back: 'pause',
         help,
         body: `${prevStrip(g)}<div class="turn-hero">${avatar(nm(g, actor), colorOf(g, actor), 'xl')}
-            <div class="big-name">${esc(nm(g, actor))}</div>
+            ${buyukAd(nm(g, actor))}
             <p class="muted">sahne sırası sende</p>
             <div class="hero-chips"><span class="chip kyo">${MEME_NAME}</span></div></div>
           ${list}
@@ -282,7 +282,7 @@ function phaseView(ui    , g          )         {
           back: 'pause',
           help,
           body: `<div class="turn-hero">${avatar(nm(g, t.actorId), colorOf(g, t.actorId), 'xl')}
-              <div class="big-name">${esc(nm(g, t.actorId))}</div>
+              ${buyukAd(nm(g, t.actorId))}
               <p class="muted">sahne sırası sende</p>
               <div class="meme-closed" aria-hidden="true"><span>?</span></div>
               <p class="meme-closed-tx">Beni şaşırt · kart kapalı</p></div>

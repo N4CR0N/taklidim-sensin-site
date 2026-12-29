@@ -2,9 +2,9 @@
 // Zamanlayıcılar (5 sn, 3-2-1, ritim) burada çizilmez: main.ts tick'i ve akimctl.ts işletir; bu dosya yalnız HTML üretir.
                                                            
                                      
-import { avatar, boundsBlock, boundsLine, esc, finalHero, loc, PERSON_COLORS, primary, ring, screen, secondary, seg, upper } from './common.js?v=2a054773';
-import { AKIM_BY_ID, AKIM_KART_BY_ID, AKIM_SIRASI } from '../data/akim.js?v=2a054773';
-import { AKIM_ADI, AKIM_BES_MS, AKIM_KOR_SIRA, AKIM_MAX_PLAYERS, AKIM_MIN_PLAYERS, AKIM_ROUNDS_MAX, AKIM_SAHTEKAR_MIN, akimIpucuSirasi, akimPlayer, akimSecilenler, akimStandings, akimTotalTurns } from '../engine/akim.js?v=2a054773';
+import { avatar, boundsBlock, boundsLine, esc, finalHero, loc, PERSON_COLORS, primary, ring, screen, secondary, seg, upper, buyukAd } from './common.js?v=ada3a6b2';
+import { AKIM_BY_ID, AKIM_KART_BY_ID, AKIM_SIRASI } from '../data/akim.js?v=ada3a6b2';
+import { AKIM_ADI, AKIM_BES_MS, AKIM_KOR_SIRA, AKIM_MAX_PLAYERS, AKIM_MIN_PLAYERS, AKIM_ROUNDS_MAX, AKIM_SAHTEKAR_MIN, akimIpucuSirasi, akimPlayer, akimSecilenler, akimStandings, akimTotalTurns } from '../engine/akim.js?v=ada3a6b2';
 
 export const AKIM_NOTE = 'Sosyal medyada dönen altı akım; biri ya da karışık, tek telefonla';
 const FIYAT_NOT = 'Doğru fiyata grup karar verir.';
@@ -37,7 +37,7 @@ export function akimSetupView(ui    )         {
     .join('');
   const opt = (id        , ad        , pasif = false)         =>
     `<button class="ak-opt${m.settings.akim === id ? ' on' : ''}" data-ak="${id}" data-act="akset" data-k="akim" data-v="${id}"${pasif ? ' disabled' : ''}>${esc(ad)}${pasif ? `<small>en az ${AKIM_SAHTEKAR_MIN} oyuncu</small>` : ''}</button>`;
-  const secili = m.settings.akim === 'karisik' ? 'Altı akım sırayla rastgele gelir; art arda aynı akım çıkmaz.' : AKIM_BY_ID[m.settings.akim].nasil;
+  const secili = m.settings.akim === 'karisik' ? 'Her tur rastgele; art arda aynı akım çıkmaz.' : AKIM_BY_ID[m.settings.akim].nasil;
   const turns = players * m.settings.rounds;
   return screen({
     kind: 'KURULUM',
@@ -65,7 +65,7 @@ export function akimGameView(ui    , g          , _now        )         {
 /** Her turun başındaki küçük akım etiketi + sıradaki oyuncunun büyük adı. */
 const hero = (g          , akim        , actorId        )         =>
   `<div class="turn-hero ak-hero"><span class="chip kyo ak-tag">${esc(AKIM_BY_ID[akim].ad)}</span>${avatar(nm(g, actorId), colorOf(g, actorId), 'xl')}
-    <div class="big-name">${esc(nm(g, actorId))}</div></div>`;
+    ${buyukAd(nm(g, actorId))}</div>`;
 
 const soru = (id        )         => esc(AKIM_KART_BY_ID[id]?.soru ?? '');
 
@@ -104,7 +104,7 @@ function phaseView(g          )         {
         ...base,
         help: HELP.place,
         cls: 'ak-screen ak-kor',
-        body: `<div class="ak-korhead"><span class="chip kyo ak-tag">${esc(ad)}</span><div class="big-name ak-kor-ad">${esc(nm(g, c.actorId))}</div></div><p class="ak-baslik">${esc(kart?.baslik ?? '')}</p>
+        body: `<div class="ak-korhead"><span class="chip kyo ak-tag">${esc(ad)}</span>${buyukAd(nm(g, c.actorId), 'ak-kor-ad')}</div><p class="ak-baslik">${esc(kart?.baslik ?? '')}</p>
           <div class="card ak-item"><small>${c.step + 1} / ${AKIM_KOR_SIRA}</small><b>${esc(item)}</b></div><div class="ak-slots">${slots}</div>`,
         kamera: `${ad}: ${kart?.baslik ?? ''}`,
         footer: '<p class="hint center">Dokunarak bir sıraya koy</p>',
@@ -128,7 +128,7 @@ function phaseView(g          )         {
       return screen({ ...base, help: HELP.show, cls: 'ak-screen stage is-dark', body: `<span class="chip kyo ak-tag">${esc(ad)}</span><div class="ak-qsmall">${soru(c.cardId)}</div><div class="ak-goster">Gösterin</div>`, kamera: `${ad}: ${kart?.soru ?? ''}`, footer: primary('Gösterdik', 'akim', 'data-a="showDone"') });
     case 'secretGate': {
       const who = g.players[c.step] ?? g.players[0];
-      return screen({ ...base, help: HELP.secret, cls: 'ak-screen', body: `<div class="turn-hero ak-hero"><span class="chip kyo ak-tag">${esc(ad)}</span>${avatar(who.name, colorOf(g, who.id), 'xl')}<div class="big-name">Telefon ${esc(loc(who.name))}</div><p class="muted">Yalnız sen bak, başkası görmesin</p></div>`, footer: primary('Göster', 'akim', 'data-a="show"') });
+      return screen({ ...base, help: HELP.secret, cls: 'ak-screen', body: `<div class="turn-hero ak-hero"><span class="chip kyo ak-tag">${esc(ad)}</span>${avatar(who.name, colorOf(g, who.id), 'xl')}${buyukAd(`Telefon ${loc(who.name)}`)}<p class="muted">Yalnız sen bak, başkası görmesin</p></div>`, footer: primary('Göster', 'akim', 'data-a="show"') });
     }
     case 'secretView': {
       const who = g.players[c.step] ?? g.players[0];

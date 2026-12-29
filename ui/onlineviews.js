@@ -1,10 +1,14 @@
 // Online ekranlar: oda kur / katıl, lobi, bekleme ekranları ve oyun ekranlarının "bu telefon kim" bağlamı.
                                      
                                                   
-import { MAX_MEMBERS } from '../online/room.js?v=2a054773';
-import { avatar, changeField, esc, primary, screen, secondary, seg, TEAM_COLORS } from './common.js?v=2a054773';
-import { scoringOf, turnsPerPlayer, writingOf } from '../engine/rules.js?v=2a054773';
-import { TONE_ROUNDS_MAX } from '../engine/tone.js?v=2a054773';
+import { MAX_MEMBERS } from '../online/room.js?v=ada3a6b2';
+import { avatar, changeField, degisimNotu, esc, foldBox, primary, screen, secondary, seg, TEAM_COLORS } from './common.js?v=ada3a6b2';
+import { turnsPerPlayer } from '../engine/rules.js?v=ada3a6b2';
+import { validateSetup } from '../engine/team.js?v=ada3a6b2';
+import { validateTone } from '../engine/tone.js?v=ada3a6b2';
+import { validateQuick } from '../engine/quickrole.js?v=ada3a6b2';
+import { KURALLAR,                } from '../data/kurallar.js?v=ada3a6b2';
+import { hizliAlani, hizliNotu, kisiYazisi, lobiKarti, OYUNLAR, oyunaUyar, takimAdi, takimAlani, takimBasligi, takimNotu, tonAlani, tonNotu } from './setupviews.js?v=ada3a6b2';
                                           
 
 /** Oyun ekranlarının ihtiyaç duyduğu online bağlam. Tek telefonda null. */
@@ -104,18 +108,84 @@ export function onlineHomeView(ui    , saved                  , hasServer       
 }
 
 function shareBlock(r          , link        )         {
-  return `<div class="room-code"><span class="lbl">ODA KODU</span><span class="code">${esc(r.code)}</span>
+  return `<div class="room-code kisa"><div><span class="lbl">ODA KODU</span><span class="code">${esc(r.code)}</span></div>
     <button class="btn outline small" data-act="share">Bağlantıyı paylaş</button>
     <p class="hint">${esc(link)}</p></div>`;
 }
 
-/** Takımlı seçiliyken oda dört kişiden azsa: neden başlamadığı ve bu kişi sayısıyla oynanan oyunlara tek dokunuş. */
-function azKisi(r          )         {
+const LOBI_OYUNLARI              = ['team', 'quick', 'tone'];
+
+/** Oyun şu an neden başlamaz: sunucunun başlatma denetimiyle aynı sırada, kişi sayısı önce. Engel yoksa boş. */
+export function baslatmaEngeli(r          )         {
+  const L = r.lobby;
   const n = r.members.length;
-  if (r.lobby.mode !== 'team' || n >= 4) return '';
-  const gec = (v        , ad        )         => `<button class="btn outline small" data-act="oset" data-k="mode" data-v="${v}">${ad}</button>`;
-  const dugme = r.you.privileged ? `<div class="row" style="margin-top:10px">${n <= 2 ? gec('quick', 'Hızlı Rol (1’e 1)') : ''}${gec('tone', 'Tek Cümle')}</div>` : '';
-  return `<div class="notice"><b>Takımlı en az 4 kişiyle oynanır; odada ${n} kişi var.</b><br>${n <= 2 ? 'İki kişiyseniz Hızlı Rol ya da Tek Cümle oynayın.' : 'Üç kişiyseniz Tek Cümle oynayın.'}${dugme}</div>`;
+  if (!oyunaUyar(L.mode, n)) {
+    const [az, cok] = OYUNLAR[L.mode].sinir;
+    return `${KURALLAR[L.mode].baslik} ${az === cok ? kisiYazisi(L.mode).replace('kişi', 'kişiyle') : n < az ? `en az ${az} kişiyle` : `en çok ${cok} kişiyle`} oynanır; odada ${n} kişi var.`;
+  }
+  const names = r.members.map((m) => m.name);
+  if (L.mode === 'tone') return validateTone({ names, settings: L.tone }) ?? '';
+  if (L.mode === 'quick') return validateQuick({ ...L.quick, names: [names[0], names[1]] }) ?? '';
+  const takimsiz = r.members.filter((m) => m.team >= L.teamNames.length);
+  if (takimsiz.length) return `${takimsiz.map((m) => m.name).join(', ')} bir takım seçmeli.`;
+  const teams = L.teamNames.map((name, i) => ({ name, players: r.members.filter((m) => m.team === i).map((m) => m.name) }));
+  const eksik = teams.find((t) => t.players.length < 2);
+  if (eksik) return `${eksik.name}: en az 2 kişi gerekir, şimdi ${eksik.players.length} kişi var.`;
+  return validateSetup({ teams, settings: L.team }) ?? '';
+}
+
+const ILISKI                     = [['ebeveyn', 'Ebeveyn-Evlat'], ['arkadas', 'Arkadaş'], ['partner', 'Partner']];
+
+/** Seçili ayarların tek satırlık özeti: katılanda oyun kartının altında. */
+function ayarOzeti(L                   )         {
+  if (L.mode === 'team') return [`${L.teamNames.length} takım`, takimAdi('length', L.team), ...KATLI_TAKIM.map((k) => takimAdi(k, L.team))].join(' · ');
+  if (L.mode === 'tone') return `oyuncu başına ${L.tone.rounds} tur · ${tonOzeti(L)}`;
+  return `${ILISKI.find(([v]) => v === L.quick.relation) [1]} · ${hizliOzeti(L)}`;
+}
+const KATLI_TAKIM = ['roleSelect', 'levelMode', 'timing', 'scoring', 'writing']         ;
+const tonOzeti = (L                   )         =>
+  `${L.tone.toneCount} ton · ${L.tone.toneSec === null ? 'süresiz' : `ton başına ${L.tone.toneSec} sn`} · ${L.tone.change === 'one' ? '1 değiştirme hakkı' : L.tone.change === 'locked' ? 'tonlar kilitli' : 'serbest değiştirme'}`;
+const hizliOzeti = (L                   )         => `taklit ${L.quick.imitation ? 'açık' : 'kapalı'} · ${L.quick.durationSec} sn`;
+
+/** Katılanın gördüğü ayarlar: kapalıyken tek düğme, dokununca her ayarın seçili değeri ve kurandaki açıklaması. */
+function katilanAyarlari(r          , acik         )         {
+  const L = r.lobby;
+  const satir = (ad        , deger        , not = '')         => `<p class="hint"><b>${ad}: ${esc(deger)}</b>${not ? `<br>${esc(not)}` : ''}</p>`;
+  let ic        ;
+  if (L.mode === 'team') {
+    ic = satir('Takım sayısı', String(L.teamNames.length)) + (['length', ...KATLI_TAKIM]         ).map((k) => satir(takimBasligi(k), takimAdi(k, L.team), takimNotu(k, L.team))).join('');
+  } else if (L.mode === 'tone') {
+    const t = L.tone;
+    ic = satir('Oyuncu başına tur', String(t.rounds), tonNotu('rounds', t)) + satir('Ton sayısı', `${t.toneCount} ton`, tonNotu('toneCount', t)) + satir('Ton süresi', t.toneSec === null ? 'Kapalı' : `${t.toneSec} sn`, tonNotu('toneSec', t))
+      + satir('Ton değiştirme', t.change === 'one' ? '1 hak' : t.change === 'locked' ? 'Kilitli' : 'Serbest', degisimNotu(t.change));
+  } else {
+    const q = L.quick;
+    ic = satir('Kim kimle?', ILISKI.find(([v]) => v === q.relation) [1], q.relation === 'ebeveyn' ? `Ebeveyn: ${r.members[q.parentIndex]?.name ?? `${q.parentIndex + 1}. oyuncu`}` : '')
+      + satir('Karşılıklı taklit', q.imitation ? 'Açık' : 'Kapalı', hizliNotu('imitation', q)) + satir('Sahne süresi', `${q.durationSec} sn`, hizliNotu('durationSec', q));
+  }
+  return foldBox(acik, 'lobiMore', 'Ayarlar', ayarOzeti(L), `${ic}<p class="hint">Ayarları odayı kuran seçer.</p>`);
+}
+
+/** Kuranın ayarları: her oyunda sık değişen açıkta, kalanı "Diğer ayarlar" altında. */
+function lobiAyarlari(r          , acik         )         {
+  const L = r.lobby;
+  const n = r.members.length;
+  const kat = (ozet        , ic        )         => foldBox(acik, 'lobiMore', 'Diğer ayarlar', ozet, ic);
+  if (L.mode === 'team') {
+    const per = turnsPerPlayer(L.team.length, L.team.freeTurns);
+    return `<div class="field"><label>Takım sayısı</label>${seg('teamCount', [['2', '2'], ['3', '3'], ['4', '4']], String(L.teamNames.length), 'oset')}</div>
+      ${takimAlani('length', L.team, 'oset')}
+      ${kat(KATLI_TAKIM.map((k) => takimAdi(k, L.team)).join(' · '), KATLI_TAKIM.map((k) => takimAlani(k, L.team, 'oset')).join(''))}
+      <p class="hint">${n} oyuncu × ${per} tur = ${n * per} sahne</p>`;
+  }
+  if (L.mode === 'tone')
+    return `${tonAlani('rounds', L.tone, 'oset')}
+      ${kat(tonOzeti(L), `${tonAlani('toneCount', L.tone, 'oset')}${tonAlani('toneSec', L.tone, 'oset')}${changeField(L.tone.change, 'oset')}`)}
+      <p class="hint">${n} oyuncu × ${L.tone.rounds} tur = ${n * L.tone.rounds} tur</p>`;
+  const ad = (i        )         => r.members[i]?.name ?? `${i + 1}. oyuncu`;
+  return `<div class="field"><label>Kim kimle?</label>${seg('relation', ILISKI, L.quick.relation, 'oset')}</div>
+    ${L.quick.relation === 'ebeveyn' ? `<div class="field"><label>Ebeveyn kim?</label>${seg('parentIndex', [['0', ad(0)], ['1', ad(1)]], String(L.quick.parentIndex), 'oset')}</div>` : ''}
+    ${kat(hizliOzeti(L), hizliAlani('imitation', L.quick, 'oset') + hizliAlani('durationSec', L.quick, 'oset'))}`;
 }
 
 export function lobbyView(ui    , link        )         {
@@ -140,56 +210,16 @@ export function lobbyView(ui    , link        )         {
           ${mine ? '' : `<button class="add" data-act="myTeam" data-t="${i}">+ Bu takıma geç</button>`}</div>`;
       })
       .join('');
-  } else if (L.mode === 'tone') {
-    people = `<div class="card">${r.members.map((m, i) => memberRow(m, TEAM_COLORS[i % 4])).join('')}</div>
-      ${r.members.length < 2 ? `<div class="notice">Tek Cümle en az 2 kişiyle oynanır; odada ${r.members.length} kişi var.</div>` : ''}`;
   } else {
-    people = `<div class="card">${r.members.map((m, i) => memberRow(m, TEAM_COLORS[i % 4])).join('')}</div>
-      ${r.members.length !== 2 ? `<div class="notice">Hızlı Rol iki kişiliktir; odada ${r.members.length} kişi var.</div>` : ''}`;
+    people = `<div class="card">${r.members.map((m, i) => memberRow(m, TEAM_COLORS[i % 4])).join('')}</div>`;
   }
-  let settings = '';
-  if (priv) {
-    const s = L.team;
-    const q = L.quick;
-    settings = `<div class="field"><label>Oyun</label>${seg('mode', [['team', 'Takımlı'], ['quick', 'Hızlı Rol'], ['tone', 'Tek Cümle']], L.mode, 'oset')}</div>`;
-    if (L.mode === 'team') {
-      const players = r.members.length;
-      const per = turnsPerPlayer(s.length, s.freeTurns);
-      settings += `<div class="field"><label>Takım sayısı</label>${seg('teamCount', [['2', '2'], ['3', '3'], ['4', '4']], String(L.teamNames.length), 'oset')}</div>
-        <div class="field"><label>Rol seçimi</label>${seg('roleSelect', [['wheel', 'Çark'], ['self', 'Kendi'], ['rival', 'Rakip'], ['sequential', 'Sırayla']], s.roleSelect, 'oset')}</div>
-        <div class="field"><label>Uzunluk</label>${seg('length', [['fast', 'Hızlı 2'], ['medium', 'Orta 4'], ['long', 'Uzun 8'], ['free', 'Serbest']], s.length, 'oset')}
-          ${s.length === 'free' ? `<div class="row" style="align-items:center"><span class="muted">Kişi başı tur</span>${seg('freeTurns', [['2', '2'], ['3', '3'], ['4', '4'], ['5', '5'], ['6', '6']], String(s.freeTurns), 'oset')}</div>` : ''}</div>
-        <div class="field"><label>Seviye</label>${seg('levelMode', [['basit', 'Kolay'], ['orta', 'Orta'], ['hayal', 'Zor'], ['ladder', 'Kolay-Zor']], s.levelMode, 'oset')}</div>
-        <div class="field"><label>Süre</label>${seg('timing', [['timed', 'Süreli'], ['untimed', 'Dakikasız']], s.timing, 'oset')}</div>
-        <div class="field"><label>Puanlama</label>${seg('scoring', [['free', 'Serbest 1–10'], ['criteria', 'Puantajlı 5 kriter']], scoringOf(s), 'oset')}</div>
-        <div class="field"><label>Senaryo</label>${seg('writing', [['card', 'Kart'], ['kyo', 'Kendin Yaz'], ['mixed', 'Karma']], writingOf(s), 'oset')}</div>
-        <p class="hint">${players} oyuncu × ${per} tur = ${players * per} sahne</p>`;
-    } else if (L.mode === 'tone') {
-      const tn = L.tone;
-      settings += `<div class="field"><label>Ton sayısı</label>${seg('toneCount', [['5', '5 ton'], ['10', '10 ton']], String(tn.toneCount), 'oset')}</div>
-        <div class="field"><label>Oyuncu başına tur</label>${seg('toneRounds', Array.from({ length: TONE_ROUNDS_MAX }, (_, i) => [String(i + 1), String(i + 1)]                    ), String(tn.rounds), 'oset')}</div>
-        <div class="field"><label>Ton süresi</label>${seg('toneSecOn', [['off', 'Kapalı'], ['on', 'Açık']], tn.toneSec === null ? 'off' : 'on', 'oset')}
-          ${tn.toneSec === null ? '' : seg('toneSec', [['5', '5'], ['10', '10'], ['15', '15'], ['20', '20'], ['30', '30'], ['60', '60']], String(tn.toneSec), 'oset')}</div>
-        ${changeField(tn.change, 'oset')}
-        <p class="hint">${r.members.length} oyuncu × ${tn.rounds} tur = ${r.members.length * tn.rounds} tur</p>`;
-    } else {
-      const n0 = r.members[0]?.name ?? '1. oyuncu';
-      const n1 = r.members[1]?.name ?? '2. oyuncu';
-      settings += `<div class="field"><label>Kim kimle?</label>${seg('relation', [['ebeveyn', 'Ebeveyn-Evlat'], ['arkadas', 'Arkadaş'], ['partner', 'Partner']], q.relation, 'oset')}</div>
-        ${q.relation === 'ebeveyn' ? `<div class="field"><label>Ebeveyn kim?</label>${seg('parentIndex', [['0', n0], ['1', n1]], String(q.parentIndex), 'oset')}</div>` : ''}
-        <div class="field"><label>Karşılıklı taklit</label>${seg('imitation', [['on', 'Açık'], ['off', 'Kapalı']], q.imitation ? 'on' : 'off', 'oset')}</div>
-        <div class="field"><label>Sahne süresi</label>${seg('durationSec', [['15', '15 sn'], ['30', '30 sn'], ['60', '60 sn']], String(q.durationSec), 'oset')}</div>`;
-    }
-  } else {
-    const RS                         = { wheel: 'Çark', self: 'Oyuncu seçer', rival: 'Rakip seçer', sequential: 'Sırayla' };
-    settings = `<div class="card"><b>${L.mode === 'team' ? 'Takımlı' : L.mode === 'tone' ? 'Tek Cümle' : 'Hızlı Rol'}</b><p class="hint">${
-      L.mode === 'team'
-        ? `${L.teamNames.length} takım · ${RS[L.team.roleSelect]} · ${L.team.length === 'fast' ? 'Hızlı 4' : L.team.length === 'long' ? 'Uzun 8' : `Serbest ${L.team.freeTurns}`} · ${L.team.timing === 'timed' ? 'Süreli' : 'Dakikasız'} · ${scoringOf(L.team) === 'criteria' ? 'Puantajlı' : 'Serbest puan'} · ${writingOf(L.team) === 'kyo' ? 'Kendin Yaz' : writingOf(L.team) === 'mixed' ? 'Karma' : 'Kart'}`
-        : L.mode === 'tone'
-          ? `${L.tone.toneCount} ton · oyuncu başına ${L.tone.rounds} tur · ${L.tone.toneSec === null ? 'süresiz' : `ton başına ${L.tone.toneSec} sn`} · ${L.tone.change === 'one' ? '1 değiştirme hakkı' : L.tone.change === 'locked' ? 'tonlar kilitli' : 'serbest değiştirme'}`
-          : `${L.quick.relation === 'ebeveyn' ? 'Ebeveyn-Evlat' : L.quick.relation === 'arkadas' ? 'Arkadaş' : 'Partner'} · taklit ${L.quick.imitation ? 'açık' : 'kapalı'} · ${L.quick.durationSec} sn`
-    }</p><p class="hint">Ayarları odayı kuran seçer.</p></div>`;
-  }
+  const n = r.members.length;
+  // Katılan yalnız seçili oyunu görür; kuran üç karttan birine basarak oyunu değiştirir.
+  const oyun = priv
+    ? `<div class="field"><label>Oyun</label><div class="oy-liste">${LOBI_OYUNLARI.map((m) => lobiKarti(m, n, m === L.mode, true)).join('')}</div></div>`
+    : `<div class="field"><label>Oyun</label>${lobiKarti(L.mode, n, true, false)}</div>${katilanAyarlari(r, !!ui.fold.lobiMore)}`;
+  const engel = baslatmaEngeli(r);
+  const neden = engel ? `<p class="hint center lobi-neden" role="status">${esc(engel)}</p>` : '';
   const err = ui.online?.error;
   return (
     netBanner(ui) +
@@ -200,13 +230,13 @@ export function lobbyView(ui    , link        )         {
       right: `${r.members.length}/${MAX_MEMBERS}`,
       help: 'Herkes kendi telefonundan katılır. Takımlıda takımını kendin seç; masada takımlar dönüşümlü otursun. Gizli oylar yalnız sunucuda tutulur.',
       body: `${shareBlock(r, link)}
-        ${azKisi(r)}
+        ${oyun}
         ${people}
-        ${settings}
+        ${priv ? lobiAyarlari(r, !!ui.fold.lobiMore) : ''}
         ${err ? `<div class="error">${esc(err)}</div>` : ''}`,
       footer: priv
-        ? `${primary('Oyunu başlat', 'onlineStart')}<p class="hint center">Herkes katılınca başlat.</p>`
-        : `<p class="hint center">Odayı kuranın oyunu başlatması bekleniyor…</p>${secondary('Odadan çık', 'sheet', 'data-v="onlineLeave"')}`,
+        ? `${primary('Oyunu başlat', 'onlineStart')}${neden || '<p class="hint center">Herkes katılınca başlat.</p>'}`
+        : `${neden || '<p class="hint center">Odayı kuranın oyunu başlatması bekleniyor…</p>'}${secondary('Odadan çık', 'sheet', 'data-v="onlineLeave"')}`,
     })
   );
 }

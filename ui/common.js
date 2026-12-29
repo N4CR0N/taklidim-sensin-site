@@ -1,6 +1,6 @@
 // Ortak arayüz yardımcıları: kaçış, sayı biçimi, ekran iskeleti, çark, sayaç halkası, kürsü, Sınır Listesi.
-import { BOUNDARIES, BOUNDARY_ASK } from '../data/boundaries.js?v=2a054773';
-import { gorevKirp } from '../kamera/saf.js?v=2a054773';
+import { BOUNDARIES, BOUNDARY_ASK } from '../data/boundaries.js?v=ada3a6b2';
+import { gorevKirp } from '../kamera/saf.js?v=ada3a6b2';
 
 export const esc = (s         )         =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]          );
@@ -100,7 +100,7 @@ export const skipsResult = (g                                                   
 export function scoresField(value                       , act        )         {
   const hidden = value === 'hidden';
   return `<div class="field"><label>Skorlar</label>${seg('scores', [['open', 'Turlar arasında göster'], ['hidden', 'Gizli, sonda göster']], hidden ? 'hidden' : 'open', act)}
-    <p class="hint">${hidden ? 'Oylama bitince doğrudan sıradaki tura geçilir; skorlar ve tur tur döküm oyun sonunda açılır.' : 'Her turdan sonra tek ekranda tur puanı ve o ana kadarki sıralama görünür.'}</p></div>`;
+    <p class="hint">${hidden ? 'Puanlar yalnız oyunun sonunda gösterilir.' : 'Puanlar her turun sonunda gösterilir.'}</p></div>`;
 }
 
 /**
@@ -111,12 +111,14 @@ export function foldBox(open         , key        , title        , summary      
   return `<div class="fold-box"><button class="fold-btn${open ? ' open' : ''}" data-act="toggleFold" data-k="${esc(key)}" aria-expanded="${open}"><span>${esc(title)}<small>${esc(summary)}</small></span></button>${open ? `<div class="fold-body">${inner}</div>` : ''}</div>`;
 }
 
+export const degisimNotu = (v                                       )         =>
+  v === 'one' ? 'Her turda tek değişiklik: cümle ya da ton.' : v === 'locked' ? 'Cümle ve tonlar geldiği gibi oynanır.' : 'Cümleyi ve tonları istediğin kadar değiştir.';
+
 /** Tek Cümle "Ton değiştirme" ayarı: Serbest / 1 hak / Kilitli (alan eksikse Serbest). */
 export function changeField(value                                       , act        )         {
   const v = value === 'one' || value === 'locked' ? value : 'free';
-  const hint = v === 'one' ? 'Her turda Ana Oyuncu yalnız tek bir değişiklik yapabilir (cümle ya da ton); sonra kilitlenir.' : v === 'locked' ? 'Rastgele gelen cümle ve tonlar değişmez; oyuncu olduğu gibi oynar.' : 'Oyuncu cümleyi ve tonları istediği kadar yeniden çekebilir ya da yazabilir.';
   return `<div class="field"><label>Ton değiştirme</label>${seg('change', [['free', 'Serbest'], ['one', '1 hak'], ['locked', 'Kilitli']], v, act)}
-    <p class="hint">${hint}</p></div>`;
+    <p class="hint">${degisimNotu(v)}</p></div>`;
 }
 
 export function scoreBars(title        , rows                                                                                )         {
@@ -260,9 +262,9 @@ export function ranksOf(values          )           {
   return values.map((v, i) => values.indexOf(v) + 1);
 }
 
-export function seg(name        , options                    , value        , act = 'set')         {
+export function seg(name        , options                    , value        , act = 'set', pasif                         = () => false)         {
   return `<div class="seg">${options
-    .map(([v, l]) => `<button class="${v === value ? 'on' : ''}" data-act="${act}" data-k="${name}" data-v="${esc(v)}">${esc(l)}</button>`)
+    .map(([v, l]) => `<button class="${v === value ? 'on' : ''}" data-act="${act}" data-k="${name}" data-v="${esc(v)}"${pasif(v) ? ' disabled' : ''}>${esc(l)}</button>`)
     .join('')}</div>`;
 }
 
@@ -380,3 +382,7 @@ export const loc = (n        )         => {
 export const dat = (n        )         => `${n}'${endsVowel(n) ? 'y' : ''}${'aıou'.includes(lastVowel(n)) ? 'a' : 'e'}`;
 /** Belirtme: Ayşe'yi, Can'ı */
 export const acc = (n        )         => `${n}'${endsVowel(n) ? 'y' : ''}${four[lastVowel(n)]}`;
+
+/** Ekranın büyük adı. Uzun tek sözcük (15-16 harfli ad) son harfini alta atmasın diye küçülür. */
+export const buyukAd = (metin        , sinif = '')         =>
+  `<div class="big-name${metin.split(/\s+/).some((s) => s.length > 11) ? ' uzun' : ''}${sinif ? ` ${sinif}` : ''}">${esc(metin)}</div>`;

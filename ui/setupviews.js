@@ -1,14 +1,24 @@
 // Kurulum ekranları: ana menü, biçim, oyuncular/takımlar, rol seçimi, ayarlar, Hızlı Rol kurulumu, kurallar.
                                      
-import { boundsBlock, boundsLine, changeField, esc, foldBox, primary, scoresField, screen, seg, TEAM_COLORS, wheel } from './common.js?v=2a054773';
-import { SOLO_MAX, SOLO_MIN, TEAM_LETTERS } from '../engine/team.js?v=2a054773';
-import { formatOf, scoringOf, turnsPerPlayer, writingOf } from '../engine/rules.js?v=2a054773';
-import { TONE_MAX_PLAYERS, TONE_MIN_PLAYERS, TONE_ROUNDS_MAX } from '../engine/tone.js?v=2a054773';
-import { serverUrl } from './net.js?v=2a054773';
-import { SES_KAYNAK_SATIRI } from '../data/ses.js?v=2a054773';
-import { KURALLAR, KURAL_SIRASI,               } from '../data/kurallar.js?v=2a054773';
-import { kuralMaddeleri } from './kuralekrani.js?v=2a054773';
-import { GIZLILIK_BASLIK, KALDIRMA_EPOSTA, privacyLink, removalMailto, YASAL_ADRES_YOK, YASAL_BASLIK, YASAL_METIN } from '../data/yasal.js?v=2a054773';
+import { boundsBlock, boundsLine, changeField, esc, foldBox, LEVEL_LABEL, primary, scoresField, screen, seg, TEAM_COLORS, wheel } from './common.js?v=ada3a6b2';
+import { SOLO_MAX, SOLO_MIN, TEAM_LETTERS, validateSetup } from '../engine/team.js?v=ada3a6b2';
+import { formatOf, levelFor, scoringOf, turnsPerPlayer, writingOf } from '../engine/rules.js?v=ada3a6b2';
+                                                                     
+                                                         
+import { ACIL_MAX_PLAYERS, ACIL_MIN_PLAYERS } from '../engine/acil.js?v=ada3a6b2';
+import { AKIM_MAX_PLAYERS, AKIM_MIN_PLAYERS } from '../engine/akim.js?v=ada3a6b2';
+import { EMOJI_MAX_PLAYERS, EMOJI_MIN_PLAYERS } from '../engine/emoji.js?v=ada3a6b2';
+import { MEME_MAX_PLAYERS, MEME_MIN_PLAYERS } from '../engine/meme.js?v=ada3a6b2';
+import { MESLEK_MAX_PLAYERS, MESLEK_MIN_PLAYERS } from '../engine/meslek.js?v=ada3a6b2';
+import { MIMIK_MAX_PLAYERS, MIMIK_MIN_PLAYERS } from '../engine/mimik.js?v=ada3a6b2';
+import { TIYATRO_MAX_PLAYERS, TIYATRO_MIN_PLAYERS } from '../engine/tiyatro.js?v=ada3a6b2';
+import { SES_MAX_OYUNCU, SES_MIN_OYUNCU } from '../ses/oyun.js?v=ada3a6b2';
+import { TONE_MAX_PLAYERS, TONE_MIN_PLAYERS, TONE_ROUNDS_MAX } from '../engine/tone.js?v=ada3a6b2';
+import { serverUrl } from './net.js?v=ada3a6b2';
+import { SES_KAYNAK_SATIRI } from '../data/ses.js?v=ada3a6b2';
+import { KILAVUZLAR, KURALLAR, KURAL_SIRASI,                               } from '../data/kurallar.js?v=ada3a6b2';
+import { kilavuzAdimlari, kuralMaddeleri, modSimgesi } from './kuralekrani.js?v=ada3a6b2';
+import { GIZLILIK_BASLIK, KALDIRMA_EPOSTA, privacyLink, removalMailto, YASAL_ADRES_YOK, YASAL_BASLIK, YASAL_METIN } from '../data/yasal.js?v=ada3a6b2';
 
 export function menuView(ui    , hasSaved         , build        , deneme = false)         {
   return menuScreen(hasSaved, deneme) + (ui.sheet === 'info' ? infoSheet(build) : '');
@@ -62,33 +72,198 @@ function menuScreen(hasSaved         , deneme         )         {
 /** Emoji şimşek kendi sarısıyla gelir, sarı kutuda kaybolur; çizim yazı rengini alır. */
 const SIMSEK = '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M13.5 2 4.5 13.5h6L9 22l10-12.5h-6.5z"/></svg>';
 
+const RULE_ICONS                                     = {
+  team: ['t-coral', 'A·B'],
+  solo: ['t-teal', '1'],
+  tone: ['t-violet', '“…”'],
+  meme: ['t-coral', '▶'],
+  emoji: ['t-yellow', '😜'],
+  ses: ['t-teal', '♪'],
+  acil: ['t-coral', '!'],
+  meslek: ['t-teal', 'M'],
+  mimik: ['t-violet', 'S'],
+  tiyatro: ['t-violet', 'T'],
+  akim: ['t-yellow', '#'],
+  quick: ['t-yellow', SIMSEK],
+};
+
+// ---------- Oyun kartları (tek telefonda seçim, odada lobi) ----------
+
+                     
+              
+                                                 
+               
+                                                                       
+                                   
+                
+ 
+
+/** Takımlı'nın ayrı kişi sabiti yok: sınır, doğrulayıcının 2-4 takıma dağıtılmış n kişiyi kabul edip etmediğinden okunur. */
+function takimliSinir()                   {
+  const settings = { format: 'team' }                ;
+  const uyar = (n        )          =>
+    [2, 3, 4].some((k) => {
+      const teams = Array.from({ length: k }, (_, t) => ({ name: `T${t}`, players: Array.from({ length: n }, (_, i) => `o${i}`).filter((_, i) => i % k === t) }));
+      return validateSetup({ teams, settings }) === null;
+    });
+  const uyan = Array.from({ length: 24 }, (_, i) => i + 1).filter(uyar);
+  return [Math.min(...uyan), Math.max(...uyan)];
+}
+
+/** Hızlı Rol'ün iki adı motorda ikili türdür (QuickSetup.names); oda da tam iki kişi ister. */
+const IKI_KISI                                = 2;
+
+export const OYUNLAR                              = {
+  team: { act: 'pickTeam', ozet: 'Takımlar yarışır', sinir: takimliSinir() },
+  quick: { act: 'pickQuick', ozet: 'Birbirinizi taklit edin', sinir: [IKI_KISI, IKI_KISI] },
+  solo: { act: 'pickSolo', ozet: 'Takım yok, herkes yarışır', sinir: [SOLO_MIN, SOLO_MAX] },
+  tone: { act: 'pickTone', ozet: 'Bir cümle, farklı tonlar', sinir: [TONE_MIN_PLAYERS, TONE_MAX_PLAYERS] },
+  meme: { act: 'pickMeme', ozet: 'Viral videoyu taklit et', sinir: [MEME_MIN_PLAYERS, MEME_MAX_PLAYERS], deneme: true },
+  emoji: { act: 'pickEmoji', ozet: 'Çıkan emojiyi taklit et', sinir: [EMOJI_MIN_PLAYERS, EMOJI_MAX_PLAYERS] },
+  ses: { act: 'pickSes', ozet: 'Duyduğun sesi çıkar', sinir: [SES_MIN_OYUNCU, SES_MAX_OYUNCU], deneme: true },
+  acil: { act: 'pickAcil', ozet: 'Ani bir durumu oyna', sinir: [ACIL_MIN_PLAYERS, ACIL_MAX_PLAYERS], deneme: true },
+  meslek: { act: 'pickMeslek', ozet: 'Metni meslek gibi oku', sinir: [MESLEK_MIN_PLAYERS, MESLEK_MAX_PLAYERS], deneme: true },
+  mimik: { act: 'pickMimik', ozet: 'Biri okur, öbürü oynar', sinir: [MIMIK_MIN_PLAYERS, MIMIK_MAX_PLAYERS], deneme: true },
+  tiyatro: { act: 'pickTiyatro', ozet: 'Kısa komik sahneler', sinir: [TIYATRO_MIN_PLAYERS, TIYATRO_MAX_PLAYERS], deneme: true },
+  akim: { act: 'pickAkim', ozet: 'Fiyat tahmini, ritim, sahtekar', sinir: [AKIM_MIN_PLAYERS, AKIM_MAX_PLAYERS], deneme: true },
+};
+
+export const kisiYazisi = (mod          )         => {
+  const [az, cok] = OYUNLAR[mod].sinir;
+  return az === cok ? `${az} kişi` : `${az}-${cok} kişi`;
+};
+export const oyunaUyar = (mod          , n        )          => n >= OYUNLAR[mod].sinir[0] && n <= OYUNLAR[mod].sinir[1];
+
+/** Oyunun resmi: kılavuzun çizim parçalarıyla aynı dil (kuralekrani.ts). */
+const oyunResmi = (mod          )         => `<span class="oy-resim" aria-hidden="true">${modSimgesi(mod)}</span>`;
+
+/** Karttan ayrı, kardeş düğme: oyunu seçmez, kılavuzunu açar. */
+const oyunSorusu = (mod          )         =>
+  `<button class="oy-soru" data-act="kilavuzAc" data-id="${mod}" aria-label="${esc(KURALLAR[mod].baslik)} nasıl oynanır"><span aria-hidden="true">?</span></button>`;
+
+function oyunKarti(mod          )         {
+  const o = OYUNLAR[mod];
+  return `<div class="oy-kart"><button class="choice oy-sec" data-act="${o.act}">${oyunResmi(mod)}<span class="tx"><b>${esc(KURALLAR[mod].baslik)}</b><span>${esc(o.ozet)}</span></span>
+      <span class="oy-alt"><span class="oy-kisi">${kisiYazisi(mod)}</span>${o.deneme ? '<span class="badge">DENEME</span>' : ''}</span></button>${oyunSorusu(mod)}</div>`;
+}
+
+/** Lobideki yatay kart. Kurana düğme (oda o oyuna uymasa da basılır: kişi gelmeye devam eder), katılana yalnız bilgi. */
+export function lobiKarti(mod           , n        , secili         , kuran         )         {
+  const [az] = OYUNLAR[mod].sinir;
+  const uyar = oyunaUyar(mod, n);
+  const kisi = `${kisiYazisi(mod)}${uyar ? '' : n < az ? ` · ${az - n} kişi eksik` : ` · odada ${n} kişi var`}`;
+  const cls = `choice oy-sec${secili ? ' on' : ''}${uyar ? '' : ' uymaz'}`;
+  const ic = `${oyunResmi(mod)}<span class="tx"><b>${esc(KURALLAR[mod].baslik)}</b><span id="oy-not-${mod}">${esc(OYUNLAR[mod].ozet)}<span class="oy-kisi">${kisi}</span></span></span>`;
+  return `<div class="oy-kart yatay">${
+    kuran
+      ? `<button class="${cls}" data-act="oset" data-k="mode" data-v="${mod}" aria-label="${esc(KURALLAR[mod].baslik)}" aria-describedby="oy-not-${mod}" aria-pressed="${secili}">${ic}</button>`
+      : `<div class="${cls}">${ic}</div>`
+  }${oyunSorusu(mod)}</div>`;
+}
+
+// ---------- Ayarlar: seçenek adları ve seçilinin ne yaptığı (tek telefon ve oda aynı alanı kullanır) ----------
+
+const TAKIM_SECENEK = {
+  roleSelect: ['Rol seçimi', [['wheel', 'Çark'], ['self', 'Oyuncu seçer'], ['rival', 'Rakip seçer'], ['sequential', 'Sırayla']]],
+  length: ['Uzunluk', [['fast', 'Hızlı 2'], ['medium', 'Orta 4'], ['long', 'Uzun 8'], ['free', 'Serbest']]],
+  levelMode: ['Seviye', [['basit', 'Kolay'], ['orta', 'Orta'], ['hayal', 'Zor'], ['ladder', 'Kolay-Zor']]],
+  timing: ['Süre', [['timed', 'Süreli'], ['untimed', 'Dakikasız']]],
+  scoring: ['Puanlama', [['free', 'Serbest (1–10)'], ['criteria', 'Puantajlı (5 kriter)']]],
+  writing: ['Senaryo', [['card', 'Kart'], ['kyo', 'Kendin Yaz'], ['mixed', 'Karma']]],
+}                                                       ;
+                                                    
+
+const takimDegeri = (k            , s              )         => (k === 'scoring' ? scoringOf(s) : k === 'writing' ? writingOf(s) : s[k]);
+
+export const takimBasligi = (k            )         => TAKIM_SECENEK[k][0];
+
+/** Seçili değerin kısa adı (özet satırları). */
+export function takimAdi(k            , s              )         {
+  const v = takimDegeri(k, s);
+  if (k === 'length' && v === 'free') return `Serbest ${s.freeTurns}`;
+  return (TAKIM_SECENEK[k][1]                      ).find(([x]) => x === v) [1].replace(/ \(.*\)$/, '');
+}
+
+/** Seçili değer ne yapar: tek kısa satır. */
+export function takimNotu(k            , s              )         {
+  const v = takimDegeri(k, s);
+  const solo = formatOf(s) === 'solo';
+  const per = turnsPerPlayer(s.length, s.freeTurns);
+  if (k === 'length') return `Herkes ${per} kez sahneye çıkar.`;
+  if (k === 'levelMode' && v === 'ladder') {
+    const seviyeler = new Set(Array.from({ length: per }, (_, i) => LEVEL_LABEL[levelFor('ladder', per, i)]));
+    return `Kartlar zorlaşır: ${[...seviyeler].join(', ')}.`;
+  }
+  const NOT                         = {
+    wheel: 'Rolü çark belirler; beğenmezsen 1 veto hakkın var.',
+    self: 'Sırası gelen, rolünü kendi seçer.',
+    rival: `Rolünü ${solo ? 'öbür oyuncular' : 'rakipler'} seçer; anlaşamazsa çark döner.`,
+    sequential: 'Roller sırayla dağıtılır, seçim yok.',
+    basit: 'Kartların hepsi kolay.',
+    orta: 'Kartların hepsi orta zorlukta.',
+    hayal: 'Kartların hepsi zor.',
+    timed: 'Kartta yazan süre işler, 1-5 dakika.',
+    untimed: 'Süre yok; sahneyi Perde düğmesi bitirir.',
+    free: `Her ${solo ? 'oyuncu' : 'rakip'} sahneye tek puan verir, 1-10.`,
+    criteria: '5 ölçüte ayrı ayrı 1-10; en çok 50 puan.',
+    card: 'Senaryolar hazır kartlardan gelir.',
+    kyo: 'Senaryoyu her turda takım arkadaşların yazar.',
+    mixed: 'Bir tur hazır kart, bir tur Kendin Yaz.',
+  };
+  return NOT[v];
+}
+
+const alan = (ad        , ic        , not        )         => `<div class="field"><label>${ad}</label>${ic}<p class="hint">${not}</p></div>`;
+const TUR_SAYISI                     = ['2', '3', '4', '5', '6'].map((n) => [n, n]);
+
+export function takimAlani(k            , s              , act                )         {
+  const dugmeler = seg(k, TAKIM_SECENEK[k][1]                      , takimDegeri(k, s), act);
+  const ek = k === 'length' && s.length === 'free' ? `<div class="row" style="align-items:center"><span class="muted">Kişi başı tur</span>${seg('freeTurns', TUR_SAYISI, String(s.freeTurns), act)}</div>` : '';
+  return alan(TAKIM_SECENEK[k][0], (k === 'roleSelect' ? `<div class="seg-2x2">${dugmeler}</div>` : dugmeler) + ek, takimNotu(k, s));
+}
+
+/** Tek Cümle ayarının seçili değeri ne yapar: tek kısa satır. */
+export function tonNotu(k                                    , t              )         {
+  if (k === 'toneCount') return t.change === 'locked' ? `Her turda ${t.toneCount} ton söylenir.` : 'Sırası gelen, kendi turunda 5 ya da 10 yapabilir.';
+  if (k === 'rounds') return `Herkes ${t.rounds} kez oynar.`;
+  return t.toneSec === null ? 'Süre yok; oyuncu Sonraki ton’a basar.' : `Ton başına ${t.toneSec} saniye, sonra sıradaki ton gelir.`;
+}
+
+/** Hızlı Rol ayarının seçili değeri ne yapar. */
+export const hizliNotu = (k                             , q                               )         =>
+  k === 'durationSec' ? 'Süre dolunca sahne kendiliğinden biter.' : q.imitation ? 'Rolünü karşındaki gibi konuşarak oynarsın.' : 'Rolünü kendi tarzınla oynarsın.';
+
+/** Tek Cümle ayarları; odada tur alanının anahtarı başkadır (`toneRounds`). */
+export function tonAlani(k                                    , t              , act                 )         {
+  if (k === 'toneCount') {
+    return alan('Ton sayısı', seg('toneCount', [['5', '5 ton'], ['10', '10 ton']], String(t.toneCount), act), tonNotu(k, t));
+  }
+  if (k === 'rounds') {
+    const turlar = Array.from({ length: TONE_ROUNDS_MAX }, (_, i)                   => [String(i + 1), String(i + 1)]);
+    return alan('Oyuncu başına tur', seg(act === 'oset' ? 'toneRounds' : 'rounds', turlar, String(t.rounds), act), tonNotu(k, t));
+  }
+  const sn = t.toneSec === null ? '' : seg('toneSec', ['5', '10', '15', '20', '30', '60'].map((n)                   => [n, n]), String(t.toneSec), act);
+  return alan('Ton süresi', seg('toneSecOn', [['off', 'Kapalı'], ['on', 'Açık']], t.toneSec === null ? 'off' : 'on', act) + sn, tonNotu(k, t));
+}
+
+export function hizliAlani(k                             , q                                               , act                 )         {
+  return k === 'imitation'
+    ? alan('Karşılıklı taklit', seg('imitation', [['on', 'Açık'], ['off', 'Kapalı']], q.imitation ? 'on' : 'off', act), hizliNotu(k, q))
+    : alan('Sahne süresi', seg('durationSec', [['15', '15 sn'], ['30', '30 sn'], ['60', '60 sn']], String(q.durationSec), act), hizliNotu(k, q));
+}
+
 export function formatView()         {
-  const c = (act        , ic        , title        , sub        , badge = '', disabled = false, tone = '') =>
-    `<button class="choice" ${disabled ? 'disabled' : `data-act="${act}"`}><span class="ic ${tone}">${ic}</span>
-      <span class="tx"><b>${esc(title)}</b><span>${esc(sub)}</span></span>${badge ? `<span class="badge${disabled ? ' soon' : ''}">${badge}</span>` : ''}</button>`;
+  const izgara = (modlar            )         => `<div class="oy-izgara">${modlar.map(oyunKarti).join('')}</div>`;
+  const sutun = (baslik        , mod          )         => `<section class="oy-sutun"><h2 class="oy-bas">${baslik}</h2>${oyunKarti(mod)}</section>`;
   return screen({
     kind: 'KURULUM',
-    title: 'Oyun biçimi',
+    title: 'Oyun seç',
     back: 'home',
-    help: `Takımlıda takımlar yarışır, rakipler puanlar. Tek Tek: takım yok, herkes kendi adına oynar (${SOLO_MIN}-${SOLO_MAX} kişi). Hızlı Rol iki kişiliktir, çarksızdır, 10 rolde biter. Tek Cümle: bir cümleyi 5 ya da 10 tonda söylersin, herkes puanlar. Emoji: çıkan emojiyi taklit edersin, hakem ✓/✗ basar. Ses Doğruluğu: sesi taklit edersin, sistem yüzde puan verir. Acil Durum: ani bir durumu ya da zor bir seçimi canlandırırsın, diğerleri puanlar. Meslek Gibi Oku: kayan metni o mesleğin tonuyla yüksek sesle okursun; Doğaçlama türünde çarkın verdiği meslek ya da üslupla görevi hazırlıksız yaparsın; Ters Üslup türünde çıkan üslupla kartın cümlesini söylersin; diğerleri puanlar. Ses Bende Mimik Sende: biri kayan metni okur, öbürü görmeden dudak oynatıp canlandırır, kalanlar ikiliyi puanlar; iki kişiyseniz birbirinizi puanlarsınız. Tiyatro: klasik oyunlardan kısa komik sahnede rolünü okur ve canlandırırsın, rolü olmayanlar puanlar.`,
-    body: `<div class="choices">
-      ${c('pickTeam', 'A·B', 'Takımlı', 'Takımlar yarışır, rakipler gizlice puanlar', '', false, 't-coral')}
-      ${c('pickQuick', SIMSEK, 'Hızlı Rol · Reels', '1v1, çarksız, karşılıklı taklit, 10 rolde biter', '', false, 't-yellow')}
-      ${c('pickTone', '“…”', 'Tek Cümle', 'Bir cümle, 5 ya da 10 ton. Herkes sırayla söyler, diğerleri puanlar', '', false, 't-violet')}
-      ${c('pickMeme', '▶', 'Viral Videolar', 'Güncel viral videoları taklit et, diğerleri puanlar', 'DENEME', false, 't-coral')}
-      ${c('pickEmoji', '😜', 'Emoji', 'Çıkan emojiyi taklit et; hakem ✓/✗ basar, sürede en çok doğru yapan kazanır', '', false, 't-yellow')}
-      ${c('pickSes', '♪', 'Ses Doğruluğu', 'Sesi dinle, taklit et; sistem ne kadar yakın olduğuna göre yüzde puan verir', 'DENEME', false, 't-teal')}
-      ${c('pickAcil', '!', 'Acil Durum', 'Ani bir durum ya da zor bir seçim; anında oyna, diğerleri puanlar', 'DENEME', false, 't-coral')}
-      ${c('pickMeslek', 'M', 'Meslek Gibi Oku', 'Bir meslek kartı çıkar; kayan metni o mesleğin tonuyla oku, diğerleri puanlar', 'DENEME', false, 't-teal')}
-      ${c('pickMimik', 'S', 'Ses Bende Mimik Sende', 'İki kişi eşleşir: biri metni okur, öbürü görmeden dudak oynatıp canlandırır; iki kişiyle de oynanır', 'DENEME', false, 't-violet')}
-      ${c('pickTiyatro', 'T', 'Tiyatro', 'Klasik oyunlardan kısa komik sahneler; rolünü oku, abart, alkışı topla', 'DENEME', false, 't-violet')}
-      ${c('pickAkim', '#', 'Sosyal Medya Akımları', 'Fiyat tahmini, kör sıralama, ritim, sahtekar ve daha fazlası; biri ya da karışık, tek telefonla', 'DENEME', false, 't-yellow')}
-    </div>
-    <details class="fold more-formats"><summary>Diğer biçimler</summary><div class="choices">
-    ${c('pickSolo', '1', 'Tek Tek', 'Takım yok: herkes kendi adına oynar, en çok puanlı kazanır', '', false, 't-teal')}
-    ${c('', '2', 'Takımlı Çift Rol', 'Takımdaki iki kişi tek rolü birlikte oynar', 'YAKINDA', true, 't-violet')}
-    </div></details>
-    <p class="note">Arkadaşlarla destesi, Türkçe. Skorlar turlar arasında ya da oyun sonunda: kurulumda seçilir.</p>`,
+    cls: 'oy-ekran',
+    body: `<div class="oy-izgara">${sutun('Takımla', 'team')}${sutun('Yalnız ikiniz', 'quick')}</div>
+      <h2 class="oy-bas">Herkes kendi adına</h2>
+      ${izgara(KURAL_SIRASI.filter((m) => m !== 'team' && m !== 'quick'))}
+      <p class="hint oy-yakinda">Yakında: Takımlı Çift Rol, takımdaki iki kişi tek rolü birlikte oynar.</p>`,
   });
 }
 
@@ -126,6 +301,9 @@ export function teamPlayersView(ui    )         {
   });
 }
 
+/** Adı yazılmış oyuncu sayısı; main.ts yazarken yeniden çizmeden günceller (odak bozulmasın). */
+export const soloSayi = (ui    )         => `${ui.solo.filter((n) => n.trim()).length} oyuncu`;
+
 export function soloPlayersView(ui    )         {
   const names = ui.solo
     .map(
@@ -133,7 +311,6 @@ export function soloPlayersView(ui    )         {
         ${ui.solo.length > SOLO_MIN ? `<button class="x" data-act="delSoloName" data-i="${i}" aria-label="Sil">×</button>` : ''}</div>`,
     )
     .join('');
-  const count = ui.solo.filter((n) => n.trim()).length;
   return screen({
     kind: 'KURULUM',
     title: 'Tek Tek',
@@ -142,7 +319,7 @@ export function soloPlayersView(ui    )         {
     help: 'Takım yok, herkes kendi adına oynar. Sahnede bir oyuncu olur; Okuyucu, oturmada ondan önceki oyuncudur ve o da oy verir. Sahnedeki dışında herkes gizlice puanlar; puan oyuncunun kendisine yazılır, en çok puanlı kazanır.',
     body: `<div class="field"><label>Oyuncular</label>${names}
         ${ui.solo.length < SOLO_MAX ? `<button class="add" data-act="addSoloName">+ Oyuncu ekle</button>` : ''}</div>
-      <p class="note"><b>${count} oyuncu</b> (en az ${SOLO_MIN}, en çok ${SOLO_MAX}). Telefon saat yönünde dolaşır; masada oturduğunuz sırayla yazın. Okuyucu, oturmada sahnedekinden önceki kişidir.</p>`,
+      <p class="note"><b data-solo-sayi>${soloSayi(ui)}</b> (en az ${SOLO_MIN}, en çok ${SOLO_MAX}). Telefon saat yönünde dolaşır; masada oturduğunuz sırayla yazın. Okuyucu, oturmada sahnedekinden önceki kişidir.</p>`,
     footer: `${primary('Devam', 'soloNext')}
       <button class="btn ghost" data-act="quickStartTeam">Hızlı Başlangıç (varsayılan ayarlarla başla)</button>`,
   });
@@ -151,8 +328,8 @@ export function soloPlayersView(ui    )         {
 export function teamRolesView(ui    )         {
   const v = ui.team.settings.roleSelect;
   const solo = formatOf(ui.team.settings) === 'solo';
-  const c = (val        , title        , sub        ) =>
-    `<button class="choice ${v === val ? 'on' : ''}" data-act="set" data-k="roleSelect" data-v="${val}"><span class="radio" aria-hidden="true"></span><span class="tx"><b>${title}</b><span>${sub}</span></span></button>`;
+  const c = ([val, title]                  ) =>
+    `<button class="choice ${v === val ? 'on' : ''}" data-act="set" data-k="roleSelect" data-v="${val}"><span class="radio" aria-hidden="true"></span><span class="tx"><b>${title}</b><span>${takimNotu('roleSelect', { ...ui.team.settings, roleSelect: val                               })}</span></span></button>`;
   return screen({
     kind: 'KURULUM',
     title: 'Rol seçimi',
@@ -160,10 +337,7 @@ export function teamRolesView(ui    )         {
     back: solo ? 'go" data-v="soloPlayers' : 'go" data-v="teamPlayers',
     help: 'Çarkta 1-6 rol, 7 Joker (sen seçersin), 8 Zor Rol (rakipler seçer). Çark dışındaki seçeneklerde Veto yerine oyun başına 1 "Rol değiştir" hakkı vardır.',
     body: `<div class="choices">
-      ${c('wheel', 'Çark', 'Rolü çark belirler (Joker ve Zor Rol dahil). Sürpriz isteyenler için.')}
-      ${c('self', 'Oyuncu seçer', 'Sıradaki oyuncu rolünü kendisi seçer. Yeni başlayanlar için.')}
-      ${c('rival', 'Rakip seçer', 'Rakipler ona bir rol verir. Rekabetçi gruplar için.')}
-      ${c('sequential', 'Sırayla', 'Roller 1’den 6’ya tekrarsız dağıtılır.')}
+      ${(TAKIM_SECENEK.roleSelect[1]                      ).map(c).join('\n      ')}
     </div>
     <p class="note">Çark dışındaki seçeneklerde Veto yerine oyun başına 1 “Rol değiştir” hakkı vardır.</p>`,
     footer: primary('Devam', 'go', 'data-v="teamSettings"'),
@@ -184,19 +358,15 @@ export function teamSettingsView(ui    )         {
     title: 'Oyun ayarı',
     right: '3/3',
     back: 'go" data-v="teamRoles',
-    help: 'Kişi başı tur: Hızlı 2, Orta 4, Uzun 8. Kolay-Zor: her oyuncu kolayla başlar, zorla biter (2 turda Kolay ve Zor, 4 turda Kolay, Orta, Orta, Zor). Tur başına ortalama 4 dk.',
+    help: 'Kişi başı tur: Hızlı 2, Orta 4, Uzun 8. Kolay-Zor: her oyuncunun kartları kendi turları ilerledikçe zorlaşır; gelecek seviyeler seçimin altında yazar. Tur başına ortalama 4 dk.',
     body: `
-      <div class="field"><label>Uzunluk</label>${seg('length', [['fast', 'Hızlı 2'], ['medium', 'Orta 4'], ['long', 'Uzun 8'], ['free', 'Serbest']], s.length)}
-        ${s.length === 'free' ? `<div class="row" style="align-items:center"><span class="muted">Kişi başı tur</span>${seg('freeTurns', [['2', '2'], ['3', '3'], ['4', '4'], ['5', '5'], ['6', '6']], String(s.freeTurns))}</div>` : ''}</div>
-      <div class="field"><label>Seviye</label>${seg('levelMode', [['basit', 'Kolay'], ['orta', 'Orta'], ['hayal', 'Zor'], ['ladder', 'Kolay-Zor']], s.levelMode)}</div>
-      ${foldBox(!!ui.fold.teamMore, 'teamMore', 'Diğer ayarlar', `${s.timing === 'timed' ? 'Süreli' : 'Dakikasız'} · ${scoringOf(s) === 'criteria' ? 'Puantajlı' : 'Serbest'} · ${s.scores === 'hidden' ? 'Skorlar sonda' : 'Turlar arasında'}${solo ? '' : ` · ${writingOf(s) === 'kyo' ? 'Kendin Yaz' : writingOf(s) === 'mixed' ? 'Karma' : 'Kart'}`}`, `
-      <div class="field"><label>Süre</label>${seg('timing', [['timed', 'Süreli'], ['untimed', 'Dakikasız']], s.timing)}
-        <p class="hint">${s.timing === 'timed' ? 'Süre kartta yazar (1-5 dk). 30 sn kala uyarı, bitince 5 sn tolerans.' : 'Süre sınırı yok. Ana Oyuncu “Perde” der; çok uzarsa rakiplerin çoğunluğu “Uzadı” der.'}</p></div>
-      <div class="field"><label>Puanlama</label>${seg('scoring', [['free', 'Serbest (1–10)'], ['criteria', 'Puantajlı (5 kriter)']], scoringOf(s))}
-        <p class="hint">${scoringOf(s) === 'criteria' ? 'Rakipler 5 kriterin her birine 1-10 verir; tur puanı 50 üzerinden, oylayıcı toplamlarının ortalamasıdır.' : 'Rakipler sahneye tek bir 1-10 beğeni puanı verir.'}</p></div>
+      ${takimAlani('length', s, 'set')}
+      ${takimAlani('levelMode', s, 'set')}
+      ${foldBox(!!ui.fold.teamMore, 'teamMore', 'Diğer ayarlar', `${takimAdi('timing', s)} · ${takimAdi('scoring', s)} · ${s.scores === 'hidden' ? 'Skorlar sonda' : 'Turlar arasında'}${solo ? '' : ` · ${takimAdi('writing', s)}`}`, `
+      ${takimAlani('timing', s, 'set')}
+      ${takimAlani('scoring', s, 'set')}
       ${scoresField(s.scores, 'set')}
-      ${solo ? '' : `<div class="field"><label>Senaryo</label>${seg('writing', [['card', 'Kart'], ['kyo', 'Kendin Yaz'], ['mixed', 'Karma']], writingOf(s))}
-        <p class="hint">${writingOf(s) === 'kyo' ? 'Her turda takım arkadaşları Ana Oyuncu için bir senaryo yazar. Rol yazmak isteğe bağlı.' : writingOf(s) === 'mixed' ? 'Karma: her oyuncunun 1. turu kart, 2. turu Kendin Yaz, 3. turu kart… Altın Tur hep karttır.' : 'Senaryolar hazır kartlardan gelir.'}</p></div>`}
+      ${solo ? '' : takimAlani('writing', s, 'set')}
       `)}
       <div class="card summary"><h3>Özet</h3>
         <div class="sum-big"><b>${players * per}</b> sahne <span>· tahmini ${mins >= 60 ? `${Math.floor(mins / 60)} sa ${mins % 60 ? `${mins % 60} dk` : ''}` : `${mins} dk`}</span></div>
@@ -225,11 +395,9 @@ export function toneSetupView(ui    )         {
     help: 'Sırası gelen oyuncuya bir cümle ve 5 ya da 10 ton gelir. Cümleyi tonları sırayla değiştirerek söyler; diğerleri 1-10 gizli puan verir. Cümleyi ve tonları kendin de yazabilirsin.',
     body: `<div class="field"><label>Oyuncular</label>${names}
         ${t.names.length < TONE_MAX_PLAYERS ? `<button class="add" data-act="addToneName">+ Oyuncu ekle</button>` : ''}</div>
-      <div class="field"><label>Ton sayısı</label>${seg('toneCount', [['5', '5 ton'], ['10', '10 ton']], String(t.settings.toneCount), 'tset')}
-        <p class="hint">Her turda sırası gelen oyuncu 5 ya da 10 olarak değiştirebilir.</p></div>
-      <div class="field"><label>Oyuncu başına tur</label>${seg('rounds', Array.from({ length: TONE_ROUNDS_MAX }, (_, i) => [String(i + 1), String(i + 1)]                    ), String(t.settings.rounds), 'tset')}</div>
-      <div class="field"><label>Ton süresi</label>${seg('toneSecOn', [['off', 'Kapalı'], ['on', 'Açık']], sec === null ? 'off' : 'on', 'tset')}
-        ${sec === null ? '<p class="hint">Süre yok: her ton bitince oyuncu “Sonraki ton”a basar.</p>' : `${seg('toneSec', [['5', '5'], ['10', '10'], ['15', '15'], ['20', '20'], ['30', '30'], ['60', '60']], String(sec), 'tset')}<p class="hint">Ton başına ${sec} saniye; süre dolunca sıradaki ton kendiliğinden gelir.</p>`}</div>
+      ${tonAlani('toneCount', t.settings, 'tset')}
+      ${tonAlani('rounds', t.settings, 'tset')}
+      ${tonAlani('toneSec', t.settings, 'tset')}
       <div class="field"><label>Oylama</label>${seg('vote', [['secret', 'Tek tek (gizli)'], ['quick', 'Hızlı oy']], t.settings.secretVote ? 'secret' : 'quick', 'tset')}
         <p class="hint">${t.settings.secretVote ? 'Telefon dolaşır; herkes sırayla gizlice puanlar.' : 'Tur bitince herkesin puanı tek ekranda girilir; oylar açıktır.'}</p></div>
       ${changeField(t.settings.change, 'tset')}
@@ -262,8 +430,8 @@ export function quickSetupView(ui    )         {
         <div class="pl"><input data-in="qname" data-i="0" value="${esc(a)}" placeholder="1. oyuncu" maxlength="16" autocomplete="off"></div>
         <div class="pl"><input data-in="qname" data-i="1" value="${esc(b)}" placeholder="2. oyuncu" maxlength="16" autocomplete="off"></div></div>
       ${q.relation === 'ebeveyn' ? `<div class="field"><label>Ebeveyn kim?</label>${seg('parentIndex', [['0', a.trim() || '1. oyuncu'], ['1', b.trim() || '2. oyuncu']], String(q.parentIndex), 'qset')}</div>` : ''}
-      <div class="field"><label>Karşılıklı taklit</label>${seg('imitation', [['on', 'Açık'], ['off', 'Kapalı']], q.imitation ? 'on' : 'off', 'qset')}</div>
-      <div class="field"><label>Sahne süresi</label>${seg('durationSec', [['15', '15 sn'], ['30', '30 sn'], ['60', '60 sn']], String(q.durationSec), 'qset')}</div>
+      ${hizliAlani('imitation', q, 'qset')}
+      ${hizliAlani('durationSec', q, 'qset')}
       ${scoresField((q                                  ).scores, 'qset')}
       ${boundsLine()}`,
     footer: primary('Başla', 'startQuick'),
@@ -284,26 +452,11 @@ export function legalView()         {
   });
 }
 
-const RULE_ICONS                                     = {
-  team: ['t-coral', 'A·B'],
-  solo: ['t-teal', '1'],
-  tone: ['t-violet', '“…”'],
-  meme: ['t-coral', '▶'],
-  emoji: ['t-yellow', '😜'],
-  ses: ['t-teal', '♪'],
-  acil: ['t-coral', '!'],
-  meslek: ['t-teal', 'M'],
-  mimik: ['t-violet', 'S'],
-  tiyatro: ['t-violet', 'T'],
-  akim: ['t-yellow', '#'],
-  quick: ['t-yellow', SIMSEK],
-};
-
 /** "Nasıl oynanır?": mod başına bölüm, hepsi kapalı gelir (telefonda kaydırmadan sığar); metinler mod ilk açılışındaki kural ekranıyla aynıdır (data/kurallar.ts). */
 export function rulesView()         {
   const bolumler = KURAL_SIRASI.map((m) => {
     const [cls, ic] = RULE_ICONS[m];
-    return `<details class="card rules"><summary><h3><span class="ic ${cls}">${ic}</span>${esc(KURALLAR[m].baslik)}</h3></summary>${kuralMaddeleri(m)}</details>`;
+    return `<details class="card rules"><summary><h3><span class="ic ${cls}">${ic}</span>${esc(KURALLAR[m].baslik)}</h3></summary>${kilavuzAdimlari(KILAVUZLAR[m])}${kuralMaddeleri(m)}</details>`;
   }).join('\n      ');
   return screen({
     kind: 'KURULUM',

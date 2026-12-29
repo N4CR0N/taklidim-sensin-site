@@ -1,9 +1,9 @@
 // Emoji ekranları: kurulum, sıra, oyun (büyük emoji + ✗/✓), tur sonucu (✓↔✗ düzeltme), final. Yalnız tek telefon.
                                                                
                                      
-import { avatar, boundsBlock, boundsLine, doneStrip, esc, finalHero, loc, PERSON_COLORS, primary, ring, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper } from './common.js?v=2a054773';
-import { EMOJI_BY_ID } from '../data/emoji.js?v=2a054773';
-import { EMOJI_MAX_PLAYERS, EMOJI_MIN_PLAYERS, EMOJI_ROUNDS_MAX, emojiActorId, emojiJudgeId, emojiPlayer, emojiRemainingMs, emojiStandings, emojiTotalTurns, emojiTurnOk } from '../engine/emoji.js?v=2a054773';
+import { gen, avatar, boundsBlock, boundsLine, doneStrip, esc, finalHero, loc, PERSON_COLORS, primary, ring, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper, buyukAd } from './common.js?v=ada3a6b2';
+import { EMOJI_BY_ID } from '../data/emoji.js?v=ada3a6b2';
+import { EMOJI_MAX_PLAYERS, EMOJI_MIN_PLAYERS, EMOJI_ROUNDS_MAX, emojiActorId, emojiJudgeId, emojiPlayer, emojiRemainingMs, emojiStandings, emojiTotalTurns, emojiTurnOk } from '../engine/emoji.js?v=ada3a6b2';
 
 export const EMOJI_NAME = 'Emoji';
 export const EMOJI_NOTE = 'Çıkan emojiyi taklit et; hakem ✓/✗ basar, sürede en çok doğru yapan kazanır.';
@@ -86,7 +86,7 @@ function phaseView(ui    , g           , now        )         {
         back: 'pause',
         help,
         body: `${prevStrip(g)}<div class="turn-hero">${avatar(nm(g, actor), colorOf(g, actor), 'xl')}
-            <div class="big-name">Sıra ${esc(loc(nm(g, actor)))}</div>
+            ${buyukAd(`Sıra ${loc(nm(g, actor))}`)}
             <div class="hero-chips"><span class="chip kyo">Hakem: ${esc(nm(g, emojiJudgeId(g)))}</span><span class="chip">${g.settings.durationSec} sn</span></div>
             <p class="muted emoji-judge-hint">${EMOJI_JUDGE_HINT}</p></div>`,
         footer: primary('Başla', 'emojiStart'),
@@ -126,7 +126,7 @@ function phaseView(ui    , g           , now        )         {
         title: `${nm(g, t.actorId)}: ${emojiTurnOk(t)} ✓`,
         help,
         cls: 'res-screen',
-        body: `<div class="score-hero"><div class="lbl">${esc(upper(nm(g, t.actorId)))} TURU</div><div class="big">${emojiTurnOk(t)}<small class="of">✓</small></div>
+        body: `<div class="score-hero"><div class="lbl">${esc(upper(gen(nm(g, t.actorId))))} TURU</div><div class="big">${emojiTurnOk(t)}<small class="of">✓</small></div>
             <p class="muted">${t.marks.length ? `${t.marks.length} emojiden ${emojiTurnOk(t)} tanesi yapıldı` : 'Bu turda işaret yok'}</p></div>
           ${t.marks.length ? `<div class="card flush emoji-list"><p class="tcap">Yanlış bastıysan bir emojiye dokun: ✓ ile ✗ yer değiştirir.</p>${t.marks.map((_, i) => markRow(t, i)).join('')}</div>` : ''}
           ${shown ? scoreBars('Toplam ✓', rows.map((r) => ({ name: nm(g, r.playerId), color: colorOf(g, r.playerId), badge: upper(nm(g, r.playerId).charAt(0) || '?'), value: r.ok, shown: `${r.ok} ✓` }))) : ''}`,

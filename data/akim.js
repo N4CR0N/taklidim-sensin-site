@@ -8,7 +8,7 @@ export const AKIMLAR         = [
   {
     id: "fiyat",
     ad: "20 Liran Var",
-    nasil: "Herkes bugünkü fiyatlar üzerinden sesli tahmin yapar ve grup gerçek fiyata en yakın tahmini seçer.",
+    nasil: "Herkes fiyat tahmin eder, grup en yakını seçer.",
     kartlar: [
       { id: "f01", soru: "Cebinde 20 liran var ve çok susadın. Bugünkü fiyatlarla marketten kaç tane yarım litrelik su alırsın?" },
       { id: "f02", soru: "Fırına gidip 100 liraya iki sade simit ve iki açma aldın. Sence para üstü kalır mı, kaç lira?" },
@@ -45,7 +45,7 @@ export const AKIMLAR         = [
   {
     id: "kor",
     ad: "Kör Sıralama",
-    nasil: "Sırayla açılan beş öğeyi sonraki seçenekleri görmeden birden beşe kadar boş yerlere yerleştirip sonucu tartışırsınız.",
+    nasil: "Beş öğeyi, sonrakini görmeden sıraya dizersin.",
     kartlar: [
       { id: "k01", baslik: "Sokak lezzetlerini en sevdiğinden başlayarak sırala", ogeler: ["Çıtır simit", "Nohutlu pilav", "Kestane kebap", "Közde mısır", "Tavuk döner dürüm"] },
       { id: "k02", baslik: "Türk kahvaltısının yıldızlarını en sevdiğinden başla", ogeler: ["Sıcak menemen", "Kaşarlı sucuklu tost", "Peynirli su böreği", "Kaymak ve bal", "Patatesli gözleme"] },
@@ -82,7 +82,7 @@ export const AKIMLAR         = [
   {
     id: "bes",
     ad: "5 Saniyede 3 Şey",
-    nasil: "Okunan konuya uygun üç farklı örneği beş saniyelik süre dolmadan hızla ve sırayla sesli söylersin.",
+    nasil: "Konuya uyan üç şeyi beş saniyede söylersin.",
     kartlar: [
       { id: "b01", soru: "Buzdolabının kapağını açtığında karşında görebileceğin üç şey say." },
       { id: "b02", soru: "Yağmurlu bir günde evden çıkarken yanına aldığın üç şey say." },
@@ -129,7 +129,7 @@ export const AKIMLAR         = [
   {
     id: "ritim",
     ad: "Ritme Uy",
-    nasil: "Ekranda sırayla parlayan sekiz benzer sesli kelimeyi sabit ritim vuruşunu kaçırmadan yüksek sesle tek tek okursun.",
+    nasil: "Sekiz kelimeyi vuruşa uydurup sesli okursun.",
     kartlar: [
       { id: "r01", kelimeler: ["el", "tel", "sel", "yel", "çay", "pay", "yay", "ay"] },
       { id: "r02", kelimeler: ["bal", "dal", "sal", "şal", "gül", "kül", "tül", "zil"] },
@@ -156,7 +156,7 @@ export const AKIMLAR         = [
   {
     id: "hangimiz",
     ad: "Hangimiz Daha",
-    nasil: "Soru okunduktan sonra üçe kadar sayılıp masada tarife en çok uyan kişi aynı anda parmakla gösterilir.",
+    nasil: "Soruya en çok uyan kişiyi aynı anda gösterin.",
     kartlar: [
       { id: "h01", soru: "Hangimiz telefonunun şarjını yüzde birde kullanmayı günlük bir alışkanlık haline getirmiştir?" },
       { id: "h02", soru: "Hangimiz aynı manzaranın birbirinin tıpatıp aynısı yirmi tane fotoğrafını çekip birini bile silmez?" },
@@ -203,7 +203,7 @@ export const AKIMLAR         = [
   {
     id: "sahtekar",
     ad: "İçimizdeki Sahtekar",
-    nasil: "Herkes gizli kelimeyi görürken sahtekar yalnız kategoriyi bilir ve tek kelimelik ipuçlarından sonra casus oylanır.",
+    nasil: "Sahtekar kelimeyi bilmez; ipuçlarından bulun.",
     kartlar: [
       { id: "s01", kategori: "Mutfak", kelime: "Çaydanlık" },
       { id: "s02", kategori: "Mutfak", kelime: "Oklava" },

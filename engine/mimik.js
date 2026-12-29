@@ -7,14 +7,14 @@
 // mimikçi olur. Puan ikiliye (iki oyuncuya da aynı) yazılır. İki kişide izleyici yoktur: ikili birbirini puanlar, herkese öbürünün
 // verdiği puan yazılır. Kayıttan açılışta `play` evresi karta döner; `mimic` evresi korunur.
                                                                                                                    
-import { shuffle } from './rng.js?v=2a054773';
-import { cleanText } from './kyo.js?v=2a054773';
-import { round1 } from './rules.js?v=2a054773';
-import { MIMIK_KARTLAR } from '../data/mimik.js?v=2a054773';
-import { MESLEK_HIZLAR } from './meslek.js?v=2a054773';
+import { shuffle } from './rng.js?v=ada3a6b2';
+import { cleanText } from './kyo.js?v=ada3a6b2';
+import { round1 } from './rules.js?v=ada3a6b2';
+import { MIMIK_KARTLAR } from '../data/mimik.js?v=ada3a6b2';
+import { MESLEK_HIZLAR } from './meslek.js?v=ada3a6b2';
 
 // Teleprompter hesapları ortak: Meslek'in saf işlevleri (süre, ilerleme, kayma, sayfa) burada yeniden dışa verilir.
-export { MESLEK_HIZLAR as MIMIK_HIZLAR, MESLEK_HIZ_ETIKET as MIMIK_HIZ_ETIKET, MESLEK_SON_BEKLEME_MS as MIMIK_SON_BEKLEME_MS, meslekSayfalar as mimikSayfalar, meslekSureMs as mimikSureMs } from './meslek.js?v=2a054773';
+export { MESLEK_HIZLAR as MIMIK_HIZLAR, MESLEK_HIZ_ETIKET as MIMIK_HIZ_ETIKET, MESLEK_SON_BEKLEME_MS as MIMIK_SON_BEKLEME_MS, meslekSayfalar as mimikSayfalar, meslekSureMs as mimikSureMs } from './meslek.js?v=ada3a6b2';
 
 export const MIMIK_MIN_PLAYERS = 2;
 export const MIMIK_MAX_PLAYERS = 12;

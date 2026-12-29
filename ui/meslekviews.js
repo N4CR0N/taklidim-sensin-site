@@ -1,11 +1,11 @@
 // Meslek Gibi Oku ekranları: kurulum, sıra, meslek kartı, teleprompter, hızlı puanlama, tur sonucu, final. Yalnız tek telefon.
                                                                  
                                      
-import { avatar, boundsBlock, boundsLine, doneStrip, esc, finalHero, fmt1, gen, loc, PERSON_COLORS, primary, qvHead, qvProgress, quickVoteRows, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper, wheel } from './common.js?v=2a054773';
-import { MESLEK_BY_ID, MESLEK_GOREV_BY_ID } from '../data/meslek.js?v=2a054773';
-import { MESLEK_USLUP_BY_ID, TERS_BY_ID } from '../data/uslup.js?v=2a054773';
-import { carkSayi } from './carkstore.js?v=2a054773';
-import { CARK_MIN, MESLEK_HIZLAR, MESLEK_HIZ_ETIKET, MESLEK_MAX_PLAYERS, MESLEK_MIN_PLAYERS, MESLEK_ROUNDS_MAX, MESLEK_SURELER, MESLEK_TURLER, MESLEK_TUR_ETIKET, meslekActorId, meslekDoga, meslekKelimeSayisi, meslekKendi, meslekOge, meslekTers, meslekSureSn, meslekPlayer, meslekSayfalar, meslekStandings, meslekSureMs, meslekTotalTurns, meslekTurnScore } from '../engine/meslek.js?v=2a054773';
+import { avatar, boundsBlock, boundsLine, doneStrip, esc, finalHero, fmt1, gen, loc, PERSON_COLORS, primary, qvHead, qvProgress, quickVoteRows, scoreBars, scoresField, scoresHidden, screen, secondary, seg, upper, wheel, buyukAd } from './common.js?v=ada3a6b2';
+import { MESLEK_BY_ID, MESLEK_GOREV_BY_ID } from '../data/meslek.js?v=ada3a6b2';
+import { MESLEK_USLUP_BY_ID, TERS_BY_ID } from '../data/uslup.js?v=ada3a6b2';
+import { carkSayi } from './carkstore.js?v=ada3a6b2';
+import { CARK_MIN, MESLEK_HIZLAR, MESLEK_HIZ_ETIKET, MESLEK_MAX_PLAYERS, MESLEK_MIN_PLAYERS, MESLEK_ROUNDS_MAX, MESLEK_SURELER, MESLEK_TURLER, MESLEK_TUR_ETIKET, meslekActorId, meslekDoga, meslekKelimeSayisi, meslekKendi, meslekOge, meslekTers, meslekSureSn, meslekPlayer, meslekSayfalar, meslekStandings, meslekSureMs, meslekTotalTurns, meslekTurnScore } from '../engine/meslek.js?v=ada3a6b2';
 
 export const MESLEK_NAME = 'Meslek Gibi Oku';
 export const MESLEK_NOTE = 'Bir meslek kartı çıkar; metni o mesleğin tonuyla yüksek sesle oku, diğerleri puanlar';
@@ -159,7 +159,7 @@ function phaseView(ui    , g            )         {
         back: 'pause',
         help,
         body: `${prevStrip(g)}<div class="turn-hero">${avatar(nm(g, actor), colorOf(g, actor), 'xl')}
-            <div class="big-name">Sıra ${esc(loc(nm(g, actor)))}</div>
+            ${buyukAd(`Sıra ${loc(nm(g, actor))}`)}
             <p class="muted">Telefonu ona ver</p>
             <div class="hero-chips"><span class="chip kyo">${MESLEK_NAME}${doga ? ' · Doğaçlama' : ''}</span></div></div>`,
         footer: doga ? primary('Çarkı getir', 'meslek', 'data-a="openCard"') : primary('Kartı aç', 'meslek', 'data-a="openCard"'), // Doğaçlamada tur doğrudan çarkta açılır; bu yalnız deste boş kalırsa yeniden dener
